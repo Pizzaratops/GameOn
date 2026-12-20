@@ -58,6 +58,17 @@ body.d3 .lbl3{display:block;position:absolute;left:0;top:-34px;font:400 26px "Pi
 body.d3.noup .floor.upf{opacity:.07;pointer-events:none}
 .stage>.legend3{display:none;justify-content:center}
 @media(prefers-reduced-motion:reduce){body.d3 .floor{transition:none}}
+/* Reihenfolge */
+.oh{font-size:24px;margin-bottom:6px}
+.ord{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ord li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;font-size:15px}
+.ord li.now{background:#ffd23f22;box-shadow:inset 0 0 0 2px #ffd23f;color:var(--zap)}
+.ord li.gl{color:#9be35a;font-size:14px;padding-block:2px}
+.ord .ow{width:7.5em;flex:none;color:var(--mute);font-size:13px}
+.ord li.now .ow{color:var(--zap)}
+.ord .opic{width:22px;height:22px;flex:none}.ord .opic>*{width:100%;height:100%}
+.ord .badge{margin:0;flex:none}
+.ord .sk{background:#f2c23033;color:#f2c230}
 /* Regelseite */
 .info{display:none}
 body.rules .info{display:grid}
@@ -201,6 +212,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none}
  </div>
   <aside>
     <div class="card turn" id="turn"></div>
+    <div class="card" id="order"></div>
     <div class="card" id="score"></div>
     <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Spielverlauf</h3><ol class="log" id="log" reversed></ol></div>
   </aside>
@@ -430,7 +442,7 @@ async function pick(f,r,c){
   busy=true;const p=P();S.opts=[];
   p.pos=[r,c];
   if(f==='up'){
-    const t=S.tiles[r][c];t.o=true;S.last=[r,c];sfx('flip');
+    const t=S.tiles[r][c];t.o=true;S.last=[r,c];S.flipDone=false;sfx('flip');
     log(`${p.name} deckt eine ${t.n} auf: ${CN[t.c]}.`);
     if(t.c==='g'&&S.cfg.green==='joker'){S.phase='joker';S.msg='Grün ist ein Joker! Was nimmst du?';busy=false;render();aiKick();return}
     applyColor(p,t.c,t.n);
@@ -594,6 +606,22 @@ function fx(f,pos,text,o={}){
   if(o.shake){grid.classList.remove('shake');void grid.offsetWidth;grid.classList.add('shake')}
 }
 
+/* ---------- Reihenfolge ---------- */
+function orderHTML(){
+  if(S.phase==='over')return '<h3 class="oh">Reihenfolge</h3><p class="tag">Spiel vorbei</p>';
+  const rows=[],lbl=['Jetzt','Als Nächstes','In 2 Zügen','In 3 Zügen','In 4 Zügen','In 5 Zügen'];
+  const gobNow=S.phase==='goblin';
+  if(gobNow)rows.push(`<li class="now"><span class="ow">Jetzt</span><span class="opic">${GOBI}</span><b>Blitzgoblin</b><span class="tag">jagt</span></li>`);
+  const o=gobNow?1:0;
+  for(let k=o;k<o+5;k++){
+    const i=(S.cur+k)%4,q=S.players[i],now=k===0;
+    const skip=(now&&S.phase==='skip')||(!now&&q.skip);
+    rows.push(`<li class="${now?'now':''}"><span class="ow">${lbl[k]||''}</span><span class="badge" style="--tc:${TC[q.team]}">${i+1}</span><b>${esc(q.name)}</b>${skip?'<span class="tag sk">setzt aus</span>':''}${q.ai?'<span class="tag">KI</span>':''}</li>`);
+    if((S.turns+k+1-o)%S.cfg.every===0&&k<o+4)rows.push(`<li class="gl"><span class="ow"></span><span class="opic">${GOBI}</span><b>Blitzgoblin zieht</b></li>`);
+  }
+  return `<h3 class="oh">Reihenfolge</h3><ol class="ord">${rows.slice(0,7).join('')}</ol>`;
+}
+
 /* ---------- Darstellung ---------- */
 function cellHTML(f,r,c){
   const pos=[r,c],isOpt=S.phase==='pick'&&S.opts.some(o=>o[0]===f&&o[1]===r&&o[2]===c);
@@ -601,7 +629,7 @@ function cellHTML(f,r,c){
   if(f==='up'){
     const t=S.tiles[r][c];
     if(!t){cls+=' corner';inner='Start';lbl='Eckfeld'}
-    else if(t.o){cls+=' open';style=`background:var(--${t.c})`;inner=`<span class="n">${t.n}</span>${spr(ICON[t.c],'ico')}`;lbl=`${t.n}, ${CN[t.c]}`;if(S.last&&eq(S.last,pos))cls+=' last'}
+    else if(t.o){cls+=' open';style=`background:var(--${t.c})`;inner=`<span class="n">${t.n}</span>${spr(ICON[t.c],'ico')}`;lbl=`${t.n}, ${CN[t.c]}`;if(S.last&&eq(S.last,pos)&&!S.flipDone){cls+=' last';flipNow=true}}
     else{cls+=' num';inner=`<span class="n">${t.n}</span>`;lbl=`Feld ${t.n}`}
   }else{
     if(ladder(pos)>=0){cls+=' ladder';inner=spr(67,'ico');lbl='Leiter'}else{cls+=' cf';lbl='Kellerfeld'}
@@ -613,8 +641,9 @@ function cellHTML(f,r,c){
 }
 const items=p=>`<span class="ic">${spr(102).repeat(p.sh)}${spr(104).repeat(p.wp)}</span>`;
 
+let flipNow=false;
 function render(){
-  if(!S)return;
+  if(!S)return;flipNow=false;
   $('greenLbl').textContent=GREEN[S.cfg.green];document.querySelector('.gl2').textContent=GREEN[S.cfg.green];
   let h='';for(let r=0;r<UP;r++)for(let c=0;c<UP;c++)h+=cellHTML('up',r,c);$('up').innerHTML=h;
   h='';for(let r=0;r<DN;r++)for(let c=0;c<DN;c++)h+=cellHTML('down',r,c);$('down').innerHTML=h;
@@ -633,6 +662,8 @@ function render(){
     <div class="msg" aria-live="polite">${esc(S.msg)}</div>${throws}
     ${S.phase==='joker'&&human?`<div class="acts2"><button class="btn" data-j="w">Punkte (${S.tiles[S.last[0]][S.last[1]].n})</button><button class="btn" data-j="b">Schild</button><button class="btn" data-j="r">Waffe</button></div>`:''}
     <p style="margin:10px 0 0"><span class="tag">Runde ${S.round}${S.cfg.rounds?' / '+S.cfg.rounds:''}</span> <span class="tag">${closed()} Felder verdeckt</span> <span class="tag">Goblin ${S.gob.f==='up'?'oben':'im Keller'}, zieht in ${until()}</span></p>`;
+  if(flipNow)S.flipDone=true;
+  $('order').innerHTML=orderHTML();
   $('score').innerHTML=[0,1].map(t=>`<div class="team" style="--tc:${TC[t]}"><div class="top"><h3>${esc(S.teams[t])}</h3><span class="tot">${S.score[t]}</span></div>
     ${S.players.map((q,i)=>q.team!==t?'':`<div class="pl${i===S.cur&&S.phase!=='over'?' cur':''}"><span><span class="badge" style="--tc:${TC[q.team]}">${i+1}</span>${i===S.cur&&S.phase!=='over'?'▶ ':''}${esc(q.name)} ${q.floor==='down'?'<span class="tag">Keller</span>':''} ${q.skip?'<span class="tag">setzt aus</span>':''}</span>${items(q)}</div>`).join('')}</div>`).join('');
   $('log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('');
