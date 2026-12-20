@@ -28,9 +28,40 @@ header .sub{color:var(--mute);flex:1 1 200px}
 .btn.zap:hover{background:#ffe07a}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.sm{min-height:40px;padding:6px 10px;font-size:15px}
-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(270px,340px);gap:18px;padding:0 max(16px,calc(50% - 620px)) 24px;align-items:start}
-@media(max-width:1100px){main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}aside{grid-column:1/-1}}
-@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:18px;padding:0 max(16px,calc(50% - 620px)) 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.tower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.tower{grid-template-columns:minmax(0,1fr)}}
+.floor{position:relative}
+.post,.lbl3{display:none}
+.views{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+/* 3D */
+body.d3 .stage>.legend3{display:flex;margin-top:calc(var(--W)*.32)}
+body.d3 .stage{--W:min(440px,calc(100vw - 150px));--Z:calc(var(--W)*.72);perspective:1900px;display:grid;justify-items:center;padding-top:calc(var(--W)*.6);padding-bottom:8px}
+body.d3 .tower{display:block;position:relative;width:var(--W);height:var(--W);transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-34deg)}
+body.d3 .floor{position:absolute;inset:0;padding:10px;transform-style:preserve-3d;transition:opacity .3s}
+body.d3 .floor>h2,body.d3 .floor>p,body.d3 .legend{display:none}
+body.d3 .floor.upf{transform:translateZ(var(--Z))}
+body.d3 .grid,body.d3 .cell,body.d3 .toks{transform-style:preserve-3d}
+body.d3 .cell{overflow:visible}
+body.d3 .tok,body.d3 .g,body.d3 .pop{transform:rotateZ(34deg) rotateX(-56deg);transform-origin:50% 100%}
+body.d3 .tok{width:64%}
+body.d3 .post{display:block;position:absolute;width:7%;height:var(--Z);transform-origin:50% 0;transform:rotateX(90deg);background:linear-gradient(90deg,#a07a4a 0 22%,#0000 22% 78%,#a07a4a 78%),repeating-linear-gradient(#0000 0 14px,#a07a4a 14px 19px);opacity:.85}
+body.d3 .lbl3{display:block;position:absolute;left:0;top:-34px;font:400 26px "Pirata One",serif;color:#e6cfa4;text-shadow:0 2px 0 #000}
+body.d3.noup .floor.upf{opacity:.07;pointer-events:none}
+.stage>.legend3{display:none;justify-content:center}
+@media(prefers-reduced-motion:reduce){body.d3 .floor{transition:none}}
+/* Effekte */
+.fxl{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;z-index:6}
+.pop{position:absolute;font-family:"Press Start 2P",monospace;font-size:clamp(11px,1.5vw,17px);color:var(--pc,#fff);text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;white-space:nowrap;translate:-50% -50%;animation:pop 1.1s ease-out forwards}
+.pop.boom{color:#fff;text-shadow:2px 2px 0 #c0182b,-2px -2px 0 #c0182b,2px -2px 0 #c0182b,-2px 2px 0 #c0182b,0 3px 0 #000;z-index:1}
+.pop.boom::before{content:"";position:absolute;inset:-22px -14px;z-index:-1;background:#ffd23f;clip-path:polygon(50% 0,61% 30%,95% 15%,72% 45%,100% 60%,68% 66%,80% 100%,50% 76%,20% 100%,32% 66%,0 60%,28% 45%,5% 15%,39% 30%)}
+.pop.slash{width:60px;height:7px;background:linear-gradient(90deg,#fff0,#fff 40%,#fff);border-radius:4px;rotate:-35deg;animation:slash .35s ease-out forwards;text-shadow:none}
+@keyframes pop{0%{scale:.3;opacity:0}18%{scale:1.35;opacity:1}35%{scale:1}100%{translate:-50% -190%;opacity:0}}
+@keyframes slash{0%{scale:0 1;opacity:1}60%{scale:1.3 1;opacity:1}100%{scale:1.3 .2;opacity:0}}
+@keyframes shake{20%{translate:-6px 2px}40%{translate:5px -3px}60%{translate:-4px 1px}80%{translate:3px 0}}
+.grid.shake{animation:shake .4s}
+@media(prefers-reduced-motion:reduce){.pop,.pop.slash{animation-duration:.01s}.grid.shake{animation:none}}
 .floor{background:#3a2c22;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 4px #5a4232,0 10px 30px #0006}
 .floor h2{font-size:30px;margin-bottom:2px}
 .floor p{margin:0 0 10px;color:var(--mute);font-size:15px}
@@ -50,7 +81,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(270
 .cell.last{animation:flip .5s}
 @keyframes pulse{to{box-shadow:inset 0 0 18px #ffd23fcc}}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
-@keyframes bob{50%{transform:translateY(-8%)}}
+@keyframes bob{50%{translate:0 -10%}}
 @keyframes zap{50%{filter:drop-shadow(0 0 10px #ffd23f) brightness(1.3)}}
 .toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;pointer-events:none}
 .tok{width:56%;aspect-ratio:1;position:relative;filter:drop-shadow(0 2px 0 #0008)}
@@ -114,12 +145,16 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none}
   <i class="gobspr logo"></i>
   <h1>Blitzgoblin</h1>
   <span class="sub">Zwei Stockwerke, zwei Teams, ein Goblin, der nie schläft.</span>
+  <button class="btn" id="viewBtn">Ansicht: 3D</button>
+  <button class="btn" id="upBtn">Obergeschoss: an</button>
   <button class="btn" id="musicBtn" aria-pressed="false">Musik: aus</button>
   <button class="btn" id="newBtn">Neues Spiel / Regeln</button>
 </header>
 
 <main>
-  <section class="floor">
+ <div class="stage" id="stage"><div class="tower">
+  <i class="post" style="left:1%;top:1%"></i><i class="post" style="right:1%;top:1%"></i><i class="post" style="left:1%;bottom:calc(1% + 7%)"></i><i class="post" style="right:1%;bottom:calc(1% + 7%)"></i>
+  <section class="floor upf"><span class="lbl3">Obergeschoss</span><div class="fxl" id="fx-up"></div>
     <h2>Obergeschoss</h2>
     <p>Würfeln, ein Feld mit der Zahl wählen, aufdecken. Die Ecken sind Startfelder.</p>
     <div class="grid" id="up" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
@@ -131,11 +166,14 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none}
       <span><b style="background:var(--g)"></b>Grün: <span id="greenLbl">Teamwork</span></span>
     </div>
   </section>
-  <section class="floor down">
+  <section class="floor down"><span class="lbl3">Keller</span><div class="fxl" id="fx-down"></div>
     <h2>Keller</h2>
     <p>Hier haust der Blitzgoblin und ist schneller. Über die Leitern geht es hoch zu den Eckfeldern.</p>
     <div class="grid" id="down" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
   </section>
+ </div>
+ <div class="legend legend3"><span><b style="background:var(--w)"></b>Weiß: Punkte</span><span><b style="background:var(--b)"></b>Blau: Schild</span><span><b style="background:var(--r)"></b>Rot: Waffe</span><span><b style="background:var(--y)"></b>Gelb: Rutsche</span><span><b style="background:var(--g)"></b>Grün: <span class="gl2">Teamwork</span></span></div>
+ </div>
   <aside>
     <div class="card turn" id="turn"></div>
     <div class="card" id="score"></div>
@@ -289,6 +327,10 @@ function sfx(k){
   if(k==='hit'){tone(300,t,.5,'sawtooth',.09,60);noise(t,.2,.08,800)}
   if(k==='block'){noise(t,.1,.1,3000);tone(1200,t,.2,'triangle',.07,600)}
   if(k==='throw')tone(300,t,.25,'triangle',.06,1200);
+  if(k==='whack'){tone(160,t,.25,'sine',.35,40);noise(t,.12,.25,300);tone(90,t+.05,.2,'square',.08,50)}
+  if(k==='bam'){tone(140,t,.2,'sine',.3,45);noise(t,.08,.2,500);[1760,2349].forEach(f=>tone(f,t+.02,.35,'triangle',.05))}
+  if(k==='klonk'){tone(620,t,.18,'triangle',.18,560);tone(930,t,.25,'square',.04,900);noise(t,.04,.12,2000)}
+  if(k==='step')noise(t,.03,.04,1200);
   if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.14,.3,'square',.06))}
 }
 
@@ -367,7 +409,7 @@ async function pick(f,r,c){
     applyColor(p,t.c,t.n);
   }else{
     const li=ladder([r,c]);
-    if(li>=0){p.floor='up';p.pos=CORNERS[li];sfx('climb');S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg)}
+    if(li>=0){p.floor='up';p.pos=CORNERS[li];sfx('climb');setTimeout(()=>fx('up',CORNERS[li],'HOPP!',{color:'#e6cfa4'}),30);S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg)}
     else S.msg=`${p.name} schleicht durch den Keller.`;
   }
   if(gobHit(p)){render();await sleep(500);caught(p)}
@@ -380,22 +422,23 @@ async function joker(k){
 async function finish(){S.phase='wait';render();await sleep(900);await endTurn()}
 
 function applyColor(p,c,n){
-  if(c==='w'){add(p.team,n);sfx('coin');S.msg=`Weiß! ${S.teams[p.team]} bekommt ${n} ${pk(n)}.`}
-  else if(c==='b'){p.sh++;sfx('item');S.msg=`Blau! ${p.name} bekommt ein Schild.`}
-  else if(c==='r'){p.wp++;sfx('item');S.msg=`Rot! ${p.name} bekommt eine Waffe.`}
+  const fp=[...p.pos];
+  if(c==='w'){add(p.team,n);sfx('coin');fx('up',fp,'+'+n,{color:'#ffd23f'});S.msg=`Weiß! ${S.teams[p.team]} bekommt ${n} ${pk(n)}.`}
+  else if(c==='b'){p.sh++;sfx('item');fx('up',fp,'SCHILD!',{color:'#8fb6ff'});S.msg=`Blau! ${p.name} bekommt ein Schild.`}
+  else if(c==='r'){p.wp++;sfx('item');fx('up',fp,'WAFFE!',{color:'#ff8a80'});S.msg=`Rot! ${p.name} bekommt eine Waffe.`}
   else if(c==='y'){
     const spots=[];for(let r=1;r<4;r++)for(let k=1;k<4;k++)if(!(S.gob.f==='down'&&eq([r,k],S.gob.pos)))spots.push([r,k]);
-    p.floor='down';p.pos=rnd(spots);p.skip=S.cfg.skip;sfx('slide');
+    fx('up',fp,'WUSCH!',{color:'#f2c230'});p.floor='down';p.pos=rnd(spots);p.skip=S.cfg.skip;sfx('slide');
     S.msg=`Gelb! ${p.name} rutscht in den Keller${S.cfg.skip?' und setzt einmal aus':''}. Die Ausrüstung bleibt.`;
   }else if(c==='g'){
     const m=S.cfg.green;
-    if(m==='team'){add(p.team,2*n);sfx('coin');S.msg=`Grün, Teamwork! ${S.teams[p.team]} bekommt doppelt: ${2*n} Punkte.`}
-    else if(m==='trap'){S.gob.stun=Math.max(S.gob.stun,1);sfx('item');S.msg=`Grün, Goblin-Falle! Der Blitzgoblin setzt einmal aus.`}
+    if(m==='team'){add(p.team,2*n);sfx('coin');fx('up',fp,'+'+2*n,{color:'#7dff9e'});S.msg=`Grün, Teamwork! ${S.teams[p.team]} bekommt doppelt: ${2*n} Punkte.`}
+    else if(m==='trap'){S.gob.stun=Math.max(S.gob.stun,1);sfx('item');fx('up',fp,'FALLE!',{color:'#7dff9e'});S.msg=`Grün, Goblin-Falle! Der Blitzgoblin setzt einmal aus.`}
     else if(m==='steal'){
       const o=1-p.team,v=rnd(S.players.filter(q=>q.team===o));
-      if(v.sh>0){v.sh--;const b=d6();add(o,b);sfx('block');S.msg=`Grün, Klauen! Aber ${v.name} wehrt mit dem Schild ab und bekommt ${b} ${pk(b)}.`}
+      if(v.sh>0){v.sh--;const b=d6();add(o,b);sfx('klonk');fx('up',fp,'KLONK!',{boom:1});S.msg=`Grün, Klauen! Aber ${v.name} wehrt mit dem Schild ab und bekommt ${b} ${pk(b)}.`}
       else if(!S.score[o]){S.msg='Grün, Klauen! Aber beim Gegnerteam ist nichts zu holen.'}
-      else{const a=Math.min(d6(),S.score[o]);add(o,-a);add(p.team,a);sfx('coin');S.msg=`Grün, Klauen! ${p.name} klaut ${S.teams[o]} ${a} ${pk(a)}.`}
+      else{const a=Math.min(d6(),S.score[o]);add(o,-a);add(p.team,a);sfx('coin');fx('up',fp,'KLAU! +'+a,{color:'#7dff9e'});S.msg=`Grün, Klauen! ${p.name} klaut ${S.teams[o]} ${a} ${pk(a)}.`}
     }
   }
   log(S.msg);
@@ -403,18 +446,18 @@ function applyColor(p,c,n){
 
 const gobHit=p=>p.floor===S.gob.f&&!safe(p)&&eq(S.gob.pos,p.pos);
 function caught(p){
-  const f=p.floor,size=f==='up'?UP:DN;
+  const f=p.floor,size=f==='up'?UP:DN,vp=[...p.pos];
   if(p.wp>0){
-    p.wp--;const b=d6();add(p.team,b);sfx('block');
+    p.wp--;const b=d6();add(p.team,b);sfx('bam');fx(f,vp,'BAM! +'+b,{boom:1,slash:1,shake:1});
     if(f==='up'){S.gob.f='down';S.gob.pos=[2,2]}
     else{let far=[],m=-1;for(let r=0;r<size;r++)for(let c=0;c<size;c++){const dd=dist([r,c],p.pos);if(dd>m){m=dd;far=[[r,c]]}else if(dd===m)far.push([r,c])}S.gob.pos=rnd(far)}
     S.msg=`${p.name} schlägt den Goblin mit der Waffe zurück${f==='up'?' in den Keller':''}! +${b} ${pk(b)}.`;
   }else if(p.sh>0){
-    p.sh--;const b=d6();add(p.team,b);sfx('block');
+    p.sh--;const b=d6();add(p.team,b);sfx('klonk');fx(f,vp,'KLONK! +'+b,{boom:1,shake:1});
     const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,c])=>[p.pos[0]+a,p.pos[1]+c]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size&&!(f==='up'&&isCorner([r,c])));
     if(nb.length)S.gob.pos=rnd(nb);S.msg=`Das Schild von ${p.name} hält den Goblin ab! +${b} ${pk(b)}.`;
   }else{
-    const a=Math.ceil(S.score[p.team]/2);add(p.team,-a);sfx('hit');
+    const a=Math.ceil(S.score[p.team]/2);add(p.team,-a);sfx('whack');fx(f,vp,a?'WHACK! -'+a:'WHACK!',{boom:1,slash:1,shake:1});
     if(f==='up'){S.gob.f='down';S.gob.pos=[2,2]}else{const far=[];let m=-1;for(let r=0;r<size;r++)for(let c=0;c<size;c++){const dd=dist([r,c],p.pos);if(dd>m){m=dd;far.length=0}if(dd===m)far.push([r,c])}S.gob.pos=rnd(far)}
     S.msg=a?`Erwischt${f==='down'?' im Keller':''}! ${S.teams[p.team]} verliert die Hälfte: ${a} ${pk(a)}.`:`Erwischt! Aber ${S.teams[p.team]} hat noch keine Punkte zu verlieren.`;
     S.msg+=' Der Goblin verschwindet mit seiner Beute in den Schatten.';
@@ -451,7 +494,7 @@ async function goblinPhase(){
     const t=goal();
     if(t){
       if(t.exit&&eq(t.pos,g.pos)){
-        if(g.f==='down'){const li=ladder(g.pos);g.f='up';g.pos=CORNERS[li];S.msg='Der Blitzgoblin klettert die Leiter hoch!'}
+        if(g.f==='down'){const li=ladder(g.pos);g.f='up';g.pos=CORNERS[li];S.msg='Der Blitzgoblin klettert die Leiter hoch!';setTimeout(()=>fx('up',g.pos,'GRRR!',{color:'#9be35a'}),30)}
         else{const ci=CORNERS.findIndex(c=>eq(c,g.pos));g.f='down';g.pos=LADDERS[ci];S.msg='Der Blitzgoblin verschwindet in den Keller.'}
         log(S.msg);sfx('climb');render();await sleep(600);continue;
       }
@@ -459,7 +502,7 @@ async function goblinPhase(){
     }else{
       const size=g.f==='up'?UP:DN,nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[g.pos[0]+a,g.pos[1]+b]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size);g.pos=rnd(nb);
     }
-    sfx('gob');render();await sleep(230);
+    sfx('step');render();await sleep(230);
     const hit=S.players.filter(gobHit);
     if(hit.length){hit.forEach(caught);render();await sleep(1200);break}
   }
@@ -513,6 +556,17 @@ function aiAct(){
   }
 }
 
+/* ---------- Effekte ---------- */
+function fx(f,pos,text,o={}){
+  const L=$('fx-'+f),grid=$(f);if(!L||!grid)return;
+  const size=f==='up'?UP:DN,cell=grid.children[pos[0]*size+pos[1]];if(!cell)return;
+  const x=cell.offsetLeft+cell.offsetWidth/2,y=cell.offsetTop+cell.offsetHeight/2;
+  const add=(cls,txt,dy=0)=>{const e=document.createElement('span');e.className='pop '+cls;e.textContent=txt;e.style.left=x+'px';e.style.top=(y+dy)+'px';if(o.color)e.style.setProperty('--pc',o.color);L.appendChild(e);setTimeout(()=>e.remove(),1300)};
+  if(o.slash)add('slash','');
+  add(o.boom?'boom':'',text,o.boom?-4:-10);
+  if(o.shake){grid.classList.remove('shake');void grid.offsetWidth;grid.classList.add('shake')}
+}
+
 /* ---------- Darstellung ---------- */
 function cellHTML(f,r,c){
   const pos=[r,c],isOpt=S.phase==='pick'&&S.opts.some(o=>o[0]===f&&o[1]===r&&o[2]===c);
@@ -534,7 +588,7 @@ const items=p=>`<span class="ic">${spr(102).repeat(p.sh)}${spr(104).repeat(p.wp)
 
 function render(){
   if(!S)return;
-  $('greenLbl').textContent=GREEN[S.cfg.green];
+  $('greenLbl').textContent=GREEN[S.cfg.green];document.querySelector('.gl2').textContent=GREEN[S.cfg.green];
   let h='';for(let r=0;r<UP;r++)for(let c=0;c<UP;c++)h+=cellHTML('up',r,c);$('up').innerHTML=h;
   h='';for(let r=0;r<DN;r++)for(let c=0;c<DN;c++)h+=cellHTML('down',r,c);$('down').innerHTML=h;
   const p=P(),m=mate(p),gob=S.phase==='goblin',human=!p.ai;
@@ -575,6 +629,8 @@ document.addEventListener('click',e=>{
     case'newBtn':if(S)writeForm(S.form);$('cancelBtn').hidden=!S;$('setup').hidden=false;break;
     case'cancelBtn':$('setup').hidden=true;break;
     case'musicBtn':setMusic(!musicOn);break;
+    case'viewBtn':setView(!document.body.classList.contains('d3'),!document.body.classList.contains('noup'));break;
+    case'upBtn':setView(document.body.classList.contains('d3'),document.body.classList.contains('noup'));break;
   }
 });
 $('setupForm').addEventListener('submit',e=>{e.preventDefault();newGame()});
@@ -582,6 +638,12 @@ addEventListener('keydown',e=>{
   if(!S||!$('setup').hidden||P().ai||e.target.matches('input,select'))return;
   if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();if(S.phase==='roll')doRoll();else if(S.phase==='skip'){log(`${P().name} setzt aus.`);endTurn()}}
 });
+function setView(d3,up){
+  document.body.classList.toggle('d3',d3);document.body.classList.toggle('noup',!up);
+  $('viewBtn').textContent='Ansicht: '+(d3?'3D':'2D');$('upBtn').textContent='Obergeschoss: '+(up?'an':'aus');$('upBtn').hidden=!d3;
+  try{localStorage.setItem('bg-view',(d3?'3':'2')+(up?'1':'0'))}catch(e){}
+}
+{let v='31';try{v=localStorage.getItem('bg-view')||'31'}catch(e){}setView(v[0]==='3',v[1]!=='0')}
 try{if(localStorage.getItem('bg-music')==='1'){const once=e=>{if(e.target.id!=='musicBtn')setMusic(true);removeEventListener('pointerdown',once,true)};addEventListener('pointerdown',once,true);$('musicBtn').textContent='Musik: an (Klick zum Starten)'}}catch(e){}
 
 window.claude?.hot?.snapshot?.(()=>({S,form:readForm()}));
