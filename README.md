@@ -4,7 +4,7 @@ Unsere Spielesammlung. Jedes Spiel liegt in einem eigenen Ordner mit einer `inde
 
 | Spiel | Ordner | Beschreibung |
 |---|---|---|
-| Blitzgoblin | [`blitzgoblin/`](blitzgoblin/) | Brettspiel mit zwei Stockwerken für 2 Teams à 2 (Hotseat). Würfeln, Felder aufdecken, vor dem Goblin fliehen. |
+| Blitzgoblin | [`blitzgoblin/`](blitzgoblin/) | Brettspiel mit zwei Stockwerken für 2 Teams à 2, am selben Gerät oder gegen ein KI-Team. Würfeln, Felder aufdecken, vor dem Goblin fliehen. |
 
 ## Online spielen (GitHub Pages)
 
@@ -15,3 +15,9 @@ Danach ist die Sammlung unter `https://pizzaratops.github.io/GameOn/` erreichbar
 
 1. Ordner anlegen, z. B. `meinspiel/index.html`.
 2. In der `index.html` im Hauptordner eine neue Karte (`<a class="game" ...>`) ergänzen.
+
+## Quellen und Lizenzen
+
+- **Grafik Blitzgoblin:** [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) von Kenney, Lizenz CC0 (gemeinfrei). Das Spritesheet ist in `blitzgoblin/index.html` eingebettet, eine Kopie mit Lizenztext liegt in `blitzgoblin/assets/`. Der Goblin ist eine umgefärbte Figur aus diesem Paket.
+- **Musik und Soundeffekte Blitzgoblin:** eigene Komposition, wird zur Laufzeit per Web Audio im Browser erzeugt (keine fremden Audiodateien).
+- **Schriften:** Pirata One, Pixelify Sans, Press Start 2P über Google Fonts (SIL Open Font License).

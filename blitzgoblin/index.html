@@ -4,107 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blitzgoblin</title>
-<meta name="claude:search" content="Blitzgoblin ist ein digitales Brettspiel im Hotseat-Modus für zwei Teams mit je zwei Spielern. Man würfelt, deckt nummerierte Felder auf einem zweistöckigen Dungeon-Brett auf, sammelt Punkte, Schilde und Waffen und flieht vor einem jagenden Goblin. Dunkles Kerker-Design mit Würfel, Punktetafel und einstellbaren Hausregeln.">
+<meta name="claude:search" content="Blitzgoblin ist ein digitales Brettspiel für zwei Teams mit je zwei Spielern, am selben Gerät oder gegen ein KI-Team. Man würfelt, deckt nummerierte Felder auf einem zweistöckigen Dungeon-Brett auf, sammelt Teampunkte, Schilde und Waffen und flieht vor einem jagenden Goblin. Pixel-Art im Mittelalter-Retro-Stil mit Chiptune-Musik und einstellbaren Hausregeln.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1d1822;--wall:#2a2331;--stone:#3b3344;--stone2:#4a4155;--ink:#f3ecdf;--mute:#b9aec6;--zap:#ffd23f;--ta:#ff9f1c;--tb:#c39bff;
---w:#f4f1ea;--b:#3d7bf7;--r:#e0433b;--y:#f2c230;--g:#3fb56b}
+:root{color-scheme:dark;--bg:#1b1622;--wall:#2a2331;--stone:#3b3344;--stone2:#4a4155;--ink:#f3ecdf;--mute:#bcb0c9;--zap:#ffd23f;--ta:#ff9f1c;--tb:#c39bff;
+--w:#f4f1ea;--b:#3d7bf7;--r:#e0433b;--y:#f2c230;--g:#3fb56b;--sheet:url(data:image/png;base64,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);--gob:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABFUlEQVR42mNkQAP2aob/GfCAg7fOMyLzmUjRjE0NIzYJ9qi/DFEBWigal224xvBzGTOGS5jQbWCP+suws/4ihs1RAVoM7FF/McSZsClceDESq/PRXcXAwMDAgsuv5249whAzUpMj3gAjNTmGeP3lDOo6rgw3r+zG6SomYmzGJ8eILWoSV6ljNQBbTDAia05cpc6wbMM1nC6ABeL8sJsIF8AMQLYV3SZsroIZgjUMogK0GD7qfWT4qPeRIXGVOlwztjDAMOBizXcGBgYGhoIaMwYGBgaGCS2nMORQAhHmBVgq+7mMmeGj3kcGMR0eFIWvrnxh4L/Ej6IOxQVRAVrwQIJp/rmMGa4QJoasDiUhIYcsPoCuDgA9q29g2zjEpgAAAABJRU5ErkJggg==)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 30% 0,#3a2a46 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 30% 0,#3a2a46 0,var(--bg) 60%) fixed;color:var(--ink);font:17px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{font-family:"Pirata One",Georgia,serif;font-weight:400;margin:0;line-height:1.05}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+.spr{display:block;background:var(--sheet);background-size:1200% 1100%;image-rendering:pixelated}
+.gobspr{display:block;background:var(--gob) center/100% 100%;image-rendering:pixelated}
 header{display:flex;align-items:center;gap:14px;padding:14px max(16px,calc(50% - 620px));flex-wrap:wrap}
-header h1{font-size:46px;color:var(--zap);text-shadow:0 0 18px #ffd23f66}
+header .logo{width:56px;height:56px;filter:drop-shadow(0 0 10px #ffd23f99)}
+header h1{font-size:50px;color:var(--zap);text-shadow:0 0 18px #ffd23f66}
 header .sub{color:var(--mute);flex:1 1 200px}
-.btn{background:var(--stone2);border:1px solid #ffffff22;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:800}
+.btn{background:var(--stone2);border:1px solid #ffffff22;border-radius:8px;padding:9px 15px;min-height:44px;font-weight:600}
 .btn:hover{background:#5a5067}
-.btn.zap{background:var(--zap);color:#231b00;border:0}
+.btn.zap{background:var(--zap);color:#231b00;border:0;box-shadow:inset 0 -4px 0 #0003}
 .btn.zap:hover{background:#ffe07a}
 .btn:disabled{opacity:.4;cursor:default}
-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(260px,330px);gap:18px;padding:0 max(16px,calc(50% - 620px)) 24px;align-items:start}
+.btn.sm{min-height:40px;padding:6px 10px;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(270px,340px);gap:18px;padding:0 max(16px,calc(50% - 620px)) 24px;align-items:start}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}aside{grid-column:1/-1}}
 @media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
-.floor{background:var(--wall);border-radius:16px;padding:14px;box-shadow:inset 0 0 0 1px #ffffff12,0 10px 30px #0006}
-.floor h2{font-size:28px;margin-bottom:4px}
-.floor p{margin:0 0 10px;color:var(--mute);font-size:14px}
-.down{background:#201a27;box-shadow:inset 0 0 40px #000a,inset 0 0 0 1px #ffffff10}
-.grid{display:grid;gap:5px}
-.cell{position:relative;aspect-ratio:1;border-radius:8px;border:0;padding:0;background:var(--stone);display:grid;place-items:center;font-weight:800;font-size:clamp(14px,2.4vw,24px);color:var(--ink);box-shadow:inset 0 -4px 0 #0004;overflow:hidden}
-.cell.num{background:linear-gradient(160deg,#544a61,#3b3344)}
-.cell.open{color:#1d1822;box-shadow:inset 0 -4px 0 #0003}
-.cell.open .n{opacity:.55;font-size:.7em;position:absolute;top:3px;left:6px}
-.cell .cl{font-size:11px;font-weight:800;text-transform:none}
-.cell.corner{background:repeating-linear-gradient(45deg,#2e2836 0 6px,#352e3e 6px 12px);color:var(--mute);font-size:11px}
-.cell.ladder{background:#2b2234;color:var(--zap);font-size:11px}
-.cell.ladder::before{content:"";position:absolute;inset:10% 30%;border-inline:3px solid #a07a4a;background:repeating-linear-gradient(#0000 0 7px,#a07a4a 7px 10px);opacity:.75}
-.cell.opt{outline:3px solid var(--zap);outline-offset:-3px;animation:pulse 1s infinite alternate;z-index:1}
+.floor{background:#3a2c22;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 4px #5a4232,0 10px 30px #0006}
+.floor h2{font-size:30px;margin-bottom:2px}
+.floor p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.down{background:#16121c;box-shadow:inset 0 0 50px #000c,inset 0 0 0 4px #2b2434}
+.grid{display:grid;gap:4px}
+.cell{position:relative;aspect-ratio:1;border-radius:4px;border:0;padding:0;background:var(--stone);display:grid;place-items:center;color:var(--ink);overflow:hidden;image-rendering:pixelated}
+.cell.num{background:var(--sheet);background-size:1200% 1100%;background-position:54.545% 50%}
+.cell .n{font-family:"Press Start 2P",monospace;font-size:clamp(11px,1.9vw,20px);color:#fff4dc;text-shadow:2px 2px 0 #3f2631,-1px -1px 0 #3f2631}
+.cell.open{box-shadow:inset 0 -4px 0 #0003}
+.cell.open .n{position:absolute;top:4px;left:5px;font-size:clamp(8px,1vw,11px);color:#1b1622;text-shadow:none;opacity:.7}
+.cell .ico{width:56%;height:56%;opacity:.9}
+.cell.corner{background:#4b3a2e;box-shadow:inset 0 0 0 3px #6b5240;color:#e6cfa4;font-size:12px}
+.cell.cf{background:#221c2a;box-shadow:inset 0 0 0 1px #ffffff0d}
+.cell.ladder{background:#2b2234}
+.cell.ladder .ico{width:80%;height:80%;opacity:1}
+.cell.opt{outline:3px solid var(--zap);outline-offset:-3px;animation:pulse .8s infinite alternate;z-index:1}
 .cell.last{animation:flip .5s}
-@keyframes pulse{to{box-shadow:inset 0 0 18px #ffd23f88}}
+@keyframes pulse{to{box-shadow:inset 0 0 18px #ffd23fcc}}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){.cell.opt,.cell.last{animation:none}}
-.toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;pointer-events:none}
-.tok{width:clamp(18px,3vw,28px);aspect-ratio:1;border-radius:50%;background:var(--tc);border:2px solid #fff;color:#1d1822;font-size:clamp(10px,1.4vw,13px);display:grid;place-items:center;font-weight:800;box-shadow:0 2px 4px #0008}
-.tok.cur{box-shadow:0 0 0 3px var(--zap),0 2px 4px #0008}
-.gob{width:78%;height:78%;filter:drop-shadow(0 0 6px #ffd23faa)}
-.toks .gob{position:absolute;inset:11%}
+@keyframes bob{50%{transform:translateY(-8%)}}
+@keyframes zap{50%{filter:drop-shadow(0 0 10px #ffd23f) brightness(1.3)}}
+.toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;pointer-events:none}
+.tok{width:56%;aspect-ratio:1;position:relative;filter:drop-shadow(0 2px 0 #0008)}
+.toks .tok:nth-child(n+2),.toks:has(.tok+.tok) .tok,.toks:has(.tok+.g) .tok{width:46%}
+.tok::after{content:"";position:absolute;left:8%;right:8%;bottom:-6%;height:16%;border-radius:50%;background:var(--tc);z-index:-1}
+.tok .spr{width:100%;height:100%}
+.tok.cur{animation:bob .9s infinite}
+.g{position:absolute;inset:8%;animation:zap 1.2s infinite}
+.g .gobspr{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.cell.opt,.cell.last,.tok.cur,.g{animation:none}}
 aside{display:grid;gap:14px}
-.card{background:var(--wall);border-radius:16px;padding:14px;box-shadow:inset 0 0 0 1px #ffffff12}
+.card{background:var(--wall);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px #ffffff12}
 .turn h3{font-size:30px}
-.turn .who{display:flex;align-items:center;gap:10px}
-.dicebox{display:flex;align-items:center;gap:12px;margin:12px 0}
-.die{width:58px;height:58px;border-radius:12px;background:#f6f1e7;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 -4px 0 #0002}
-.die.g{background:#8db43c}
-.die i{width:10px;height:10px;border-radius:50%;background:#1d1822;place-self:center}
-.msg{min-height:3em;font-size:15px}
-.jok{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.team{border-left:5px solid var(--tc);padding:6px 0 6px 10px;margin-bottom:10px}
-.team .top{display:flex;justify-content:space-between;align-items:baseline}
-.team h3{font-size:24px;color:var(--tc)}
-.team .tot{font-size:30px;font-weight:800}
-.pl{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:2px 0;align-items:center}
+.who{display:flex;align-items:center;gap:10px}
+.who .pic{width:48px;height:48px;flex:none;position:relative}
+.who .pic>*{width:100%;height:100%}
+.dicebox{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.die{width:58px;height:58px;border-radius:10px;background:#f6f1e7;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 -5px 0 #0002;flex:none}
+.die.g2{background:#8db43c;position:static;animation:none}
+.die i{width:10px;height:10px;background:#1b1622;place-self:center}
+.big{font-family:"Press Start 2P",monospace;font-size:22px}
+.msg{min-height:3em}
+.acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.team{border-left:5px solid var(--tc);padding:4px 0 6px 10px;margin-bottom:12px}
+.team .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.team h3{font-size:25px;color:var(--tc)}
+.team .tot{font-family:"Press Start 2P",monospace;font-size:20px}
+.pl{display:flex;justify-content:space-between;gap:6px;font-size:15px;padding:3px 0;align-items:center}
 .pl.cur{color:var(--zap)}
 .ic{display:inline-flex;gap:2px;align-items:center}
-.ic svg{width:16px;height:16px}
-.tag{font-size:12px;background:#ffffff14;padding:1px 6px;border-radius:6px;color:var(--mute)}
-.log{max-height:220px;overflow:auto;font-size:13px;color:var(--mute);margin:0;padding-left:18px}
+.ic .spr{width:20px;height:20px}
+.tag{font-size:13px;background:#ffffff14;padding:1px 6px;border-radius:5px;color:var(--mute);white-space:nowrap}
+.log{max-height:220px;overflow:auto;font-size:14px;color:var(--mute);margin:0;padding-left:20px}
 .log li{margin-bottom:3px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:10px}
-.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:#e6cfa4;margin-top:10px}
+.legend b{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
 .info{padding:0 max(16px,calc(50% - 620px)) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
-.info .card h2{font-size:28px;color:var(--zap);margin-bottom:6px}
+.info h2{font-size:30px;color:var(--zap);margin-bottom:6px}
 .info ul{padding-left:18px;margin:0}
 .info li{margin-bottom:6px}
+.info a{color:var(--zap)}
 .ov{position:fixed;inset:0;background:#0b080ecc;display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
 .ov[hidden]{display:none}
-.panel{background:var(--wall);border-radius:18px;padding:22px;width:min(760px,100%);box-shadow:0 20px 60px #000;max-height:calc(100vh - 32px);overflow:auto}
-.panel h2{font-size:40px;color:var(--zap)}
-.panel h3{font-size:24px;margin:16px 0 8px}
+.panel{background:var(--wall);border-radius:16px;padding:22px;width:min(780px,100%);box-shadow:0 20px 60px #000;max-height:calc(100vh - 32px);overflow:auto}
+.panel h2{font-size:42px;color:var(--zap)}
+.panel h3{font-size:25px;margin:16px 0 8px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
-label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
-input,select{background:#1d1822;border:1px solid #ffffff2a;border-radius:8px;padding:9px 10px;font-size:16px;min-height:44px}
+label{display:grid;gap:3px;font-size:15px;color:var(--mute)}
+input,select{background:#1b1622;border:1px solid #ffffff2a;border-radius:8px;padding:9px 10px;font-size:16px;min-height:44px}
 label.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
-label.chk input{width:22px;height:22px;min-height:0}
+label.chk input{width:22px;height:22px;min-height:0;flex:none}
 .wts{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:520px){.wts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .win{text-align:center}
-.win .big{font-size:56px;font-family:"Pirata One",serif;color:var(--zap)}
+.win .title{font-size:58px;font-family:"Pirata One",serif;color:var(--zap)}
 </style>
 </head>
 <body>
 <header>
+  <i class="gobspr logo"></i>
   <h1>Blitzgoblin</h1>
   <span class="sub">Zwei Stockwerke, zwei Teams, ein Goblin, der nie schläft.</span>
-  <button class="btn" id="newBtn">Neues Spiel / Regeln einstellen</button>
+  <button class="btn" id="musicBtn" aria-pressed="false">Musik: aus</button>
+  <button class="btn" id="newBtn">Neues Spiel / Regeln</button>
 </header>
 
 <main>
   <section class="floor">
     <h2>Obergeschoss</h2>
-    <p>Würfeln, ein Feld mit der Zahl wählen, aufdecken. Eckfelder sind Startfelder.</p>
+    <p>Würfeln, ein Feld mit der Zahl wählen, aufdecken. Die Ecken sind Startfelder.</p>
     <div class="grid" id="up" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
     <div class="legend">
       <span><b style="background:var(--w)"></b>Weiß: Punkte</span>
@@ -116,13 +133,13 @@ label.chk input{width:22px;height:22px;min-height:0}
   </section>
   <section class="floor down">
     <h2>Keller</h2>
-    <p>Hier jagt der Goblin schneller. Erreiche eine Leiter, um zurück auf dein Eckfeld zu klettern.</p>
+    <p>Hier haust der Blitzgoblin und ist schneller. Über die Leitern geht es hoch zu den Eckfeldern.</p>
     <div class="grid" id="down" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
   </section>
   <aside>
     <div class="card turn" id="turn"></div>
     <div class="card" id="score"></div>
-    <div class="card"><h3 style="font-size:22px;margin-bottom:6px">Spielverlauf</h3><ol class="log" id="log" reversed></ol></div>
+    <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Spielverlauf</h3><ol class="log" id="log" reversed></ol></div>
   </aside>
 </main>
 
@@ -130,24 +147,22 @@ label.chk input{width:22px;height:22px;min-height:0}
   <div class="card">
     <h2>So wird gespielt</h2>
     <ul>
-      <li>Reihenfolge: Team A, Team B, Team A, Team B. Teampunkte sind die Summe beider Spieler.</li>
-      <li>Oben würfelst du und wählst ein verdecktes Feld mit genau dieser Zahl. Gibt es keins mehr, darfst du die nächstgelegene Zahl nehmen.</li>
-      <li>Das Feld wird umgedreht: <b>Weiß</b> gibt dir die Feldzahl als Punkte, <b>Blau</b> ein Schild, <b>Rot</b> eine Waffe, <b>Gelb</b> schickt dich die Rutsche hinunter in den Keller (du setzt einmal aus, behältst aber Schild und Waffe), <b>Grün</b> siehe Einstellung.</li>
-      <li>Im Keller ziehst du bis zu so viele Felder, wie du würfelst. Landest du auf einer Leiter, kletterst du auf das passende Eckfeld oben.</li>
-      <li>Der Blitzgoblin zieht nach einer einstellbaren Zahl von Spielerzügen: oben mit einem Würfel, im Keller schneller. Er jagt die nächste Figur, bevorzugt ungeschützte.</li>
-      <li>Erwischt er dich: Die Waffe vertreibt ihn ans andere Ende, das Schild blockt. Ohne beides verlierst du zufällig Punkte.</li>
-      <li>Das Spiel endet, wenn alle Felder aufgedeckt sind oder die Rundenzahl erreicht ist. Das Team mit den meisten Punkten gewinnt.</li>
+      <li>Reihenfolge: Team A, Team B, Team A, Team B. Jedes Team hat eine gemeinsame Punktekasse.</li>
+      <li>Oben würfelst du und wählst ein verdecktes Feld mit dieser Zahl. Aufgedeckte Felder sind aus dem Spiel. Gibt es die Zahl nicht mehr, nimmst du die nächstgelegene.</li>
+      <li><b>Weiß:</b> Feldzahl als Punkte. <b>Blau:</b> ein Schild. <b>Rot:</b> eine Waffe. <b>Gelb:</b> Rutsche in den Keller, einmal aussetzen, Ausrüstung bleibt. <b>Grün:</b> je nach Einstellung.</li>
+      <li>Ausrüstung teilt ihr im Team: Vor dem Würfeln darfst du deinem Partner Schild oder Waffe zuwerfen.</li>
+      <li>Der Blitzgoblin startet im Keller und würfelt sich voran, unten mit zwei Würfeln. Über die Leitern kommt er nach oben und greift dort an.</li>
+      <li>Schild oder Waffe halten genau einen Angriff. Wer den Goblin abwehrt, bekommt einen Würfel Punkte. Die Waffe schlägt ihn zurück in den Keller.</li>
+      <li>Erwischt er jemanden ohne Schutz, verliert das ganze Team die Hälfte seiner Punkte, oben wie unten.</li>
+      <li>Sind alle Felder aufgedeckt, gewinnt das Team mit den meisten Punkten.</li>
     </ul>
   </div>
   <div class="card">
-    <h2>Offene Fragen und unsere Vorschläge</h2>
+    <h2>Für später festgehalten</h2>
     <ul>
-      <li><b>Grün:</b> vier Varianten zum Ausprobieren. Teamwork (du und dein Partner bekommen die Feldzahl), Goblin-Falle (Goblin setzt aus), Joker (du wählst Punkte, Schild oder Waffe) und Diebstahl (du klaust einem Gegner W6 Punkte).</li>
-      <li><b>Punkte:</b> Nur Weiß gibt Punkte. Bei den anderen Farben bekommst du statt Punkten den Effekt.</li>
-      <li><b>Haltbarkeit:</b> Schild und Waffe halten standardmäßig einen Goblin-Angriff. Waffe wird vor dem Schild benutzt.</li>
-      <li><b>Eckfelder:</b> standardmäßig sichere Zone, dort kann der Goblin nicht zuschlagen.</li>
-      <li><b>Spielende:</b> wenn alle Felder offen sind, spätestens nach 12 Runden.</li>
-      <li>Alles davon lässt sich unter „Neues Spiel / Regeln einstellen“ ändern.</li>
+      <li><b>Grün-Varianten:</b> Teamwork (doppelte Feldzahl), Goblin-Falle (Goblin setzt aus), Joker (Punkte, Schild oder Waffe wählen) und Klauen (W6 Punkte vom Gegnerteam, ein Schild wehrt ab).</li>
+      <li><b>KI-Gegner:</b> Team B kann vom Computer gespielt werden. Er meidet den Goblin, wirft Ausrüstung weiter und flieht im Keller zur nächsten Leiter.</li>
+      <li><b>Grafik und Musik:</b> Pixel-Sprites aus <a href="https://kenney.nl/assets/tiny-dungeon">Tiny Dungeon von Kenney</a> (CC0). Die Chiptune-Musik und Geräusche erzeugt das Spiel selbst im Browser.</li>
     </ul>
   </div>
 </section>
@@ -166,25 +181,26 @@ label.chk input{width:22px;height:22px;min-height:0}
       <label>Spieler B1<input id="n1" value="Spieler 2"></label>
       <label>Spieler B2<input id="n3" value="Spieler 4"></label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <label class="chk"><input type="checkbox" id="ai">Team B spielt die KI</label>
+      <label>KI-Tempo
+        <select id="aiSpeed"><option value="1400">gemütlich</option><option value="800" selected>normal</option><option value="300">schnell</option></select></label>
+    </div>
     <h3>Hausregeln</h3>
     <div class="row">
       <label>Grünes Feld
         <select id="green">
-          <option value="team">Teamwork: du + Partner bekommen Punkte</option>
+          <option value="team">Teamwork: doppelte Feldzahl als Punkte</option>
           <option value="trap">Goblin-Falle: Goblin setzt aus</option>
           <option value="joker">Joker: Punkte, Schild oder Waffe wählen</option>
-          <option value="steal">Diebstahl: Gegner verliert W6 an dich</option>
+          <option value="steal">Klauen: W6 Punkte vom Gegnerteam</option>
         </select></label>
       <label>Goblin zieht alle
         <select id="every"><option value="1">1 Spielerzug</option><option value="2" selected>2 Spielerzüge</option><option value="4">4 Spielerzüge (1 Runde)</option></select></label>
       <label>Goblin-Tempo im Keller
         <select id="downSp"><option value="w6">1 Würfel (wie oben)</option><option value="w6+2">1 Würfel + 2</option><option value="2w6" selected>2 Würfel</option></select></label>
-      <label>Punktverlust bei Fang
-        <select id="loss"><option value="w6" selected>1 Würfel</option><option value="2w6">2 Würfel</option><option value="half">Hälfte der Punkte</option></select></label>
-      <label>Haltbarkeit Schild / Waffe
-        <select id="dur"><option value="1" selected>1 Angriff</option><option value="2">2 Angriffe</option><option value="3">3 Angriffe</option></select></label>
-      <label>Spielende nach
-        <select id="rounds"><option value="0">nur wenn alle Felder offen</option><option value="8">8 Runden</option><option value="12" selected>12 Runden</option><option value="16">16 Runden</option></select></label>
+      <label>Spielende
+        <select id="rounds"><option value="0" selected>wenn alle Felder offen sind</option><option value="8">spätestens nach 8 Runden</option><option value="12">spätestens nach 12 Runden</option></select></label>
     </div>
     <div class="row" style="margin-top:10px">
       <label class="chk"><input type="checkbox" id="safe" checked>Eckfelder sind sicher</label>
@@ -215,8 +231,10 @@ const UP=6,DN=5;
 const CORNERS=[[0,0],[0,5],[5,0],[5,5]];
 const LADDERS=[[0,0],[0,4],[4,0],[4,4]];
 const CN={w:'Weiß',b:'Blau',r:'Rot',y:'Gelb',g:'Grün'};
-const GREEN={team:'Teamwork',trap:'Goblin-Falle',joker:'Joker',steal:'Diebstahl'};
+const GREEN={team:'Teamwork',trap:'Goblin-Falle',joker:'Joker',steal:'Klauen'};
 const TC=['var(--ta)','var(--tb)'];
+const HERO=[96,87,98,99];
+const ICON={w:89,b:102,r:104,y:62,g:114};
 const d6=()=>1+Math.floor(Math.random()*6);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
@@ -227,21 +245,62 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,150):ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-
-const GOB='<svg class="gob" viewBox="0 0 40 40" aria-label="Blitzgoblin"><path d="M3 15 L14 18 L12 24 Z M37 15 L26 18 L28 24 Z" fill="#6f8f2f"/><ellipse cx="20" cy="24" rx="10" ry="11" fill="#8db43c"/><circle cx="16" cy="22" r="2.6" fill="#ffd23f"/><circle cx="24" cy="22" r="2.6" fill="#ffd23f"/><circle cx="16.4" cy="22" r="1.1" fill="#111"/><circle cx="24.4" cy="22" r="1.1" fill="#111"/><path d="M14 29 Q20 33 26 29" stroke="#2b2b12" stroke-width="1.8" fill="none"/><path d="M16 29.6 l1.3 2.2 l1-2 M22.5 29.6 l1.3 2 l1-2.2" fill="#fff"/><path d="M23 1 L16 12 L20.5 12 L17 19 L26 8.5 L21.5 8.5 Z" fill="#ffd23f" stroke="#7a5b00" stroke-width=".7"/></svg>';
-const SH='<svg viewBox="0 0 16 16"><path d="M8 1 L14 3 V8 C14 12 8 15 8 15 C8 15 2 12 2 8 V3Z" fill="#3d7bf7" stroke="#fff" stroke-width="1"/></svg>';
-const SW='<svg viewBox="0 0 16 16"><path d="M14 1 L15 2 L7 10 L6 9Z" fill="#dfe3ea" stroke="#fff" stroke-width=".5"/><path d="M3.5 8.5 L7.5 12.5" stroke="#e0433b" stroke-width="2.2"/><path d="M5.5 10.5 L2 14" stroke="#a07a4a" stroke-width="2.2"/></svg>';
+const pk=n=>n===1?'Punkt':'Punkte';
+const spr=(id,cls='')=>`<i class="spr ${cls}" style="background-position:${(id%12)*100/11}% ${Math.floor(id/12)*10}%"></i>`;
+const GOBI='<i class="gobspr"></i>';
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
-const die=(n,g)=>`<div class="die${g?' g':''}" aria-label="Würfel ${n||'-'}">${[1,2,3,4,5,6,7,8,9].map(i=>(PIPS[n]||[]).includes(i)?'<i></i>':'<span></span>').join('')}</div>`;
+const die=(n,g)=>`<div class="die${g?' g2':''}" aria-label="Würfel ${n||'-'}">${[1,2,3,4,5,6,7,8,9].map(i=>(PIPS[n]||[]).includes(i)?'<i></i>':'<span></span>').join('')}</div>`;
 
-let S=null,busy=false;
-const FIELDS=['t0','t1','n0','n1','n2','n3','green','every','downSp','loss','dur','rounds','safe','skip','smart','ww','wb','wr','wy','wg'];
+/* ---------- Musik & Geräusche (im Browser erzeugt) ---------- */
+let AC=null,master=null,musicOn=false,musicTimer=null,nextT=0,step=0;
+const mtof=m=>440*2**((m-69)/12);
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,type='square',v=.08,slide){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+function noise(t,d,v=.05,hp=4000){const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=hp;s.buffer=b;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(master);s.start(t)}
+const MEL=[[62,2],[69,1],[67,2],[65,1],[64,2],[62,1],[64,2],[65,1],[67,2],[65,1],[64,2],[62,1],[60,3],[57,3],
+[62,2],[69,1],[67,2],[65,1],[64,2],[65,1],[67,2],[69,1],[72,2],[69,1],[67,2],[64,1],[62,6],
+[69,2],[72,1],[74,2],[72,1],[69,2],[67,1],[65,3],[67,2],[69,1],[67,2],[65,1],[64,3],[60,3],
+[69,2],[72,1],[74,2],[76,1],[74,2],[72,1],[69,3],[67,2],[65,1],[64,2],[60,1],[62,6]];
+const BASS=[50,48,43,45,50,48,43,50,45,48,43,48,45,41,43,50];
+const E=.16,SONG=(()=>{const n=[];let t=0;MEL.forEach(([m,l])=>{n.push([t,m,l]);t+=l});return{n,len:t}})();
+function schedule(){
+  while(nextT<AC.currentTime+.3){
+    const pos=step%SONG.len;
+    SONG.n.filter(x=>x[0]===pos).forEach(([,m,l])=>tone(mtof(m+12),nextT,l*E*.9,'square',.035));
+    if(pos%3===0){const b=BASS[Math.floor(pos/6)%16];tone(mtof(b),nextT,E*2.6,'triangle',.12);noise(nextT,.05,pos%6===0?.03:.015)}
+    nextT+=E;step++;
+  }
+}
+function setMusic(on){
+  musicOn=on;$('musicBtn').textContent='Musik: '+(on?'an':'aus');$('musicBtn').setAttribute('aria-pressed',on);
+  try{localStorage.setItem('bg-music',on?'1':'0')}catch(e){}
+  clearInterval(musicTimer);
+  if(on){try{ac();nextT=AC.currentTime+.1;musicTimer=setInterval(schedule,80)}catch(e){}}
+}
+function sfx(k){
+  if(!musicOn||!AC)return;const t=AC.currentTime;
+  if(k==='dice'){for(let i=0;i<5;i++)noise(t+i*.06,.04,.08,2500)}
+  if(k==='flip')tone(440,t,.12,'square',.06,880);
+  if(k==='coin'){tone(988,t,.08,'square',.06);tone(1319,t+.08,.25,'square',.06)}
+  if(k==='item'){[523,659,784].forEach((f,i)=>tone(f,t+i*.07,.15,'square',.05))}
+  if(k==='slide')tone(900,t,.6,'sawtooth',.05,120);
+  if(k==='climb'){[392,440,494,523].forEach((f,i)=>tone(f,t+i*.06,.08,'square',.05))}
+  if(k==='gob')tone(110,t,.12,'sawtooth',.06,90);
+  if(k==='hit'){tone(300,t,.5,'sawtooth',.09,60);noise(t,.2,.08,800)}
+  if(k==='block'){noise(t,.1,.1,3000);tone(1200,t,.2,'triangle',.07,600)}
+  if(k==='throw')tone(300,t,.25,'triangle',.06,1200);
+  if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.14,.3,'square',.06))}
+}
+
+/* ---------- Spiel ---------- */
+let S=null,busy=false,aiTimer=null;
+const FIELDS=['t0','t1','n0','n1','n2','n3','ai','aiSpeed','green','every','downSp','rounds','safe','skip','smart','ww','wb','wr','wy','wg'];
 const readForm=()=>Object.fromEntries(FIELDS.map(f=>[f,$(f).type==='checkbox'?$(f).checked:$(f).value]));
 const writeForm=o=>{if(o)FIELDS.forEach(f=>{if(f in o){$(f).type==='checkbox'?$(f).checked=o[f]:$(f).value=o[f]}})};
 
 function newGame(){
   const f=readForm();
-  const cfg={green:f.green,every:+f.every,down:f.downSp,loss:f.loss,dur:+f.dur,rounds:+f.rounds,safe:f.safe,skip:f.skip,smart:f.smart};
+  const cfg={green:f.green,every:+f.every,down:f.downSp,rounds:+f.rounds,safe:f.safe,skip:f.skip,smart:f.smart,ai:f.ai,aiSpeed:+f.aiSpeed};
   const cells=[];for(let r=0;r<UP;r++)for(let c=0;c<UP;c++)if(!isCorner([r,c]))cells.push([r,c]);
   const N=cells.length,keys=['w','b','r','y','g'];
   let w=keys.map(k=>Math.max(0,+f['w'+k]||0));if(!w.some(x=>x))w=[12,5,5,5,5];
@@ -253,40 +312,48 @@ function newGame(){
   const tiles=Array.from({length:UP},()=>Array(UP).fill(null));
   cells.forEach(([r,c],i)=>tiles[r][c]={n:nums[i],c:cols[i],o:false});
   const names=[f.n0,f.n1,f.n2,f.n3].map((n,i)=>n.trim()||'Spieler '+(i+1));
-  S={form:f,cfg,teams:[f.t0.trim()||'Team A',f.t1.trim()||'Team B'],
-    players:names.map((name,i)=>({name,team:i%2,floor:'up',pos:CORNERS[[0,1,3,2][i]],pts:0,sh:0,wp:0,skip:false})),
-    tiles,gob:{up:rnd([[2,2],[2,3],[3,2],[3,3]]),down:[2,2],stun:0},
+  if(cfg.ai){names[1]=f.n1.trim()&&f.n1!=='Spieler 2'?f.n1.trim():'KI Grimm';names[3]=f.n3.trim()&&f.n3!=='Spieler 4'?f.n3.trim():'KI Borka'}
+  S={v:2,form:f,cfg,teams:[f.t0.trim()||'Team A',f.t1.trim()||(cfg.ai?'Team KI':'Team B')],score:[0,0],
+    players:names.map((name,i)=>({name,team:i%2,floor:'up',pos:CORNERS[[0,1,3,2][i]],sh:0,wp:0,skip:false,ai:cfg.ai&&i%2===1})),
+    tiles,gob:{f:'down',pos:[2,2],stun:0},
     cur:0,turns:0,round:1,phase:'roll',roll:null,gdie:null,opts:[],last:null,msg:'',log:[]};
-  log(`Neues Spiel: ${S.teams[0]} gegen ${S.teams[1]}.`);
+  log(`Neues Spiel: ${S.teams[0]} gegen ${S.teams[1]}. Der Blitzgoblin lauert im Keller.`);
   $('setup').hidden=true;$('over').hidden=true;
   startTurn();
 }
 const P=()=>S.players[S.cur];
-const pk=n=>n===1?'Punkt':'Punkte';
-const log=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,60)};
+const mate=p=>S.players.find(q=>q!==p&&q.team===p.team);
+const log=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,80)};
 const safe=p=>p.floor==='up'&&S.cfg.safe&&isCorner(p.pos);
 const closed=()=>S.tiles.flat().filter(t=>t&&!t.o).length;
+const add=(t,n)=>{S.score[t]+=n};
 
 function startTurn(){
   const p=P();S.roll=null;S.opts=[];S.last=null;
   if(p.skip){p.skip=false;S.phase='skip';S.msg=`${p.name} ist die Rutsche hinuntergesaust und setzt diese Runde aus.`}
   else{S.phase='roll';S.msg=p.floor==='up'?'Würfle und wähle ein Feld mit deiner Zahl.':'Du bist im Keller. Würfle und flieh zu einer Leiter!'}
-  render();
+  render();aiKick();
 }
 
 function doRoll(){
   if(busy||S.phase!=='roll')return;
-  const p=P(),n=d6();S.roll=n;
+  const p=P(),n=d6();S.roll=n;sfx('dice');
   if(p.floor==='up'){
     const free=[];S.tiles.forEach((row,r)=>row.forEach((t,c)=>{if(t&&!t.o)free.push([r,c,t.n])}));
     const best=Math.min(...free.map(x=>Math.abs(x[2]-n)));
     S.opts=free.filter(x=>Math.abs(x[2]-n)===best).map(x=>['up',x[0],x[1]]);
-    S.msg=best===0?`Du hast eine ${n}. Wähle ein leuchtendes Feld.`:`Keine ${n} mehr frei. Du darfst die nächstgelegene Zahl nehmen.`;
+    S.msg=best===0?`Eine ${n}! Wähle ein leuchtendes Feld.`:`Keine ${n} mehr frei. Du nimmst die nächstgelegene Zahl.`;
   }else{
     S.opts=[];for(let r=0;r<DN;r++)for(let c=0;c<DN;c++){const d=dist([r,c],p.pos);if(d>=1&&d<=n)S.opts.push(['down',r,c])}
-    S.msg=`Du hast eine ${n}. Zieh bis zu ${n} Felder weit, eine Leiter bringt dich nach oben.`;
+    S.msg=`Eine ${n}! Zieh bis zu ${n} Felder, eine Leiter bringt dich nach oben.`;
   }
-  S.phase='pick';render();
+  S.phase='pick';render();aiKick();
+}
+
+function throwItem(k){
+  if(busy||S.phase!=='roll')return;const p=P(),m=mate(p);
+  if(!p[k])return;p[k]--;m[k]++;sfx('throw');
+  S.msg=`${p.name} wirft ${m.name} ${k==='sh'?'ein Schild':'eine Waffe'} zu.`;log(S.msg);render();
 }
 
 async function pick(f,r,c){
@@ -294,90 +361,107 @@ async function pick(f,r,c){
   busy=true;const p=P();S.opts=[];
   p.pos=[r,c];
   if(f==='up'){
-    const t=S.tiles[r][c];t.o=true;S.last=[r,c];
+    const t=S.tiles[r][c];t.o=true;S.last=[r,c];sfx('flip');
     log(`${p.name} deckt eine ${t.n} auf: ${CN[t.c]}.`);
-    if(gobHit(p))caught(p);
-    if(t.c==='g'&&S.cfg.green==='joker'){S.phase='joker';S.msg='Grün ist ein Joker! Was nimmst du?';busy=false;render();return}
+    if(t.c==='g'&&S.cfg.green==='joker'){S.phase='joker';S.msg='Grün ist ein Joker! Was nimmst du?';busy=false;render();aiKick();return}
     applyColor(p,t.c,t.n);
   }else{
     const li=ladder([r,c]);
-    if(li>=0){p.floor='up';p.pos=CORNERS[li];S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg)}
+    if(li>=0){p.floor='up';p.pos=CORNERS[li];sfx('climb');S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg)}
     else S.msg=`${p.name} schleicht durch den Keller.`;
-    if(gobHit(p))caught(p);
   }
+  if(gobHit(p)){render();await sleep(500);caught(p)}
   await finish();
 }
 async function joker(k){
   if(S.phase!=='joker')return;busy=true;const p=P(),t=S.tiles[S.last[0]][S.last[1]];
-  applyColor(p,k,t.n);await finish();
+  applyColor(p,k,t.n);if(gobHit(p))caught(p);await finish();
 }
 async function finish(){S.phase='wait';render();await sleep(900);await endTurn()}
 
 function applyColor(p,c,n){
-  const d=S.cfg.dur,mate=S.players.find(q=>q!==p&&q.team===p.team);
-  if(c==='w'){p.pts+=n;S.msg=`Weiß! ${p.name} bekommt ${n} ${pk(n)}.`}
-  else if(c==='b'){p.sh=Math.max(p.sh,d);S.msg=`Blau! ${p.name} bekommt ein Schild.`}
-  else if(c==='r'){p.wp=Math.max(p.wp,d);S.msg=`Rot! ${p.name} bekommt eine Waffe.`}
+  if(c==='w'){add(p.team,n);sfx('coin');S.msg=`Weiß! ${S.teams[p.team]} bekommt ${n} ${pk(n)}.`}
+  else if(c==='b'){p.sh++;sfx('item');S.msg=`Blau! ${p.name} bekommt ein Schild.`}
+  else if(c==='r'){p.wp++;sfx('item');S.msg=`Rot! ${p.name} bekommt eine Waffe.`}
   else if(c==='y'){
-    const g=S.gob.down,spots=[];for(let r=1;r<4;r++)for(let k=1;k<4;k++)if(!eq([r,k],g))spots.push([r,k]);
-    p.floor='down';p.pos=rnd(spots);p.skip=S.cfg.skip;
-    S.msg=`Gelb! ${p.name} rutscht in den Keller${S.cfg.skip?' und setzt einmal aus':''}. Schild und Waffe bleiben.`;
+    const spots=[];for(let r=1;r<4;r++)for(let k=1;k<4;k++)if(!(S.gob.f==='down'&&eq([r,k],S.gob.pos)))spots.push([r,k]);
+    p.floor='down';p.pos=rnd(spots);p.skip=S.cfg.skip;sfx('slide');
+    S.msg=`Gelb! ${p.name} rutscht in den Keller${S.cfg.skip?' und setzt einmal aus':''}. Die Ausrüstung bleibt.`;
   }else if(c==='g'){
     const m=S.cfg.green;
-    if(m==='team'){p.pts+=n;mate.pts+=n;S.msg=`Grün, Teamwork! ${p.name} und ${mate.name} bekommen je ${n} ${pk(n)}.`}
-    else if(m==='trap'){S.gob.stun=Math.max(S.gob.stun,1);S.msg=`Grün, Goblin-Falle! Der Blitzgoblin setzt oben einmal aus.`}
+    if(m==='team'){add(p.team,2*n);sfx('coin');S.msg=`Grün, Teamwork! ${S.teams[p.team]} bekommt doppelt: ${2*n} Punkte.`}
+    else if(m==='trap'){S.gob.stun=Math.max(S.gob.stun,1);sfx('item');S.msg=`Grün, Goblin-Falle! Der Blitzgoblin setzt einmal aus.`}
     else if(m==='steal'){
-      const foes=S.players.filter(q=>q.team!==p.team&&q.pts>0);
-      if(!foes.length){S.msg='Grün, Diebstahl! Aber die Gegner haben nichts zu holen.'}
-      else{const v=foes.sort((a,b)=>b.pts-a.pts)[0],a=Math.min(d6(),v.pts);v.pts-=a;p.pts+=a;S.msg=`Grün, Diebstahl! ${p.name} klaut ${v.name} ${a} ${pk(a)}.`}
+      const o=1-p.team,v=rnd(S.players.filter(q=>q.team===o));
+      if(v.sh>0){v.sh--;const b=d6();add(o,b);sfx('block');S.msg=`Grün, Klauen! Aber ${v.name} wehrt mit dem Schild ab und bekommt ${b} ${pk(b)}.`}
+      else if(!S.score[o]){S.msg='Grün, Klauen! Aber beim Gegnerteam ist nichts zu holen.'}
+      else{const a=Math.min(d6(),S.score[o]);add(o,-a);add(p.team,a);sfx('coin');S.msg=`Grün, Klauen! ${p.name} klaut ${S.teams[o]} ${a} ${pk(a)}.`}
     }
   }
   log(S.msg);
 }
 
-const gobHit=p=>!safe(p)&&eq(S.gob[p.floor],p.pos);
+const gobHit=p=>p.floor===S.gob.f&&!safe(p)&&eq(S.gob.pos,p.pos);
 function caught(p){
   const f=p.floor,size=f==='up'?UP:DN;
   if(p.wp>0){
-    p.wp--;let far=[],m=-1;
-    for(let r=0;r<size;r++)for(let c=0;c<size;c++){const dd=dist([r,c],p.pos);if(f==='up'&&isCorner([r,c]))continue;if(dd>m){m=dd;far=[[r,c]]}else if(dd===m)far.push([r,c])}
-    S.gob[f]=rnd(far);S.msg=`${p.name} schlägt den Goblin mit der Waffe in die Flucht!`;
+    p.wp--;const b=d6();add(p.team,b);sfx('block');
+    if(f==='up'){S.gob.f='down';S.gob.pos=[2,2]}
+    else{let far=[],m=-1;for(let r=0;r<size;r++)for(let c=0;c<size;c++){const dd=dist([r,c],p.pos);if(dd>m){m=dd;far=[[r,c]]}else if(dd===m)far.push([r,c])}S.gob.pos=rnd(far)}
+    S.msg=`${p.name} schlägt den Goblin mit der Waffe zurück${f==='up'?' in den Keller':''}! +${b} ${pk(b)}.`;
   }else if(p.sh>0){
-    p.sh--;const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[p.pos[0]+a,p.pos[1]+b]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size&&!(f==='up'&&S.cfg.safe&&isCorner([r,c])));
-    if(nb.length)S.gob[f]=rnd(nb);S.msg=`Das Schild von ${p.name} hält den Goblin ab!`;
+    p.sh--;const b=d6();add(p.team,b);sfx('block');
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,c])=>[p.pos[0]+a,p.pos[1]+c]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size&&!(f==='up'&&isCorner([r,c])));
+    if(nb.length)S.gob.pos=rnd(nb);S.msg=`Das Schild von ${p.name} hält den Goblin ab! +${b} ${pk(b)}.`;
   }else{
-    const roll=S.cfg.loss==='half'?Math.ceil(p.pts/2):S.cfg.loss==='2w6'?d6()+d6():d6();
-    const a=Math.min(roll,p.pts);p.pts-=a;S.msg=a?`Erwischt! ${p.name} verliert ${a} ${pk(a)}.`:`Erwischt! Aber ${p.name} hat zum Glück keine Punkte zu verlieren.`;
+    const a=Math.ceil(S.score[p.team]/2);add(p.team,-a);sfx('hit');
+    if(f==='up'){S.gob.f='down';S.gob.pos=[2,2]}else{const far=[];let m=-1;for(let r=0;r<size;r++)for(let c=0;c<size;c++){const dd=dist([r,c],p.pos);if(dd>m){m=dd;far.length=0}if(dd===m)far.push([r,c])}S.gob.pos=rnd(far)}
+    S.msg=a?`Erwischt${f==='down'?' im Keller':''}! ${S.teams[p.team]} verliert die Hälfte: ${a} ${pk(a)}.`:`Erwischt! Aber ${S.teams[p.team]} hat noch keine Punkte zu verlieren.`;
+    S.msg+=' Der Goblin verschwindet mit seiner Beute in den Schatten.';
   }
   log(S.msg);
 }
 
-function target(f){
-  const g=S.gob[f];let c=S.players.filter(p=>p.floor===f&&!safe(p)&&!eq(p.pos,g));
+function targets(f){
+  let c=S.players.filter(p=>p.floor===f&&!safe(p)&&!(S.gob.f===f&&eq(p.pos,S.gob.pos)));
   if(S.cfg.smart){const u=c.filter(p=>!p.sh&&!p.wp);if(u.length)c=u}
-  if(!c.length)return null;const m=Math.min(...c.map(p=>dist(p.pos,g)));
-  return rnd(c.filter(p=>dist(p.pos,g)===m));
+  return c;
 }
-function stepTo(f,t){
-  const g=S.gob[f],dr=Math.sign(t[0]-g[0]),dc=Math.sign(t[1]-g[1]);
-  const opts=[];if(dr)opts.push([g[0]+dr,g[1]]);if(dc)opts.push([g[0],g[1]+dc]);
-  if(opts.length)S.gob[f]=Math.abs(t[0]-g[0])>=Math.abs(t[1]-g[1])&&dr?opts[0]:opts[opts.length-1];
+function goal(){
+  const g=S.gob,here=targets(g.f);
+  if(here.length){const m=Math.min(...here.map(p=>dist(p.pos,g.pos)));return{pos:rnd(here.filter(p=>dist(p.pos,g.pos)===m)).pos,hunt:true}}
+  const other=g.f==='up'?'down':'up';
+  if(S.players.some(p=>p.floor===other&&(other==='down'||!safe(p)))||(g.f==='down'&&S.players.some(p=>p.floor==='up'))){
+    const exits=g.f==='down'?LADDERS:CORNERS,m=Math.min(...exits.map(e=>dist(e,g.pos)));
+    return{pos:rnd(exits.filter(e=>dist(e,g.pos)===m)),exit:true};
+  }
+  return null;
+}
+function stepTo(t){
+  const g=S.gob.pos,dr=Math.sign(t[0]-g[0]),dc=Math.sign(t[1]-g[1]);
+  if(!dr&&!dc)return;
+  S.gob.pos=(Math.abs(t[0]-g[0])>=Math.abs(t[1]-g[1])&&dr)||!dc?[g[0]+dr,g[1]]:[g[0],g[1]+dc];
 }
 async function goblinPhase(){
-  for(const f of['up','down']){
-    if(!S.players.some(p=>p.floor===f))continue;
-    if(f==='up'&&S.gob.stun>0){S.gob.stun--;S.msg='Der Blitzgoblin zappelt noch in der Falle und bleibt stehen.';log(S.msg);render();await sleep(900);continue}
-    const steps=f==='up'?d6():S.cfg.down==='2w6'?d6()+d6():S.cfg.down==='w6+2'?d6()+2:d6();
-    S.gdie=steps;S.msg=`Der Blitzgoblin ${f==='up'?'oben':'im Keller'} würfelt ${steps}!`;log(S.msg);render();await sleep(800);
-    const size=f==='up'?UP:DN;
-    for(let i=0;i<steps;i++){
-      const t=target(f);
-      if(t)stepTo(f,t.pos);
-      else{const g=S.gob[f],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[g[0]+a,g[1]+b]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size);S.gob[f]=rnd(nb)}
-      render();await sleep(220);
-      const hit=S.players.filter(p=>p.floor===f&&gobHit(p));
-      if(hit.length){hit.forEach(caught);render();await sleep(1100);break}
+  const g=S.gob;
+  if(g.stun>0){g.stun--;S.msg='Der Blitzgoblin zappelt noch in der Falle und bleibt stehen.';log(S.msg);render();await sleep(900);return}
+  const steps=g.f==='up'?d6():S.cfg.down==='2w6'?d6()+d6():S.cfg.down==='w6+2'?d6()+2:d6();
+  S.gdie=steps;sfx('dice');S.msg=`Der Blitzgoblin ${g.f==='up'?'oben':'im Keller'} würfelt ${steps}!`;log(S.msg);render();await sleep(850);
+  for(let i=0;i<steps;i++){
+    const t=goal();
+    if(t){
+      if(t.exit&&eq(t.pos,g.pos)){
+        if(g.f==='down'){const li=ladder(g.pos);g.f='up';g.pos=CORNERS[li];S.msg='Der Blitzgoblin klettert die Leiter hoch!'}
+        else{const ci=CORNERS.findIndex(c=>eq(c,g.pos));g.f='down';g.pos=LADDERS[ci];S.msg='Der Blitzgoblin verschwindet in den Keller.'}
+        log(S.msg);sfx('climb');render();await sleep(600);continue;
+      }
+      stepTo(t.pos);
+    }else{
+      const size=g.f==='up'?UP:DN,nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[g.pos[0]+a,g.pos[1]+b]).filter(([r,c])=>r>=0&&c>=0&&r<size&&c<size);g.pos=rnd(nb);
     }
+    sfx('gob');render();await sleep(230);
+    const hit=S.players.filter(gobHit);
+    if(hit.length){hit.forEach(caught);render();await sleep(1200);break}
   }
   S.gdie=null;
 }
@@ -390,62 +474,99 @@ async function endTurn(){
 function nextPlayer(){
   S.cur=(S.cur+1)%4;if(S.cur===0)S.round++;
   busy=false;
-  if(!closed()||(S.cfg.rounds&&S.round>S.cfg.rounds)){S.phase='over';render();return}
+  if(!closed()||(S.cfg.rounds&&S.round>S.cfg.rounds)){S.phase='over';sfx('win');render();return}
   startTurn();
 }
 const until=()=>S.cfg.every-(S.turns%S.cfg.every);
-const totals=()=>[0,1].map(t=>S.players.filter(p=>p.team===t).reduce((a,p)=>a+p.pts,0));
 
+/* ---------- KI ---------- */
+function aiKick(){
+  clearTimeout(aiTimer);
+  if(!S||!P().ai||busy||!['roll','pick','skip','joker'].includes(S.phase))return;
+  aiTimer=setTimeout(aiAct,S.cfg.aiSpeed);
+}
+function danger(f,pos){
+  if(S.gob.f!==f)return f==='down'?6:12;
+  return dist(pos,S.gob.pos);
+}
+function aiAct(){
+  if(!S||busy)return;const p=P(),m=mate(p);if(!p.ai)return;
+  if(S.phase==='skip'){log(`${p.name} setzt aus.`);endTurn();return}
+  if(S.phase==='roll'){
+    const mBad=m.floor===S.gob.f||m.floor==='down';
+    if(p.wp>1&&!m.wp){throwItem('wp');aiKick();return}
+    if(p.sh>1&&!m.sh){throwItem('sh');aiKick();return}
+    if((p.sh||p.wp)&&!m.sh&&!m.wp&&mBad&&!(p.floor===S.gob.f)&&safe(p)){throwItem(p.sh?'sh':'wp');aiKick();return}
+    doRoll();return;
+  }
+  if(S.phase==='joker'){const t=S.tiles[S.last[0]][S.last[1]];joker(!p.sh&&!p.wp?'b':t.n>=4?'w':(p.wp?'b':'r'));return}
+  if(S.phase==='pick'){
+    const prot=p.sh+p.wp>0;
+    const score=([f,r,c])=>{
+      const pos=[r,c];let s=0;
+      if(f==='down'){const li=ladder(pos);if(li>=0)s+=100;else s-=Math.min(...LADDERS.map(l=>dist(l,pos)))*4}
+      const d=danger(f,pos);if(d===0&&!prot)s-=200;s+=Math.min(d,7)*(prot?1:3);
+      return s+Math.random();
+    };
+    const best=S.opts.slice().sort((a,b)=>score(b)-score(a))[0];
+    pick(...best);
+  }
+}
+
+/* ---------- Darstellung ---------- */
 function cellHTML(f,r,c){
   const pos=[r,c],isOpt=S.phase==='pick'&&S.opts.some(o=>o[0]===f&&o[1]===r&&o[2]===c);
   let cls='cell',inner='',style='',lbl='';
   if(f==='up'){
     const t=S.tiles[r][c];
     if(!t){cls+=' corner';inner='Start';lbl='Eckfeld'}
-    else if(t.o){cls+=' open';style=`background:var(--${t.c})`;inner=`<span class="n">${t.n}</span><span class="cl">${CN[t.c]}</span>`;lbl=`${t.n}, ${CN[t.c]}`;if(S.last&&eq(S.last,pos))cls+=' last'}
-    else{cls+=' num';inner=t.n;lbl=`Feld ${t.n}`}
+    else if(t.o){cls+=' open';style=`background:var(--${t.c})`;inner=`<span class="n">${t.n}</span>${spr(ICON[t.c],'ico')}`;lbl=`${t.n}, ${CN[t.c]}`;if(S.last&&eq(S.last,pos))cls+=' last'}
+    else{cls+=' num';inner=`<span class="n">${t.n}</span>`;lbl=`Feld ${t.n}`}
   }else{
-    if(ladder(pos)>=0){cls+=' ladder';inner='';lbl='Leiter'}else lbl='Kellerfeld';
+    if(ladder(pos)>=0){cls+=' ladder';inner=spr(67,'ico');lbl='Leiter'}else{cls+=' cf';lbl='Kellerfeld'}
   }
   if(isOpt)cls+=' opt';
-  const toks=S.players.map((p,i)=>p.floor===f&&eq(p.pos,pos)?`<span class="tok${i===S.cur&&S.phase!=='over'?' cur':''}" style="--tc:${TC[p.team]}" title="${esc(p.name)}">${esc(p.name.trim()[0]||'?').toUpperCase()}</span>`:'').join('');
-  const gob=eq(S.gob[f],pos)?GOB:'';
+  const toks=S.players.map((p,i)=>p.floor===f&&eq(p.pos,pos)?`<span class="tok${i===S.cur&&S.phase!=='over'?' cur':''}" style="--tc:${TC[p.team]}" title="${esc(p.name)}">${spr(HERO[i])}</span>`:'').join('');
+  const gob=S.gob.f===f&&eq(S.gob.pos,pos)?`<span class="g">${GOBI}</span>`:'';
   return `<button class="${cls}" style="${style}" data-f="${f}" data-r="${r}" data-c="${c}" ${isOpt?'':'tabindex="-1"'} aria-label="${lbl}">${inner}<span class="toks">${toks}${gob}</span></button>`;
 }
-function items(p){return `<span class="ic">${SH.repeat(p.sh)}${SW.repeat(p.wp)}</span>`}
+const items=p=>`<span class="ic">${spr(102).repeat(p.sh)}${spr(104).repeat(p.wp)}</span>`;
 
 function render(){
-  if(!S){$('up').innerHTML='';$('down').innerHTML='';return}
+  if(!S)return;
   $('greenLbl').textContent=GREEN[S.cfg.green];
   let h='';for(let r=0;r<UP;r++)for(let c=0;c<UP;c++)h+=cellHTML('up',r,c);$('up').innerHTML=h;
   h='';for(let r=0;r<DN;r++)for(let c=0;c<DN;c++)h+=cellHTML('down',r,c);$('down').innerHTML=h;
-  const p=P(),tot=totals();
+  const p=P(),m=mate(p),gob=S.phase==='goblin',human=!p.ai;
   let ctrl='';
-  if(S.phase==='roll')ctrl=`<button class="btn zap" id="rollBtn">Würfeln</button>`;
-  else if(S.phase==='skip')ctrl=`<button class="btn zap" id="skipBtn">Weiter</button>`;
+  if(S.phase==='roll'&&human)ctrl=`<button class="btn zap" id="rollBtn">Würfeln</button>`;
+  else if(S.phase==='skip'&&human)ctrl=`<button class="btn zap" id="skipBtn">Weiter</button>`;
   else if(S.phase==='over')ctrl=`<button class="btn zap" id="againBtn">Nochmal spielen</button>`;
-  const gob=S.phase==='goblin';
+  else if(!human&&!gob&&S.phase!=='wait')ctrl=`<span class="tag">KI überlegt …</span>`;
+  const throws=S.phase==='roll'&&human&&(p.sh||p.wp)?`<div class="acts2">${p.sh?`<button class="btn sm" data-t="sh">Schild an ${esc(m.name)} werfen</button>`:''}${p.wp?`<button class="btn sm" data-t="wp">Waffe an ${esc(m.name)} werfen</button>`:''}</div>`:'';
+  const pic=gob?GOBI:spr(HERO[S.cur]);
   $('turn').innerHTML=`
-    <div class="who">${gob?'<span style="width:40px;height:40px;display:grid">'+GOB+'</span>':`<span class="tok" style="--tc:${TC[p.team]};width:36px;font-size:16px">${esc(p.name.trim()[0]||'?').toUpperCase()}</span>`}
-      <div><h3>${gob?'Der Blitzgoblin':S.phase==='over'?'Spiel vorbei':esc(p.name)}</h3><span class="tag">${gob?'jagt!':S.phase==='over'?'':esc(S.teams[p.team])+' · '+(p.floor==='up'?'oben':'im Keller')}</span></div></div>
-    <div class="dicebox">${gob?die(S.gdie<=6?S.gdie:0,1)+(S.gdie>6?`<b style="font-size:28px">${S.gdie}</b>`:''):die(S.roll)}${ctrl}</div>
-    <div class="msg" aria-live="polite">${esc(S.msg)}</div>
-    ${S.phase==='joker'?`<div class="jok"><button class="btn" data-j="w">Punkte (${S.tiles[S.last[0]][S.last[1]].n})</button><button class="btn" data-j="b">Schild</button><button class="btn" data-j="r">Waffe</button></div>`:''}
-    <p class="tag" style="display:inline-block;margin:10px 0 0">Runde ${Math.min(S.round,S.cfg.rounds||99)}${S.cfg.rounds?' / '+S.cfg.rounds:''} · ${closed()} Felder verdeckt · Goblin zieht in ${until()} Zug${until()>1?'en':''}</p>`;
-  $('score').innerHTML=[0,1].map(t=>`<div class="team" style="--tc:${TC[t]}"><div class="top"><h3>${esc(S.teams[t])}</h3><span class="tot">${tot[t]}</span></div>
-    ${S.players.map((q,i)=>q.team!==t?'':`<div class="pl${i===S.cur&&S.phase!=='over'?' cur':''}"><span>${esc(q.name)} ${q.floor==='down'?'<span class="tag">Keller</span>':''} ${q.skip?'<span class="tag">setzt aus</span>':''}</span><span>${items(q)} <b>${q.pts}</b></span></div>`).join('')}</div>`).join('');
+    <div class="who"><span class="pic">${pic}</span>
+      <div><h3>${gob?'Der Blitzgoblin':S.phase==='over'?'Spiel vorbei':esc(p.name)}</h3><span class="tag">${gob?'jagt!':S.phase==='over'?'':esc(S.teams[p.team])+' · '+(p.floor==='up'?'oben':'im Keller')+(p.ai?' · KI':'')}</span></div></div>
+    <div class="dicebox">${gob?(S.gdie>6?`${die(6,1)}<span class="big">${S.gdie}</span>`:die(S.gdie,1)):die(S.roll)}${ctrl}</div>
+    <div class="msg" aria-live="polite">${esc(S.msg)}</div>${throws}
+    ${S.phase==='joker'&&human?`<div class="acts2"><button class="btn" data-j="w">Punkte (${S.tiles[S.last[0]][S.last[1]].n})</button><button class="btn" data-j="b">Schild</button><button class="btn" data-j="r">Waffe</button></div>`:''}
+    <p style="margin:10px 0 0"><span class="tag">Runde ${S.round}${S.cfg.rounds?' / '+S.cfg.rounds:''}</span> <span class="tag">${closed()} Felder verdeckt</span> <span class="tag">Goblin ${S.gob.f==='up'?'oben':'im Keller'}, zieht in ${until()}</span></p>`;
+  $('score').innerHTML=[0,1].map(t=>`<div class="team" style="--tc:${TC[t]}"><div class="top"><h3>${esc(S.teams[t])}</h3><span class="tot">${S.score[t]}</span></div>
+    ${S.players.map((q,i)=>q.team!==t?'':`<div class="pl${i===S.cur&&S.phase!=='over'?' cur':''}"><span>${esc(q.name)} ${q.floor==='down'?'<span class="tag">Keller</span>':''} ${q.skip?'<span class="tag">setzt aus</span>':''}</span>${items(q)}</div>`).join('')}</div>`).join('');
   $('log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('');
   if(S.phase==='over'){
-    const w=tot[0]===tot[1]?-1:tot[0]>tot[1]?0:1;
-    $('overBox').innerHTML=`<h2>Spielende</h2><div class="big">${w<0?'Unentschieden!':esc(S.teams[w])+' gewinnt!'}</div><p>${esc(S.teams[0])}: <b>${tot[0]}</b> · ${esc(S.teams[1])}: <b>${tot[1]}</b></p><div class="acts" style="justify-content:center"><button class="btn" id="closeOver">Brett ansehen</button><button class="btn zap" id="againBtn2">Nochmal spielen</button></div>`;
+    const s=S.score,w=s[0]===s[1]?-1:s[0]>s[1]?0:1;
+    $('overBox').innerHTML=`<h2>Spielende</h2><div class="title">${w<0?'Unentschieden!':esc(S.teams[w])+' gewinnt!'}</div><p>${esc(S.teams[0])}: <b>${s[0]}</b> · ${esc(S.teams[1])}: <b>${s[1]}</b></p><div class="acts" style="justify-content:center"><button class="btn" id="closeOver">Brett ansehen</button><button class="btn zap" id="againBtn2">Nochmal spielen</button></div>`;
     if(!S.overSeen)$('over').hidden=false;
   }
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.f){pick(b.dataset.f,+b.dataset.r,+b.dataset.c);return}
-  if(b.dataset.j){joker(b.dataset.j);return}
+  if(b.dataset.f){if(!P().ai)pick(b.dataset.f,+b.dataset.r,+b.dataset.c);return}
+  if(b.dataset.j){if(!P().ai)joker(b.dataset.j);return}
+  if(b.dataset.t){throwItem(b.dataset.t);return}
   switch(b.id){
     case'rollBtn':doRoll();break;
     case'skipBtn':log(`${P().name} setzt aus.`);endTurn();break;
@@ -453,21 +574,23 @@ document.addEventListener('click',e=>{
     case'closeOver':S.overSeen=true;$('over').hidden=true;break;
     case'newBtn':if(S)writeForm(S.form);$('cancelBtn').hidden=!S;$('setup').hidden=false;break;
     case'cancelBtn':$('setup').hidden=true;break;
+    case'musicBtn':setMusic(!musicOn);break;
   }
 });
 $('setupForm').addEventListener('submit',e=>{e.preventDefault();newGame()});
 addEventListener('keydown',e=>{
-  if(!S||!$('setup').hidden||e.target.matches('input,select'))return;
+  if(!S||!$('setup').hidden||P().ai||e.target.matches('input,select'))return;
   if((e.key===' '||e.key==='Enter')&&e.target===document.body){e.preventDefault();if(S.phase==='roll')doRoll();else if(S.phase==='skip'){log(`${P().name} setzt aus.`);endTurn()}}
 });
+try{if(localStorage.getItem('bg-music')==='1'){const once=e=>{if(e.target.id!=='musicBtn')setMusic(true);removeEventListener('pointerdown',once,true)};addEventListener('pointerdown',once,true);$('musicBtn').textContent='Musik: an (Klick zum Starten)'}}catch(e){}
 
 window.claude?.hot?.snapshot?.(()=>({S,form:readForm()}));
 function start(d){
   writeForm(d?.form);
-  if(d?.S){S=d.S;
+  if(d?.S&&d.S.v===2){S=d.S;
     if(S.phase==='wait'){render();endTurn()}
     else if(S.phase==='goblin'){nextPlayer()}
-    else render();
+    else{render();aiKick()}
   }else{$('cancelBtn').hidden=true;$('setup').hidden=false}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
