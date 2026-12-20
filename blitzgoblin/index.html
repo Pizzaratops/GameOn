@@ -51,6 +51,7 @@ body.d3 .toks{transform:translateZ(1px)}
 body.d3 .fxl{transform:translateZ(4px)}
 body.d3 .tok,body.d3 .g,body.d3 .pop{transform:rotateZ(34deg) rotateX(-56deg);transform-origin:50% 100%}
 body.d3 .tok{width:64%}
+body.d3 .tok .ring{bottom:1%;height:20%}
 body.d3 .tower{--lc:calc(10px + (var(--W) - 36px)/10)}
 body.d3 .post{display:block;position:absolute;width:7%;height:calc(var(--Z) - 4px);transform-origin:50% 0;transform:rotateX(90deg);background:linear-gradient(90deg,#a07a4a 0 22%,#0000 22% 78%,#a07a4a 78%),repeating-linear-gradient(#0000 0 14px,#a07a4a 14px 19px);opacity:.85}
 body.d3 .lbl3{display:block;position:absolute;left:0;top:-34px;font:400 26px "Pirata One",serif;color:#e6cfa4;text-shadow:0 2px 0 #000}
@@ -98,9 +99,18 @@ a.btn{text-decoration:none;display:inline-grid;place-items:center}
 .toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;pointer-events:none}
 .tok{width:56%;aspect-ratio:1;position:relative;filter:drop-shadow(0 2px 0 #0008)}
 .toks .tok:nth-child(n+2),.toks:has(.tok+.tok) .tok,.toks:has(.tok+.g) .tok{width:46%}
-.tok::after{content:"";position:absolute;left:8%;right:8%;bottom:-6%;height:16%;border-radius:50%;background:var(--tc);z-index:-1}
+.tok .ring{position:absolute;left:8%;right:8%;bottom:-6%;height:16%;border-radius:50%;background:var(--tc);z-index:-1}
 .tok .spr{width:100%;height:100%}
-.tok.cur{animation:bob 1.8s infinite}
+.tok.cur{animation:bob 1.8s infinite;z-index:2;filter:none}
+.tok .num{position:absolute;top:-12%;right:-14%;width:clamp(14px,1.8vw,19px);aspect-ratio:1;border-radius:50%;background:var(--tc);border:2px solid #fff;color:#1b1622;font:clamp(7px,.9vw,10px) "Press Start 2P",monospace;display:grid;place-items:center;padding-top:1px}
+.tok.cur .ring{background:#ffd23f;box-shadow:0 0 10px 4px #ffd23f;animation:glow 1s infinite alternate}
+.tok.cur .arr{display:block;position:absolute;left:50%;top:-62%;width:46%;aspect-ratio:1.2;translate:-50% 0;background:#ffd23f;clip-path:polygon(0 0,100% 0,50% 100%);animation:arrow 1s infinite}
+@keyframes glow{to{box-shadow:0 0 18px 8px #ffd23f}}
+@keyframes arrow{50%{translate:-50% -30%}}
+.cell:has(.tok.cur){z-index:3;overflow:visible}
+.badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--tc);border:2px solid #fff;color:#1b1622;font:9px "Press Start 2P",monospace;vertical-align:1px;margin-right:4px}
+.tok .arr{display:none}
+@media(prefers-reduced-motion:reduce){.tok.cur .arr,.tok.cur .ring{animation:none}}
 .g{position:absolute;inset:8%;animation:zap 1.2s infinite}
 .g .gobspr{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.cell.opt,.cell.last,.tok.cur,.g{animation:none}}
@@ -597,7 +607,7 @@ function cellHTML(f,r,c){
     if(ladder(pos)>=0){cls+=' ladder';inner=spr(67,'ico');lbl='Leiter'}else{cls+=' cf';lbl='Kellerfeld'}
   }
   if(isOpt)cls+=' opt';
-  const toks=S.players.map((p,i)=>p.floor===f&&eq(p.pos,pos)?`<span class="tok${i===S.cur&&S.phase!=='over'?' cur':''}" style="--tc:${TC[p.team]}" title="${esc(p.name)}">${spr(HERO[i])}</span>`:'').join('');
+  const toks=S.players.map((p,i)=>p.floor===f&&eq(p.pos,pos)?`<span class="tok${i===S.cur&&S.phase!=='over'?' cur':''}" style="--tc:${TC[p.team]}" title="${esc(p.name)}"><i class="ring"></i><i class="arr"></i>${spr(HERO[i])}<b class="num">${i+1}</b></span>`:'').join('');
   const gob=S.gob.f===f&&eq(S.gob.pos,pos)?`<span class="g">${GOBI}</span>`:'';
   return `<button class="${cls}" style="${style}" data-f="${f}" data-r="${r}" data-c="${c}" ${isOpt?'':'tabindex="-1"'} aria-label="${lbl}">${inner}<span class="toks">${toks}${gob}</span></button>`;
 }
@@ -618,13 +628,13 @@ function render(){
   const pic=gob?GOBI:spr(HERO[S.cur]);
   $('turn').innerHTML=`
     <div class="who"><span class="pic">${pic}</span>
-      <div><h3>${gob?'Der Blitzgoblin':S.phase==='over'?'Spiel vorbei':esc(p.name)}</h3><span class="tag">${gob?'jagt!':S.phase==='over'?'':esc(S.teams[p.team])+' · '+(p.floor==='up'?'oben':'im Keller')+(p.ai?' · KI':'')}</span></div></div>
+      <div><h3>${gob?'Der Blitzgoblin':S.phase==='over'?'Spiel vorbei':`<span class="badge" style="--tc:${TC[p.team]};width:28px;height:28px;font-size:12px">${S.cur+1}</span>${esc(p.name)} ist dran`}</h3><span class="tag">${gob?'jagt!':S.phase==='over'?'':esc(S.teams[p.team])+' · '+(p.floor==='up'?'oben':'im Keller')+(p.ai?' · KI':'')}</span></div></div>
     <div class="dicebox">${gob?(S.gdie>6?`${die(6,1)}<span class="big">${S.gdie}</span>`:die(S.gdie,1)):die(S.roll)}${ctrl}</div>
     <div class="msg" aria-live="polite">${esc(S.msg)}</div>${throws}
     ${S.phase==='joker'&&human?`<div class="acts2"><button class="btn" data-j="w">Punkte (${S.tiles[S.last[0]][S.last[1]].n})</button><button class="btn" data-j="b">Schild</button><button class="btn" data-j="r">Waffe</button></div>`:''}
     <p style="margin:10px 0 0"><span class="tag">Runde ${S.round}${S.cfg.rounds?' / '+S.cfg.rounds:''}</span> <span class="tag">${closed()} Felder verdeckt</span> <span class="tag">Goblin ${S.gob.f==='up'?'oben':'im Keller'}, zieht in ${until()}</span></p>`;
   $('score').innerHTML=[0,1].map(t=>`<div class="team" style="--tc:${TC[t]}"><div class="top"><h3>${esc(S.teams[t])}</h3><span class="tot">${S.score[t]}</span></div>
-    ${S.players.map((q,i)=>q.team!==t?'':`<div class="pl${i===S.cur&&S.phase!=='over'?' cur':''}"><span>${esc(q.name)} ${q.floor==='down'?'<span class="tag">Keller</span>':''} ${q.skip?'<span class="tag">setzt aus</span>':''}</span>${items(q)}</div>`).join('')}</div>`).join('');
+    ${S.players.map((q,i)=>q.team!==t?'':`<div class="pl${i===S.cur&&S.phase!=='over'?' cur':''}"><span><span class="badge" style="--tc:${TC[q.team]}">${i+1}</span>${i===S.cur&&S.phase!=='over'?'▶ ':''}${esc(q.name)} ${q.floor==='down'?'<span class="tag">Keller</span>':''} ${q.skip?'<span class="tag">setzt aus</span>':''}</span>${items(q)}</div>`).join('')}</div>`).join('');
   $('log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('');
   if(S.phase==='over'){
     const s=S.score,w=s[0]===s[1]?-1:s[0]>s[1]?0:1;
