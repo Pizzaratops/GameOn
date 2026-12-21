@@ -5,6 +5,7 @@ Unsere Spielesammlung. Jedes Spiel liegt in einem eigenen Ordner mit einer `inde
 | Spiel | Ordner | Beschreibung |
 |---|---|---|
 | Blitzgoblin | [`blitzgoblin/`](blitzgoblin/) | Brettspiel mit zwei Stockwerken für 2 Teams à 2, am selben Gerät oder gegen ein KI-Team. Würfeln, Felder aufdecken, vor dem Goblin fliehen. |
+| First Down | [`first-down/`](first-down/) | Football einfach erklärt: Entscheidungsbaum, Play-Calling-Spiel, Karriere und eine Kids-Version (`first-down/kids.html`). |
 
 ## Online spielen (GitHub Pages)
 
@@ -21,3 +22,4 @@ Danach ist die Sammlung unter `https://pizzaratops.github.io/GameOn/` erreichbar
 - **Grafik Blitzgoblin:** [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) von Kenney, Lizenz CC0 (gemeinfrei). Das Spritesheet ist in `blitzgoblin/index.html` eingebettet, eine Kopie mit Lizenztext liegt in `blitzgoblin/assets/`. Der Goblin ist eine umgefärbte Figur aus diesem Paket.
 - **Musik und Soundeffekte Blitzgoblin:** eigene Komposition, wird zur Laufzeit per Web Audio im Browser erzeugt (keine fremden Audiodateien).
 - **Schriften:** Pirata One, Pixelify Sans, Press Start 2P über Google Fonts (SIL Open Font License).
+- **First Down:** Kopie aus MFHFB HQ (Stand 21.12.2026), hier eigenständig. Teams, Spieler, Pixel-Grafik, Musik und Sounds selbst gemacht; Schriften über Google Fonts (OFL). Die NFL-Zahlen in `first-down/data/nfl-week.js` sind ein fester Stand (Woche 15, 17.12.2026) aus nflverse/FTN Data (CC-BY-SA 4.0) und werden hier nicht automatisch aktualisiert.
