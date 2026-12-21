@@ -228,6 +228,7 @@ label.chk input{width:22px;height:22px;min-height:0;flex:none}
       <li>Reihenfolge: Team A, Team B, Team A, Team B. Jedes Team hat eine gemeinsame Punktekasse.</li>
       <li>Oben würfelst du und wählst ein verdecktes Feld mit dieser Zahl. Aufgedeckte Felder sind aus dem Spiel. Gibt es die Zahl nicht mehr, nimmst du die nächstgelegene.</li>
       <li><b>Weiß:</b> Feldzahl als Punkte. <b>Blau:</b> ein Schild. <b>Rot:</b> eine Waffe. <b>Gelb:</b> Rutsche in den Keller, einmal aussetzen, Ausrüstung bleibt. <b>Grün:</b> je nach Einstellung.</li>
+      <li><b>Keller:</b> Du ziehst bis zu so viele Felder, wie du würfelst. Erreichst du eine Leiter, kletterst du aufs Eckfeld. Übrige Augen darfst du oben gleich für ein Feld mit genau dieser Zahl nutzen, oder du bleibst sicher auf der Ecke.</li>
       <li>Ausrüstung teilt ihr im Team: Vor dem Würfeln darfst du deinem Partner Schild oder Waffe zuwerfen.</li>
       <li>Der Blitzgoblin startet im Keller und würfelt sich voran, im Keller mit einem Würfel plus 2 Felder. Über die Leitern kommt er nach oben und greift dort an.</li>
       <li>Schild oder Waffe halten genau einen Angriff. Wer den Goblin abwehrt, bekommt einen Würfel Punkte. Die Waffe schlägt ihn zurück in den Keller.</li>
@@ -412,19 +413,23 @@ const closed=()=>S.tiles.flat().filter(t=>t&&!t.o).length;
 const add=(t,n)=>{S.score[t]+=n};
 
 function startTurn(){
-  const p=P();S.roll=null;S.opts=[];S.last=null;
+  const p=P();S.roll=null;S.opts=[];S.last=null;S.bonus=0;
   if(p.skip){p.skip=false;S.phase='skip';S.msg=`${p.name} ist die Rutsche hinuntergesaust und setzt diese Runde aus.`}
   else{S.phase='roll';S.msg=p.floor==='up'?'Würfle und wähle ein Feld mit deiner Zahl.':'Du bist im Keller. Würfle und flieh zu einer Leiter!'}
   render();aiKick();
 }
 
+function upOpts(n){
+  const free=[];S.tiles.forEach((row,r)=>row.forEach((t,c)=>{if(t&&!t.o)free.push([r,c,t.n])}));
+  const best=Math.min(...free.map(x=>Math.abs(x[2]-n)));
+  S.opts=free.filter(x=>Math.abs(x[2]-n)===best).map(x=>['up',x[0],x[1]]);
+  return best;
+}
 function doRoll(){
   if(busy||S.phase!=='roll')return;
   const p=P(),n=d6();S.roll=n;sfx('dice');
   if(p.floor==='up'){
-    const free=[];S.tiles.forEach((row,r)=>row.forEach((t,c)=>{if(t&&!t.o)free.push([r,c,t.n])}));
-    const best=Math.min(...free.map(x=>Math.abs(x[2]-n)));
-    S.opts=free.filter(x=>Math.abs(x[2]-n)===best).map(x=>['up',x[0],x[1]]);
+    const best=upOpts(n);
     S.msg=best===0?`Eine ${n}! Wähle ein leuchtendes Feld.`:`Keine ${n} mehr frei. Du nimmst die nächstgelegene Zahl.`;
   }else{
     S.opts=[];for(let r=0;r<DN;r++)for(let c=0;c<DN;c++){const d=dist([r,c],p.pos);if(d>=1&&d<=n)S.opts.push(['down',r,c])}
@@ -441,7 +446,7 @@ function throwItem(k){
 
 async function pick(f,r,c){
   if(busy||S.phase!=='pick'||!S.opts.some(o=>o[0]===f&&o[1]===r&&o[2]===c))return;
-  busy=true;const p=P();S.opts=[];
+  busy=true;const p=P(),from=[...p.pos];S.opts=[];S.bonus=0;
   p.pos=[r,c];
   if(f==='up'){
     const t=S.tiles[r][c];t.o=true;S.last=[r,c];S.flipDone=false;sfx('flip');
@@ -450,7 +455,16 @@ async function pick(f,r,c){
     applyColor(p,t.c,t.n);
   }else{
     const li=ladder([r,c]);
-    if(li>=0){p.floor='up';p.pos=CORNERS[li];sfx('climb');setTimeout(()=>fx('up',CORNERS[li],'HOPP!',{color:'#e6cfa4'}),30);S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg)}
+    if(li>=0){p.floor='up';p.pos=CORNERS[li];sfx('climb');setTimeout(()=>fx('up',CORNERS[li],'HOPP!',{color:'#e6cfa4'}),30);S.msg=`${p.name} klettert die Leiter hoch aufs Eckfeld.`;log(S.msg);
+      const rem=S.roll-dist(from,[r,c]);
+      if(gobHit(p)){render();await sleep(500);caught(p)}
+      if(rem>0&&closed()){
+        const best=upOpts(rem);S.bonus=rem;S.phase='pick';
+        S.msg=`${p.name} ist oben und hat noch ${rem} ${rem===1?'Auge':'Augen'} übrig! `+(best===0?`Wähle ein Feld mit der ${rem}`:`Keine ${rem} mehr frei, nimm die nächstgelegene Zahl`)+' oder bleib auf dem Eckfeld.';
+        busy=false;render();aiKick();return;
+      }
+      await finish();return;
+    }
     else S.msg=`${p.name} schleicht durch den Keller.`;
   }
   if(gobHit(p)){render();await sleep(500);caught(p)}
@@ -652,6 +666,7 @@ function render(){
   const p=P(),m=mate(p),gob=S.phase==='goblin',human=!p.ai;
   let ctrl='';
   if(S.phase==='roll'&&human)ctrl=`<button class="btn zap" id="rollBtn">Würfeln</button>`;
+  else if(S.phase==='pick'&&S.bonus&&human)ctrl=`<button class="btn" id="stayBtn">Auf dem Eckfeld bleiben</button>`;
   else if(S.phase==='skip'&&human)ctrl=`<button class="btn zap" id="skipBtn">Weiter</button>`;
   else if(S.phase==='over')ctrl=`<button class="btn zap" id="againBtn">Nochmal spielen</button>`;
   else if(!human&&!gob&&S.phase!=='wait')ctrl=`<span class="tag">KI überlegt …</span>`;
@@ -683,6 +698,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.t){throwItem(b.dataset.t);return}
   switch(b.id){
     case'rollBtn':doRoll();break;
+    case'stayBtn':if(!busy&&S.phase==='pick'&&S.bonus){busy=true;S.opts=[];S.bonus=0;S.msg=`${P().name} bleibt auf dem sicheren Eckfeld.`;log(S.msg);finish()}break;
     case'skipBtn':log(`${P().name} setzt aus.`);endTurn();break;
     case'againBtn':case'againBtn2':newGame();break;
     case'closeOver':S.overSeen=true;$('over').hidden=true;break;
