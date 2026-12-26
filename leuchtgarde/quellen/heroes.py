@@ -1,0 +1,140 @@
+from px3 import *
+import sys
+pi=np.pi
+def d(a,o=0,s=1): return v(np.sin(a)*np.cos(o),-np.cos(a)*np.cos(o),s*np.sin(o))
+UNDER='#343a55'; STEEL='#aebbd0'
+H={
+ 'kaya':dict(c='#e02438',c2='#7d1030',g='#ffb03a',wep='morgen',helm='hammer'),
+ 'ren':dict(c='#12a9a6',c2='#0b4f6c',g='#b8ff5a',wep='klingen',helm='schrecke'),
+ 'mika':dict(c='#7a3fe0',c2='#3c1c86',g='#ff7ae0',wep='speer',helm='narwal'),
+ 'bero':dict(c='#f0a51e',c2='#9a4a12',g='#5ae8ff',wep='axt',helm='krabbe'),
+ 'suri':dict(c='#e8eef4',c2='#4c6a88',g='#52ff9e',wep='gleve',helm='rochen'),
+}
+H['fahl']=dict(c='#54607a',c2='#2c2740',g='#ff4a6a',wep='klingen',helm='maske')
+H['stecher']=dict(c='#6a5478',c2='#2a2040',g='#ff4a6a',wep='speer',helm='maske')
+H['brecher']=dict(c='#3e4a58',c2='#4a2030',g='#ff7a3a',wep='axt',helm='maske')
+def hero(k,p):
+    h=H[k]; big=1.32 if k=='brecher' else 1.13 if k=='bero' else .96 if k in('kaya','suri') else 1.
+    m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(STEEL,1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0)})
+    m.feet=[]
+    m.push((0,0,0),ry(p.get('turn',0))@rz(p.get('roll',0)))
+    sg=(1,-1) # 1: Seite zum Betrachter
+    lean,tw=p.get('lean',0),p.get('tw',0); P=ry(tw*.3)@rz(-lean*.4); C=ry(tw)@rz(-lean)
+    # Becken und Gürtel
+    m.push((0,0,0),P); m.ell((0,0,0),(5,4.6,6.2*big),'u'); m.box((0,3,0),(4.9,1.3,6*big),'dm',r=1.2)
+    m.push((4.6,2.6,0),ry(pi/2)); m.poly([(-2.6,1.6),(2.6,1.6),(1.8,-2.4),(0,-4),(-1.8,-2.4)],0,1.4,'g',bev=1.6); m.pop()
+    for s in sg: # Hüftschürzen
+        m.push((0,1.5,s*5.8*big),rx(-s*.28)@rz(.05)); m.poly([(-4,1),(4,1),(4.6,-6),(1,-10.5),(-4.4,-7)],0,1.2,'c',bev=1.4); m.pop()
+    m.pop()
+    # Beine
+    for i,s in enumerate(sg):
+        a,o,kn=p['legs'][i]; A=P@v(0,-1.5,s*3.8*big); B=A+d(a,o,s)*19; E=B+d(a-kn,o*.7,s)*19
+        fA,fB=v(np.cos(a),np.sin(a),0),v(np.cos(a-kn),np.sin(a-kn),0)
+        m.push(A,frame(A,B,fA)); m.cap((0,0,0),(0,-18,0),4.9*big,3.4*big,'c'); m.ell((.6,-6,0),(4.9*big,7.5,4.5*big),'c',pat=lambda q,s=s:(np.abs(q[...,1]+4+q[...,0]*.7)<.55)&(q[...,2]*s>0),mat2='g'); m.pop()
+        m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-17,0),3.2*big,2.6*big,'u'); m.ell((-1.2,-6,0),(3.6*big,6.4,3.3*big),'c2')
+        m.push((1.6,-8,0),ry(pi/2)); m.poly([(-3.6,5),(0,8),(3.6,5),(3,-8),(0,-10),(-3,-8)],1.6,2.6,'m',bev=2.6,pat=lambda q:(np.abs(q[...,0])<.5)&(q[...,1]<3)&(q[...,1]>-7),mat2='g'); m.pop()
+        m.push((2.8,.4,0),ry(pi/2)); m.poly([(-3,-1),(-2,3),(0,4.6),(2,3),(3,-1),(0,-4)],.8,2,'c',bev=2); m.pop()
+        m.box((0,-16.5,0),(3.6*big,2.2,3.4*big),'c',r=1.4); m.pop()
+        ft=p.get('feet',(0,0))[i]; m.push(E,rz(ft)); m.feet+=[m.world((8,-4.8,0)),m.world((-3,-4.8,0))]; m.ell((0,-1,0),(3.2,3,3),'c2'); m.poly([(-3.4,1.4),(1.5,2),(8.6,-1.4),(9.4,-4),(-3.8,-4)],0,3.1*big,'c',bev=1.6); m.box((2.8,-3.9,0),(6.4,.9,3.1*big),'dm',r=.6); m.pop()
+    # Rumpf
+    m.push((0,3,0),C); m.cap((0,0,0),(.2,8,0),4.2*big,5.2*big,'u'); 
+    for y in (2.2,5): m.box((3.2,y,0),(1.6,1.1,3*big),'dm',r=.8)
+    m.ell((0,12.6,0),(6*big,6.6,8.6*big),'c'); m.cap((0,17.2,-5),(0,17.2,5),2.6,2.6,'c2')
+    m.push((3.4*big,12.5,0),ry(pi/2)) # Brustpanzer, schräg und einseitig
+    m.poly([(-8*big,5),(-3,6.6),(0,4.6),(3,6.6),(8*big,5),(7,-1),(3.4,-5),(0,-8),(-3.4,-5),(-7,-1)],0,4.6,'c',bev=3.4)
+    m.poly([(-7.4*big,4.4),(-2.2,5.6),(1.6,-1),(-.6,-6.4),(-3.4,-4.2),(-6.4,-.8)],2.4,3.1,'m',bev=2); m.poly([(1.4,2.6),(3.4,.6),(1.8,-2.6),(-.4,-.4)],4.2,2.4,'g',bev=1.6); m.pop()
+    sh=[C@v(0,15.6,s*9.6*big)+v(0,3,0) for s in sg]
+    # Rückentuch aus zwei Bahnen
+    for j,(s,ln) in enumerate(((1,1.),(-1,.82))):
+        cw=p.get('cloth',(.9,.25)); q=np.array((-4.2,17.5),F); L,Rr=[],[]; N=11
+        for n in range(N):
+            a=cw[0]+cw[1]*2.2*np.sin(n*.85+j*1.2); e=v(-np.sin(a),-np.cos(a))[:2]; w_=(2.6+1.2*np.sin(n*.5))*(1 if n<N-1 else .1); nr=v(-e[1],e[0])[:2]
+            L.append(q+nr*w_); Rr.append(q-nr*w_); q=q+e*3.3*ln
+        m.push((0,0,s*2.6)); m.poly(L+Rr[::-1],0,.9,'cloth',bev=1.2); m.pop()
+    m.cap((0,18,0),(1,21,0),2.6,2.6,'u')
+    # Helm
+    m.push((1.2,24.4,0),ry(p.get('hy',0))@rz(p.get('hp',0)+lean*.7)); helm(m,h['helm']); m.pop()
+    m.pop()
+    # Arme
+    hands=[]
+    for i,s in enumerate(sg):
+        a,o,el,eo=p['arms'][i]; A=sh[i]; B=A+d(a,o,s)*12; E=B+d(a+el,eo,s)*12
+        fA,fB=v(np.cos(a),np.sin(a),.01),v(np.cos(a+el),np.sin(a+el),.01)
+        m.push(A,frame(A,B,fA)); m.ell((0,-1,0),(4*big,4.6,4*big),'c'); m.cap((0,-2,0),(0,-11,0),3.2*big,2.7*big,'c'); m.box((0,-8,0),(3.1*big,.7,3.1*big),'g',r=.5)
+        if s==-1 or k in('bero','brecher'): m.push((0,1.6,s*2),rx(-s*.5)); m.poly([(-6,-4.6),(-6.4,1),(-2,5),(4,4.6),(7,0),(5,-5)],0,3.4*big,'m',bev=3); m.poly([(-3.4,-2),(-2,2.8),(3,2.4),(3.8,-2)],s*2.6,1.6,'c',bev=1.4); m.pop()
+        else: m.push((0,1.8,s*1.6),rx(-s*.6)); m.poly([(-5,-3.6),(-5.4,2),(0,4.2),(5.6,2),(5,-3.4),(0,-5.4)],0,2.8,'c',bev=2.4,pat=lambda q:np.abs(q[...,1]-np.abs(q[...,0])*.4+1.2)<.5,mat2='g'); m.pop()
+        m.pop()
+        m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-10,0),2.5*big,2.3*big,'u'); m.cap((0,-3,0),(0,-9.4,0),3.4*big,3*big,'c2'); m.push((-.4,-6,s*2.4)); m.poly([(-2.6,4.6),(2.4,5.4),(3.2,-2),(1.4,-4.6),(-2.4,-4)],0,1.9,'m',bev=1.6,pat=lambda q:np.abs(q[...,0]-.2)<.45,mat2='g'); m.pop(); m.ell((0,-12.6,0),(2.7*big,2.9*big,2.7*big),'u'); m.pop(); hands.append(E+unit(E-B)*.8)
+    weapon(m,h['wep'],p,hands); m.pop(); return m
+def helm(m,t):
+    # Durchgehendes Visier als leuchtender Schlitz, Kamm je nach Tier
+    if t=='hammer':
+        m.ell((0,0,0),(5.6,5.8,5),'c'); m.push((1.6,2.6,0),rx(pi/2)@rz(0)); m.poly([(-3.4,-9.4),(1.4,-10.4),(3.8,-8.4),(4.2,-3),(6.2,0),(4.2,3),(3.8,8.4),(1.4,10.4),(-3.4,9.4),(-3.6,3),(-3.6,-3)],0,2.1,'c',bev=2); m.pop()
+        for s in(1,-1): m.ell((3.6,2.6,s*8.6),(1.6,1.5,1.7),'g')
+        m.push((0,0,0)); m.poly([(-4.4,3),(-1,5),(-3.6,12),(-9,14),(-6.6,7)],0,1.3,'c2',bev=1.6); m.pop()
+    elif t=='schrecke':
+        m.ell((-.3,0,0),(5.6,5.6,4.8),'c') # drei gestaffelte Panzerplatten und zurückgelegte Fühler
+        for n in range(3): m.push((2.6-n*3.2,4-n*.5,0),rz(.35+n*.28)@ry(pi/2)); m.poly([(-4.6,-1),(-3.6,2.6),(0,4.4),(3.6,2.6),(4.6,-1)],0,1.5,'c2' if n%2 else 'c',bev=1.4); m.pop()
+        for s in(1,-1): m.cap((1.4,4.6,s*2.8),(-6,8,s*4.4),1,.7,'m'); m.cap((-6,8,s*4.4),(-15,6.6,s*6),.7,.25,'g')
+    elif t=='narwal':
+        m.ell((-.3,0,0),(5.7,5.6,4.8),'c'); m.cap((2.6,4,0),(9.6,17,0),1.7,.2,'w',pat=lambda q:np.mod(q[...,1]*1.0+q[...,2]*.7,3)<1,mat2='g')
+        for s in(1,-1): m.push((-1.6,0,s*4.2),rx(s*.25)); m.poly([(1,3),(3,0),(-1,-3),(-8,-1),(-10,3),(-4,2.6)],0,1.2,'c2',bev=1.4); m.pop()
+    elif t=='krabbe':
+        m.ell((0,0,0),(5.8,5.6,5.6),'c')
+        for s in(1,-1): m.push((-.4,3,s*4.2),rx(s*.55)); m.poly([(-2,0),(2,0),(4,4),(3,9),(7,13),(-1,12),(-4,6)],0,1.5,'m',bev=1.6); m.pop()
+        m.push((3.4,3.4,0),ry(pi/2)); m.poly([(-5,-1),(-3,3),(0,1.6),(3,3),(5,-1),(0,-2.6)],0,2.4,'c2',bev=1.8); m.pop()
+    else:
+        m.ell((-.4,0,0),(5.6,5.6,4.7),'c')
+        for s in(1,-1): m.push((0,1.6,s*3.6),rx(s*.75)); m.poly([(4.6,-1),(3,3.6),(-6,10.4),(-9,10),(-6,3),(-5,-2)],0,1.1,'c2',bev=1.5,pat=lambda q:np.abs(q[...,1]-1.2+q[...,0]*.85)<.5,mat2='g'); m.pop()
+        m.cap((-4,3,0),(-12,1.6,0),1.5,.5,'c')
+    if t=='maske': # Gegner: korallenartiger Kopf mit einem Auge
+        for s in(1,-1): m.cap((0,3,s*3),(-3,11,s*8),1.8,1,'w'); m.cap((-2,8,s*6),(3,14,s*7),1.2,.4,'w'); m.cap((-3,11,s*8),(-8,15,s*10),1,.3,'w')
+        m.ell((4.6,-.4,0),(2.2,2.6,2.6),'g'); return
+    # Gesichtsplatte und Visier
+    lo={'hammer':-.9,'schrecke':-1,'narwal':.4,'krabbe':-.4,'rochen':.2}[t]
+    m.ell((1.3,-.7,0),(4.9,3.9,4.2),'vis',pat=lambda q:np.abs(q[...,1]-lo-np.abs(q[...,2])*(.42 if t!='krabbe' else -.2))<(.75 if t!='rochen' else .5),mat2='g')
+    m.push((3.6,-3.6,0),ry(pi/2)); m.poly([(-3.6,1.4),(0,.4),(3.6,1.4),(2.6,-1.6),(0,-3),(-2.6,-1.6)],0,2.3,'c2',bev=1.6); m.pop()
+def weapon(m,t,p,hd):
+    w=p.get('w',[.5,0]); W=lambda a,o:d(a,o)
+    def at(pos,a,o,tw=0): m.push(tuple(pos),frame((0,0,0),-W(a,o)*1,(np.cos(a),np.sin(a),0))@ry(tw)) # +y zeigt in Waffenrichtung
+    if t=='klingen':
+        for i in(0,1):
+            at(hd[i],*w[i]); m.cap((0,-4.5,0),(0,3,0),1,1,'grip'); m.ell((0,-5.4,0),(1.4,1.4,1.4),'g'); m.poly([(-3,2.6),(4,3.6),(3.4,5),(-3.6,4.6)],0,1.7,'m',bev=1); m.poly([(-1.8,4.6),(1.6,4.6),(2.8,14),(5.6,23),(10,31),(2.6,26.5),(-.8,17)],0,1.1,'w',bev=1.5); m.poly([(.9,6),(1.7,6),(3.2,15),(5.8,23),(8,27.6),(3.8,22),(1.8,14)],0,1.25,'g',bev=.5); m.pop()
+    elif t=='speer':
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-26,0),(0,24,0),.95,.95,'dm',pat=lambda q:np.mod(q[...,1],9)<1.6,mat2='c'); m.poly([(-1.6,24),(1.6,24),(4.4,29),(2,32),(0,44),(-2,32),(-4.4,29)],0,1.5,'w',bev=1.8); m.poly([(-.6,27),(.6,27),(.5,36),(0,39),(-.5,36)],0,1.8,'g',bev=.4); m.push((0,23,0),ry(pi/2)); m.poly([(-1,0),(1,0),(5,6),(1,4),(-1,4),(-5,6)],0,1,'c',bev=1); m.pop(); m.poly([(-1.2,-25),(1.2,-25),(2.4,-29),(0,-34),(-2.4,-29)],0,1.2,'m',bev=1.2); m.pop()
+    elif t=='axt':
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-18,0),(0,26,0),1.2,1.2,'grip',pat=lambda q:np.mod(q[...,1],7)<1.4,mat2='m'); m.ell((0,-19,0),(2,2,2),'m')
+        m.poly([(1,14),(6,13),(13,8),(16.5,18),(13.5,29),(6,24),(1,23)],0,2.3,'w',bev=4.5); m.poly([(2.6,16.6),(9,15.4),(11,18.5),(9.4,22.4),(2.6,20.6)],0,2.3,'c',bev=1.4); m.poly([(4.4,18),(8.6,17.6),(9.2,18.7),(8.6,20),(4.4,19.4)],0,2.8,'g',bev=.5)
+        m.poly([(-1,15),(-5,15),(-11,13.5),(-7,19),(-5,22),(-1,22)],0,1.9,'m',bev=2); m.box((0,18.5,0),(2.2,5.6,2.2),'dm'); m.poly([(-1.8,24),(1.8,24),(0,32)],0,1.4,'w',bev=1.4); m.pop()
+    elif t=='morgen':
+        at(hd[0],*w[0]); m.cap((0,-7,0),(0,14,0),1.3,1.1,'grip'); m.box((0,14,0),(1.9,1.4,1.9),'m'); m.ell((0,-7.6,0),(1.8,1.8,1.8),'g'); tip=m.world((0,15,0)); m.pop()
+        ball=np.asarray(hd[0],F)+v(*w[1]); R,t0=m.R,m.t; loc=R.T@(tip-t0); mid=(loc+ball)/2+v(*w[2]) if len(w)>2 else (loc+ball)/2
+        n=max(4,int(np.linalg.norm(ball-loc)/2.7))
+        for i in range(1,n):
+            u=i/n; q=(1-u)**2*loc+2*u*(1-u)*mid+u*u*ball; m.ell(tuple(q),(1.5,1.05,1.2) if i%2 else (1.05,1.5,1.2),'m')
+        m.push(tuple(ball),rz(.3)@ry(.5)); m.ell((0,0,0),(6.2,6.2,6.2),'dm',pat=lambda q:(np.abs(q[...,1])<.8),mat2='g')
+        for a in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1),(.7,.7,.4),(-.7,.7,.4),(.7,-.7,.4),(-.7,-.7,.4)): u=unit(a); m.cap(tuple(u*5),tuple(u*11.4),2,.15,'w')
+        m.pop()
+    else:
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-17,0),(0,17,0),1.1,1.1,'dm',pat=lambda q:np.abs(q[...,1])<4,mat2='grip')
+        for s in(1,-1): m.push((0,0,0),rz(0 if s>0 else pi)); m.poly([(-2.4,15.5),(2.4,15.5),(2.8,18),(-2.8,18)],0,2,'m',bev=1); m.poly([(-1.6,18),(2,18),(6.4,25),(6.6,33),(1,41),(2,32),(-.8,25)],0,1.4,'w',bev=2); m.poly([(.2,19.6),(1.6,20),(4.2,26),(4.4,32),(3,34.6),(3,28)],0,1.6,'g',bev=.5); m.pop()
+        m.pop()
+# Posen: Beine (Winkel, Spreizung, Knie), Arme (Winkel, Spreizung, Ellbogen, Unterarmspreizung); erste Angabe ist die Seite zum Betrachter
+POSE={
+ 'kaya':[dict(legs=[(-.55,.2,.35),(.75,.2,.95)],arms=[(-.7,.5,1.2,.3),(.9,.35,1.5,-.1)],lean=.18,tw=-.3,w=[(2.3,.3),(-13,-20,12),(-7,4,3)],cloth=(1.0,.2),feet=(-.05,0)),
+         dict(legs=[(-.85,.15,.1),(1.05,.15,1.05)],arms=[(1.75,.05,-.15,.1),(-1.2,.5,.5,.3)],lean=.5,tw=.7,hp=.1,w=[(1.75,0),(46,6,2),(0,10,0)],cloth=(1.5,.12),feet=(-.35,0)),
+         dict(legs=[(.2,.25,1.5),(1.35,.25,1.7)],arms=[(2.7,.25,.35,.1),(.4,.7,.7,.2)],lean=.25,tw=-.2,hp=-.1,w=[(3.0,0),(-20,28,4),(4,14,0)],cloth=(2.0,.2),feet=(-.6,-.3),air=1)],
+ 'ren':[dict(legs=[(-.45,.25,.55),(.85,.2,1.15)],arms=[(-.35,.6,1.3,.2),(1.2,.2,.7,-.2)],lean=.3,tw=-.45,w=[(2.6,.15),(1.95,.1)],cloth=(1.05,.2)),
+        dict(legs=[(-1.0,.1,.15),(1.15,.1,1.2)],arms=[(1.35,.1,.2,.1),(2.3,.2,.3,0)],lean=.6,tw=.5,w=[(1.25,0),(2.5,.1)],cloth=(1.6,.1),feet=(-.5,0)),
+        dict(legs=[(-.6,.2,1.2),(1.0,.3,1.6)],arms=[(-1.3,.5,-.2,.3),(1.9,.4,.4,.1)],lean=.4,tw=-.7,w=[(-1.7,.2),(2.2,0)],cloth=(2.1,.15),feet=(-.7,-.2),air=1)],
+ 'mika':[dict(legs=[(-.6,.2,.3),(.8,.2,1.0)],arms=[(-.8,.35,.7,.1),(1.1,.15,.6,.0)],lean=.15,tw=-.5,w=(1.35,.05),cloth=(.95,.2)),
+         dict(legs=[(-1.0,.1,.05),(1.2,.1,1.2)],arms=[(1.55,.05,.05,.0),(-1.0,.5,1.2,.2)],lean=.6,tw=.8,w=(1.57,.0),cloth=(1.55,.1),feet=(-.5,0)),
+         dict(legs=[(.0,.1,1.7),(.9,.2,2.0)],arms=[(2.5,.2,-.6,.1),(2.2,.3,-.3,.1)],lean=-.1,tw=.1,hp=-.5,w=(.55,.0),cloth=(2.4,.15),feet=(-.6,-.4),air=1)],
+ 'bero':[dict(legs=[(-.4,.35,.25),(.6,.35,.65)],arms=[(.35,.4,1.1,-.2),(.6,.45,1.0,-.35)],lean=.05,tw=-.3,w=(2.55,-.15),two=1,cloth=(.7,.2)),
+         dict(legs=[(-.85,.2,.1),(1.05,.2,1.0)],arms=[(1.3,.1,.1,-.15),(1.45,.2,.1,-.35)],lean=.65,tw=.35,w=(1.05,0),two=1,cloth=(1.6,.1),feet=(-.35,0)),
+         dict(legs=[(.1,.25,1.3),(1.0,.3,1.5)],arms=[(2.9,.2,.3,-.1),(2.75,.3,.4,-.3)],lean=-.2,tw=.1,hp=-.2,w=(3.9,0),two=1,cloth=(2.2,.15),feet=(-.6,-.2),air=1)],
+ 'suri':[dict(legs=[(-.75,.15,.2),(.75,.25,1.25)],arms=[(-.9,.4,.5,.3),(1.5,.35,.35,.1)],lean=.2,tw=-.5,w=(-2.3,.15),cloth=(1.0,.22)),
+         dict(legs=[(-.9,.2,.1),(1.0,.2,1.0)],arms=[(1.5,.2,.1,.1),(-.9,.6,.4,.4)],lean=.45,tw=.7,w=(2.5,.1),cloth=(1.6,.12),feet=(-.4,0)),
+         dict(legs=[(-1.1,.3,.5),(1.35,.3,.7)],arms=[(2.0,.3,.2,.2),(-1.4,.7,.2,.5)],lean=.3,tw=.2,w=(1.1,.25),cloth=(2.1,.15),feet=(-.7,.2),air=1)],
+}
+def sprite(k,i): return hero(k,POSE[k][i]).render(yaw=.62,pitch=.08,zoom=1.35)
