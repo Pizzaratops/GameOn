@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werkriesen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17121f;--panel:#2a2036;--line:#5b4770;--ink:#fff3dc;--mute:#c9b8d6;--gold:#ffc933;--teal:#54d6d0}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-left));flex:none}
+.bar a{color:var(--mute);text-decoration:none;min-height:40px;display:flex;align-items:center;margin-right:auto;white-space:nowrap;font-size:16px}
+.bar a:hover{color:var(--ink)}
+.sm{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:4px 12px;font-size:15px}
+.sm[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+.wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;width:min(100vw,calc((100dvh - 60px)*16/9));aspect-ratio:16/9;container-type:inline-size;background:#000;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.hud{position:absolute;font:1.9cqw/1.3 "Press Start 2P",monospace;text-shadow:.25cqw .25cqw 0 #17121f;pointer-events:none}
+#msg{left:0;right:0;top:27%;text-align:center;font-size:3.4cqw;color:var(--gold)}
+#foeName{right:2.2cqw;top:1.7cqw;text-align:right}
+#tip{left:0;right:0;bottom:2.4cqw;text-align:center;font:600 2.7cqw/1.2 "Pixelify Sans",sans-serif}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.7cqw;background:#17121fb8;padding:2cqw;text-align:center}
+#panel[hidden]{display:none}
+#panel h1{margin:0;font:400 6cqw/1 "Press Start 2P",monospace;color:var(--gold);text-shadow:.6cqw .6cqw 0 #a03c2c}
+#panel h2{margin:0;font:400 3.6cqw/1.2 "Press Start 2P",monospace;color:var(--gold);text-shadow:.35cqw .35cqw 0 #a03c2c}
+#panel p{margin:0;font-size:2.6cqw;max-width:76cqw}
+.row{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
+.card{background:var(--panel);border:.35cqw solid var(--line);border-radius:1cqw;padding:1cqw 1.4cqw;width:25cqw;font-size:2.1cqw;line-height:1.25;display:flex;flex-direction:column;align-items:center}
+.card b{font-size:3cqw;color:var(--gold)}
+.card canvas{width:auto;height:11cqw}
+.card:hover,.card.on{border-color:var(--gold);background:#3a2c49}
+.go{background:var(--gold);color:#2b1b00;border:0;border-radius:.8cqw;padding:1.2cqw 2.6cqw;font-size:2.8cqw;font-weight:700;box-shadow:inset 0 -.5cqw 0 #0003}
+.go.alt{background:var(--panel);color:var(--ink);border:.3cqw solid var(--line);box-shadow:none}
+.dock{display:grid;grid-template-columns:34cqw 48cqw;gap:2cqw;align-items:center}
+.dock canvas{width:34cqw;height:auto}
+.slot{display:grid;grid-template-columns:6cqw 1fr 6cqw;gap:1cqw;align-items:center;background:var(--panel);border-radius:1cqw;padding:.6cqw;margin-bottom:.9cqw;font-size:2.2cqw;line-height:1.2}
+.slot button{height:6cqw;border:0;border-radius:.7cqw;background:var(--line);font-size:3cqw;line-height:1}
+.slot b{display:block;color:var(--gold);font-size:2.7cqw}
+.pad{display:none;touch-action:none}
+.pad button{position:absolute;border-radius:50%;border:2px solid #ffffff55;background:#2a2036cc;font-weight:700;font-size:15px;touch-action:none;padding:0}
+.pad button.on{background:var(--gold);color:#2b1b00}
+.pad .d{width:62px;height:62px;font-size:24px}
+.pad .a{width:70px;height:70px}
+body.touch .pad{display:block}
+body.touch.menu .pad{display:none}
+@media(orientation:portrait){
+  body.touch .wrap{flex:none}
+  .pad{position:relative;flex:1;min-height:250px}
+  body.menu .stage{aspect-ratio:auto;height:calc(100dvh - 60px)}
+  body.menu .stage canvas#cv{position:absolute;inset:0;object-fit:cover}
+  body.menu #panel{gap:16px;padding:16px;overflow:auto;justify-content:safe center}
+  body.menu #panel h1{font-size:9cqw}body.menu #panel h2{font-size:22px}
+  body.menu #panel p{font-size:18px;max-width:none}
+  body.menu .card{width:100%;font-size:16px;padding:8px 14px;border-width:2px;border-radius:8px;display:grid;grid-template-columns:70px 1fr;text-align:left;column-gap:10px}
+  body.menu .card canvas{height:68px;grid-row:1/3}
+  body.menu .card b{font-size:21px;align-self:end}
+  body.menu .row{gap:10px;width:100%}
+  body.menu .go{font-size:19px;padding:13px 20px;border-radius:8px}
+  body.menu .dock{grid-template-columns:1fr;justify-items:center;width:100%}
+  body.menu .dock canvas{width:220px}
+  body.menu .dock>div{width:100%}
+  body.menu .slot{grid-template-columns:48px 1fr 48px;font-size:16px;padding:6px;border-radius:8px;margin-bottom:8px}
+  body.menu .slot button{height:48px;font-size:22px}body.menu .slot b{font-size:19px}
+}
+@media(max-width:480px){.bar{gap:6px}.sm{padding:4px 8px;font-size:14px}.bar a{font-size:14px}}
+@media(orientation:landscape){
+  body.touch.menu #panel{padding-top:48px;gap:1cqw}
+  body.touch #panel h1{font-size:5cqw}
+  body.touch #panel .card canvas{height:9cqw}
+  body.touch #panel .card,body.touch #panel .go{padding-block:.6cqw}
+  body.touch .bar{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);padding:4px;opacity:.85}
+  body.touch:not(.menu) .bar a,body.touch:not(.menu) .bar .snd{display:none}
+  body.touch .stage{width:min(100vw,calc(100dvh*16/9))}
+  body.touch .pad{position:fixed;inset:0;pointer-events:none;z-index:2}
+  .pad button{pointer-events:auto;opacity:.72}
+}
+</style>
+</head>
+<body class="menu">
+<div class="bar"><a href="../">← Spielesammlung</a><button class="sm snd" id="bMusic">Musik</button><button class="sm snd" id="bSound">Geräusche</button><button class="sm" id="bPause">Pause</button></div>
+<div class="wrap"><div class="stage" id="stage">
+  <canvas id="cv" width="384" height="216" aria-label="Spielfeld"></canvas>
+  <div class="hud" id="foeName"></div><div class="hud" id="msg" role="status"></div><div class="hud" id="tip"></div>
+  <div id="panel"></div>
+</div></div>
+<div class="pad" id="pad">
+  <button class="d" data-k="left" style="left:14px;bottom:62px" aria-label="Links">◀</button>
+  <button class="d" data-k="right" style="left:128px;bottom:62px" aria-label="Rechts">▶</button>
+  <button class="d" data-k="down" style="left:71px;bottom:10px" aria-label="Ducken">▼</button>
+  <button class="a" data-k="jump" style="right:92px;bottom:12px">Sprung</button>
+  <button class="a" data-k="hit" style="right:14px;bottom:60px">Schlag</button>
+  <button class="a" data-k="spec" style="right:92px;bottom:96px">Kraft</button>
+  <button class="a" data-k="alt" style="right:14px;bottom:144px">Wechsel</button>
+</div>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
