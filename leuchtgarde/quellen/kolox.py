@@ -28,29 +28,39 @@ def hai(sw=0,jaw=0,tilt=.08,boese=False):
     m.pop()
     for n in range(-3,4): m.push((53.4,-5.5,n*2.7),rz(0)); m.cap((0,0,0),(1,-4,0),1.3,.2,'w'); m.pop()
     m.pop(); return m
-def krabbe():
-    m=K(); m.ell((0,2,0),(27,13,33),'o'); m.ell((0,-3,0),(25,9,30),'dm')
+def krabbe(lauf=0,hieb=0,neig=0,boese=False):
+    """hieb: -1 Scheren erhoben, 1 vorgestoßen, .5 hängend"""
+    m=K(); m.push((0,0,0),rz(neig))
+    if boese: befall(m,{'o':('#8a6a3a',.6),'o2':('#4a3038',.5),'go':('#ff3a7a',-1)},((-18,18,10,.4),(4,20,-12,-.3),(-8,20,24,.5),(-20,16,-20,.2)))
+    hx={-1:-6,1:18}.get(hieb,0); hy={-1:16,1:2,.5:-10}.get(hieb,0); hr={-1:.95,1:-.12,.5:-.45}.get(hieb,.25)
+    m.ell((0,0,0),(1,1,1),'o'); m.ell((0,2,0),(27,13,33),'o'); m.ell((0,-3,0),(25,9,30),'dm')
     m.push((-3,12,0),rx(pi/2)); m.poly([(26,-12),(28,0),(26,12),(16,30),(0,40),(-18,34),(-26,16),(-28,0),(-26,-16),(-18,-34),(0,-40),(16,-30)],0,6,'o',bev=11,pat=lambda q:(np.abs(np.hypot(q[...,0],q[...,1]*.72)-17)<.9),mat2='go'); m.pop()
     m.push((-3,17,0),rx(pi/2)); m.poly([(9,-7),(12,0),(9,7),(-6,12),(-14,0),(-6,-12)],0,4,'o2',bev=4); m.pop(); m.ell((0,20.5,0),(4.6,2.6,4.6),'go')
     for s in(1,-1):
         for n in range(3): m.push((8-n*13,12,s*(33-n*3))); m.cap((0,0,0),(-1,7,s*9),3.4,.4,'m'); m.pop()
         m.cap((22,8,s*8),(29,17,s*10),2.2,2,'dm'); m.ell((30,18.6,s*10.4),(3.8,3.8,3.8),'go')
         for n in range(3):
-            x=2-n*13; m.cap((x,-3,s*26),(x-3,9,s*47),4.4,3.8,'o2'); m.ell((x-3,9,s*47),(4.6,4.6,4.6),'dm'); m.cap((x-3,9,s*47),(x-5,-24,s*55),4,1,'o',pat=lambda q:np.mod(q[...,1],9)<1.2,mat2='o2')
-        m.cap((16,0,s*26),(33,4,s*38),6,5.4,'dm'); m.ell((34,4,s*38),(7,7,7),'o2')
-        m.push((36,5,s*37),ry(s*.35)@rz(.25)); m.box((8,0,0),(9,7.6,7),'o',r=4); m.box((8,8,0),(6,1.4,3),'go',r=.6)
+            x=2-n*13; m.cap((x,-3,s*26),(x-3,9,s*47),4.4,3.8,'o2'); m.ell((x-3,9,s*47),(4.6,4.6,4.6),'dm'); g=lauf+n*2.1+(s>0)*pi; m.cap((x-3,9,s*47),(x-5+np.cos(g)*6*(lauf!=0),-24+max(0,np.sin(g))*7*(lauf!=0),s*55),4,1,'o',pat=lambda q:np.mod(q[...,1],9)<1.2,mat2='o2')
+        m.cap((16,0,s*26),(33+hx,4+hy,s*38),6,5.4,'dm'); m.ell((34+hx,4+hy,s*38),(7,7,7),'o2')
+        m.push((36+hx,5+hy,s*37),ry(s*.35)@rz(hr)); m.box((8,0,0),(9,7.6,7),'o',r=4); m.box((8,8,0),(6,1.4,3),'go',r=.6)
         m.poly([(12,2),(16,13),(28,19),(44,15),(54,4),(42,7),(31,6.4),(24,1)],0,6.4,'o',bev=5); m.poly([(12,-1),(16,-9),(30,-13),(50,-3),(40,-4),(28,-4),(22,-1)],0,5,'o2',bev=4)
         for x,y in((30,6),(36,6.6),(42,6.2)): m.cap((x,y,0),(x+.6,y-3.4,0),1.6,.4,'w')
         m.pop()
-    m.box((25,1,0),(4,4.4,10),'k',r=2); [m.box((28,1,z),(1.6,3.4,.9),'go',r=.4) for z in(-6,-3,0,3,6)]; return m
-def narwal():
-    m=K(); m.push((0,0,0),rz(.1)); m.ell((0,0,0),(42,15,15),'p',pat=lambda q:(np.abs(q[...,1]-3-3*np.sin(q[...,0]*.12))<.9)&(q[...,0]<28)&(q[...,0]>-34),mat2='gp'); m.ell((4,-5,0),(36,11.4,13.6),'i'); m.cap((-28,1,0),(-58,10,0),10.5,3.6,'p',pat=lines(0,10,1),mat2='p2')
+    m.box((25,1,0),(4,4.4,10),'k',r=2); [m.box((28,1,z),(1.6,3.4,.9),'go',r=.4) for z in(-6,-3,0,3,6)]; m.pop(); return m
+def befall(m,um,dorn):
+    """von der Fahlen Flut befallen: fahle Farben und Korallendornen"""
+    m.mats={**MATS,**um}
+    for x,y,z,a in dorn: m.cap((x,y,z),(x-9*a-3,y+14,z*1.9),2.7,1.2,'w'); m.cap((x-5*a-2,y+8,z*1.5),(x+5,y+18,z*2.4),1.6,.4,'w')
+def narwal(sw=0,tilt=.1,boese=False):
+    m=K(); m.push((0,0,0),rz(tilt))
+    if boese: befall(m,{'p':('#5a3a8a',.7),'p2':('#241848',.6),'gp':('#ff3a7a',-1),'i':('#8a90b0',.7)},((-22,13,6,.5),(4,14,-6,-.3),(22,14,6,.3),(-40,10,-3,.6)))
+    m.ell((0,0,0),(1,1,1),'p'); m.ell((0,0,0),(42,15,15),'p',pat=lambda q:(np.abs(q[...,1]-3-3*np.sin(q[...,0]*.12))<.9)&(q[...,0]<28)&(q[...,0]>-34),mat2='gp'); m.ell((4,-5,0),(36,11.4,13.6),'i'); m.push((-28,1,0),ry(sw*.5)); m.cap((0,0,0),(-30,9,0),10.5,3.6,'p',pat=lines(0,10,1),mat2='p2'); m.pop()
     m.ell((32,4,0),(17,13,13),'p'); m.ell((35,-3,0),(14,8.4,11),'p2')
     for n in range(4): m.push((22-n*15,14-n*.9,0),rz(.1-n*.07)); m.poly([(8,-3),(5,3),(-6,7),(-11,6),(-8,-3)],0,8-n*1.2,'p2',bev=5); m.pop()
     m.cap((44,8,0),(106,24,0),4.8,.4,'w',pat=lambda q:np.mod(q[...,0]*.9+np.arctan2(q[...,2],q[...,1]-8-(q[...,0]-44)*.26)*1.4,8)<2.2,mat2='gp'); m.cap((41,7.4,0),(50,9.6,0),7,5.6,'m')
     for s in(1,-1):
         m.ell((40,5,s*10.2),(3.4,2.6,2.6),'gp'); m.push((10,-7,s*12),rx(s*(pi/2+.5))); m.poly([(9,0),(-9,0),(-24,20),(-28,30),(-14,28),(2,16)],0,2.8,'p',bev=4); m.poly([(4,3),(-5,3),(-19,20),(-10,20)],0,3.2,'p2',bev=1.4); m.pop()
-        m.push((-58,10,0),rx(s*pi/2-.1)); m.poly([(6,0),(-4,0),(-12,10),(-26,26),(-32,27),(-24,10),(-16,0)][::1],0,2.6,'p',bev=4,pat=lambda q:np.abs(q[...,0]+q[...,1]*.9+6)<.9,mat2='gp'); m.pop()
+        m.push((-28-30*np.cos(sw*.5),10,30*np.sin(sw*.5)),ry(sw*.8)@rx(s*pi/2-.1+sw*.3)); m.poly([(6,0),(-4,0),(-12,10),(-26,26),(-32,27),(-24,10),(-16,0)][::1],0,2.6,'p',bev=4,pat=lambda q:np.abs(q[...,0]+q[...,1]*.9+6)<.9,mat2='gp'); m.pop()
         m.box((-12,-2,s*15.5),(14,5,4.4),'dm',r=2.4); m.nozzle((-26,-2,s*15.5),5.2,'gp'); m.box((-8,-2,s*19),(8,1.4,1.6),'m',r=.6)
     m.pop(); return m
 def fang(lauf=0,hieb=0,boese=False,neig=0,auf=0):
@@ -73,21 +83,24 @@ def fang(lauf=0,hieb=0,boese=False,neig=0,auf=0):
         m.cap((34,14,s*13),tuple(L_),5.6,5,'dm'); m.ell(tuple(L_),(6,6,6),'t2'); m.cap(tuple(L_),tuple(H_),5.4,4.4,'t'); m.ell(tuple(H_),(5,5,5),'gt')
         m.push(tuple(H_),rz((-.55 if s>0 else -.15)*(1-e)+z0*.9)); m.poly([(-3,4),(3,7),(24,8),(46,1),(58,-10),(42,-6),(20,-3),(2,-5)],0,2.8,'w',bev=4); m.poly([(6,-3.6),(20,-1.4),(42,-4.4),(54,-9),(42,-6.6),(20,-3.4)],0,3.2,'gt',bev=.6); m.poly([(0,3),(4,8),(18,10),(12,4)],0,3.4,'t',bev=2.4); m.pop()
     m.pop(); return m
-def rochen():
-    m=K(); m.push((0,0,0),rz(.1))
+def rochen(schlag=0,tilt=.1,boese=False):
+    m=K(); m.push((0,0,0),rz(tilt))
+    if boese: befall(m,{'i':('#7a86a0',.7),'i2':('#2e3a58',.6),'gi':('#ff3a7a',-1)},((-14,8,6,.5),(8,10,-8,-.3),(-26,6,-6,.3)))
     for s in(1,-1):
-        m.push((0,0,s*6),rx(s*pi/2-.0)@rx(0)); m.push((0,0,0),rx(-.28)); m.poly([(40,0),(30,16),(16,38),(-6,66),(-20,76),(-18,56),(-24,36),(-34,18),(-38,0)],0,4,'i',bev=14,pat=lambda q:(np.abs(np.mod(q[...,0]+q[...,1]*.62+3,17)-8)<.9)&(q[...,1]>10)&(q[...,1]<60),mat2='gi'); m.poly([(24,2),(20,14),(2,34),(-8,34),(-16,14),(-20,2)],0,5.4,'i2',bev=5); m.pop(); m.pop()
+        m.push((0,0,s*6),rx(s*pi/2-.0)@rx(0)); m.push((0,0,0),rx(-.28+schlag*s*0-schlag*.55)); m.poly([(40,0),(30,16),(16,38),(-6,66),(-20,76),(-18,56),(-24,36),(-34,18),(-38,0)],0,4,'i',bev=14,pat=lambda q:(np.abs(np.mod(q[...,0]+q[...,1]*.62+3,17)-8)<.9)&(q[...,1]>10)&(q[...,1]<60),mat2='gi'); m.poly([(24,2),(20,14),(2,34),(-8,34),(-16,14),(-20,2)],0,5.4,'i2',bev=5); m.pop(); m.pop()
         m.push((38,0,s*9),ry(-s*.18)); m.poly([(-6,-4),(4,-3),(20,-1),(27,4),(14,4),(2,5),(-6,4)],0,3,'i2',bev=2.6); m.pop(); m.ell((33,5,s*11),(4,2.8,2.8),'gi'); m.nozzle((-32,3,s*10),5.4,'gi'); m.box((-22,5,s*10),(9,4.4,5),'dm',r=2.4)
     m.ell((4,3,0),(37,10,15),'i'); m.ell((14,9,0),(15,5.4,8),'k'); m.ell((15,10,0),(9,5.2,1.2),'gi'); m.box((-10,11,0),(9,3,5),'i2',r=2)
     q=v(-34,3,0)
-    for n in range(12): e=q+v(-6.4,np.sin(n*.6)*2.4+.6,0); m.cap(tuple(q),tuple(e),3-n*.17,2.8-n*.17,'i2' if n%2 else 'dm'); q=e
+    for n in range(12): e=q+v(-6.4,np.sin(n*.6-schlag*2)*2.4+.6,0); m.cap(tuple(q),tuple(e),3-n*.17,2.8-n*.17,'i2' if n%2 else 'dm'); q=e
     m.push(tuple(q),rz(-.1)); m.poly([(4,2),(-4,5),(-22,1),(-4,-4),(4,-2)],0,1.6,'gi',bev=2); m.pop(); m.pop(); return m
 def limb(m,A,ang): # (Winkel, Spreizung, Länge)
     B=np.asarray(A,F)+d(ang[0],ang[1],ang[3])*ang[2]; return B,frame(A,B,(np.cos(ang[0]),np.sin(ang[0]),.01))
-def abyssar():
-    m=K(); m.push((0,0,0),rz(-.04))
+RIESE=dict(lg=[(-.38,.22,.16),(.5,.24,.62)],R=(-.75,.3,.75,.12),L=(.7,.4,1.75,.05),lean=.04,tw=0,roll=0,kopf=0,maul=0)
+def abyssar(**p):
+    """lg: Beine (Winkel, Spreizung, Knie), R/L: Oberarm und Unterarm je (Winkel, Spreizung)"""
+    p={**RIESE,**p}; m=K(); m.push((0,0,0),rz(p['roll']-.04))
     # Beine: Fangkrebs, in zwei Hälften geteilt
-    for s,a,o,kn in((1,-.38,.22,.16),(-1,.5,.24,.62)):
+    for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*15); B,R=limb(m,A,(a,o,42,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
         m.push(A,R); m.ell((0,-2,0),(11,10,10),'dm'); m.cap((0,-4,0),(0,-38,0),9,8,'k'); 
         for n in range(3): m.push((3,-9-n*10.5,0),rz(-.2)); m.box((0,0,0),(10.6-n*.6,5.4,11.4-n*.6),'t' if n%2==0 else 't2',r=3); m.pop()
@@ -99,7 +112,7 @@ def abyssar():
     # Hüfte
     m.box((0,0,0),(13,10,17),'dm',r=4); m.push((12,-2,0),ry(pi/2)); m.poly([(-13,9),(13,9),(8,-8),(0,-19),(-8,-8)],0,6,'o',bev=5); m.poly([(-4,4),(4,4),(0,-9)],5,2.6,'go',bev=2); m.pop()
     for s in(1,-1): m.push((1,0,s*20),rx(-s*.3)); m.poly([(-12,9),(12,9),(14,-10),(3,-20),(-12,-13)],0,4,'o2',bev=5); m.pop()
-    m.push((0,8,0),ry(-.18)@rz(-.05))
+    m.push((0,8,0),ry(-.18+p['tw'])@rz(-.01-p['lean']))
     m.cap((0,0,0),(0,16,0),12,14,'k')
     for s in(1,-1):
         for n in range(3): m.cap((-2,3+n*6.5,s*13),(13,1+n*6.5,s*5),3.2,2,'o2')
@@ -118,11 +131,11 @@ def abyssar():
     # Schultern: Krabbenscheren, Arme: Hammerhai und Narwal
     for s in(1,-1):
         m.push((-1,46,s*37),rx(s*.42)); m.ell((0,0,0),(13,12,11),'o2'); m.push((0,4,s*3),rz(.12)); m.poly([(-14,-9),(-17,6),(-15,24),(-6,40),(4,48),(-1,32),(0,18),(6,8),(4,-9)],0,7.5,'o',bev=6); m.poly([(5,-8),(8,8),(5,20),(12,36),(18,20),(17,2),(12,-9)],0,6,'o2',bev=5); m.box((-7,7,s*7),(2,8,1.6),'go',r=.6); [m.cap((-.5,y,0),(3,y+1,0),2,.4,'w') for y in(21,27,33)]; m.pop(); m.pop()
-    A=v(-1,43,40); B,R=limb(m,A,(-.75,.3,28,1)); E,R2=limb(m,B,(.75,.12,34,1))
+    A=v(-1,43,40); B,R=limb(m,A,(p['R'][0],p['R'][1],28,1)); E,R2=limb(m,B,(p['R'][2],p['R'][3],34,1))
     m.push(A,R); m.cap((0,0,0),(0,-26,0),8.4,7.6,'dm'); m.box((0,-14,0),(9.6,8,9.6),'r2',r=3); m.pop()
     m.push(B,R2); m.ell((0,0,0),(9,9,9),'dm'); m.cap((0,-4,0),(0,-32,0),11,13.4,'r',pat=lambda q:(np.mod(q[...,1],5)<1.4)&(q[...,1]<-9)&(q[...,1]>-24)&(np.abs(q[...,0])<7),mat2='gr'); m.push((-10,-14,0),rz(0)); m.poly([(4,10),(4,-14),(-6,-6),(-18,10),(-24,20),(-10,16)],0,3,'r',bev=4); m.pop()
     m.box((0,-34,0),(11,4,11),'k',r=2); m.push((0,-46,0),ry(pi/2)); m.poly([(-14,10),(-32,8),(-39,2),(-39,-9),(-31,-12),(-14,-10),(0,-14),(14,-10),(31,-12),(39,-9),(39,2),(32,8),(14,10)],0,11,'r',bev=8,pat=lambda q:(np.abs(q[...,1]+4)<1)&(np.abs(q[...,0])<28),mat2='gr'); [m.box((x*34,-3,0),(4.4,4.4,9),'gr',r=2) for x in(1,-1)]; [m.box((x*20,0,0),(3,11,12),'r2',r=2) for x in(1,-1)]; m.pop(); m.pop()
-    A=v(-1,43,-40); B,R=limb(m,A,(.7,.4,28,-1)); E,R2=limb(m,B,(1.75,.05,34,-1))
+    A=v(-1,43,-40); B,R=limb(m,A,(p['L'][0],p['L'][1],28,-1)); E,R2=limb(m,B,(p['L'][2],p['L'][3],34,-1))
     m.push(A,R); m.cap((0,0,0),(0,-26,0),8.4,7.6,'dm'); m.box((0,-14,0),(9.6,8,9.6),'p2',r=3); m.pop()
     m.push(B,R2); m.ell((0,0,0),(9,9,9),'dm'); m.cap((0,-2,0),(0,-34,0),11.5,13.5,'p',pat=lambda q:np.abs(q[...,0]-3*np.sin(q[...,1]*.2))<1,mat2='gp'); m.push((-9,-10,0)); m.poly([(4,12),(4,-16),(-5,-12),(-14,8),(-20,18),(-8,16)],0,3,'p2',bev=4); m.pop(); m.cap((0,-38,0),(0,-48,0),11,8,'m'); m.cap((0,-46,0),(0,-112,0),6.6,.5,'w',pat=lambda q:np.mod(q[...,1]+np.arctan2(q[...,2],q[...,0])*1.8,11)<3,mat2='gp'); m.pop()
     m.pop(); m.pop(); return m
@@ -208,3 +221,70 @@ def perle(f,t):
     m=neu(); m.mats['x']=(WAF[f][0],-1); m.names=list(m.mats); m.ell((0,0,0),(7,7,7),'x')
     for n in range(3): m.push((0,0,0),rx(t+n*2*pi/3)); m.poly([(-9,6),(3,8.4),(12,5),(6,10.5),(-4,12.4),(-13,9)],0,3,'m',bev=2); m.pop()
     m.cap((-8,0,0),(-14,0,0),4,2,'dm'); m.ell((9,0,0),(2.4,3.4,3.4),'w'); return m
+
+def seestern(t):
+    """Rollstern: rollt als Rad"""
+    m=neu(); m.mats.update({'e':('#8ad0ff',.9),'e2':('#3a6aa8',.6)}); m.names=list(m.mats); m.push((0,0,0),rz(-t))
+    for n in range(5):
+        a=n*2*pi/5; m.cap((0,0,0),(np.cos(a)*24,np.sin(a)*24,0),9,2.4,'e',pat=lambda q:np.mod(np.hypot(q[...,0],q[...,1]),7)<1.6,mat2='e2')
+        for r_ in(12,19): m.cap((np.cos(a)*r_,np.sin(a)*r_,3),(np.cos(a)*r_,np.sin(a)*r_,11),1.6,.3,'w')
+        m.cap((np.cos(a)*22,np.sin(a)*22,0),(np.cos(a)*31,np.sin(a)*31,0),1.8,.2,'w')
+    m.ell((0,0,4),(8,8,6),'e2'); m.ell((0,0,8.6),(4.4,4.4,3.4),'g'); m.pop(); return m
+def einsiedler(auf,t=0):
+    """Fassläufer: Krebs im Fass, auf: Kanone ausgefahren"""
+    m=neu(); m.mats.update({'h':('#9a6238',.3),'h2':('#5a3420',.2)}); m.names=list(m.mats)
+    m.push((-4,24,0),rz(.22)); m.cap((-14,0,0),(14,0,0),17,17,'h',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,1]),pi/6)<.07,mat2='h2'); [m.box((x,0,0),(1.6,17.6,17.6),'dm',r=1.6) for x in()]
+    for x in(-15,0,15): m.push((x,0,0),ry(pi/2)); [m.cap((np.cos(a)*17.4,np.sin(a)*17.4,0),(np.cos(a+.42)*17.4,np.sin(a+.42)*17.4,0),1.7,1.7,'dm') for a in np.arange(16)*pi/8]; m.pop()
+    m.ell((27,0,0),(5,13,13),'k')
+    if auf: m.cap((20,2,0),(20+auf*22,4,0),7.6,6.4,'dm'); m.ell((21+auf*22,4,0),(2.4,5.6,5.6),'g'); [m.ell((30,-6,s*8),(3,3,3),'g') for s in(1,-1)]
+    else: [m.ell((30,1,s*5),(2.4,2.4,2.4),'g') for s in(1,-1)]
+    m.pop()
+    for s in(1,-1):
+        for n in range(3): q=t+n*2.1+(s>0)*pi; x=16-n*11; m.cap((x-4,14,s*10),(x+np.cos(q)*3,12,s*20),2.6,2.2,'b'); m.cap((x+np.cos(q)*3,12,s*20),(x+np.cos(q)*6,max(0,np.sin(q))*4,s*23),2.2,.7,'a')
+    return m
+def mine(t):
+    """Treibmine an der Kette"""
+    m=neu(); m.mats['r']=('#8a4a34',.4); m.names=list(m.mats); m.push((0,0,0),rz(np.sin(t)*.12)@ry(t*.2)); m.ell((0,0,0),(17,17,17),'dm',pat=lambda q:np.sin(q[...,0]*.7+3)*np.sin(q[...,1]*.6)*np.sin(q[...,2]*.7)>.25,mat2='r'); m.box((0,0,0),(17.4,1.4,17.4),'k',r=1)
+    for i in range(12):
+        y=1-(i+.5)/6; a=i*2.4; w=np.sqrt(max(0,1-y*y)); u=v(np.cos(a)*w,y,np.sin(a)*w); m.cap(tuple(u*15),tuple(u*22),2.4,1.8,'m'); m.ell(tuple(u*23),(2,2,2),'g')
+    m.pop(); [m.ell((0,-20-n*6,0),(2.4,3.4,1.2) if n%2 else (1.2,3.4,2.4),'m') for n in range(5)]; return m
+def seepferd(t,auf=0):
+    """Glutpferd: schwebt und speit Feuer"""
+    m=neu(); m.mats.update({'l':('#5a3038',.5),'l2':('#2c1824',.3),'g':('#ff7a2a',-1)}); m.names=list(m.mats); q=v(2,14,0); a=-1.5
+    for n in range(17):
+        L=6.2-n*.2; a+=.02 if n<5 else -.12-(n-5)*.055; e=q+v(np.cos(a)*L*(1 if n>4 else .5),np.sin(a)*L,0); w=[7,9,10.5,10.5,9.4,8,7,6,5.2,4.6,4,3.6,3.2,2.8,2.4,2,1.6][n]; m.cap(tuple(q),tuple(e),w,w*.94,'l' if n%2 else 'l2'); 
+        if n%2==0 and n<10: m.ell(tuple(q+v(w*.8,0,0)),(1.8,2,w*.6),'g')
+        q=e
+    m.cap((2,14,0),(4,24,0),6.4,6,'l'); m.ell((7,29,0),(9,7.6,6.6),'l'); m.push((13,27,0),rz(-.1)); m.cap((0,0,0),(13,-1.6,0),3.8,3+auf*1.6,'l'); m.ell((14.5,-1.8,0),(1.6,2.4+auf*2,2.4+auf*2),'g'); m.pop()
+    for n in range(4): m.cap((3-n*3,34-n*3.4,0),(-1-n*5,43-n*5,0),2.2,.4,'w')
+    m.push((-7,4,0),ry(np.sin(t)*.6)); m.poly([(0,7),(-12,11),(-16,2),(-12,-8),(0,-6)],0,1.2,'g',bev=2); m.pop(); [m.ell((10,31.6,s*5),(2.4,2.4,2.2),'g') for s in(1,-1)]; return m
+GM={**MATS,'b':('#b4aca4',.5),'v':('#43306a',.6),'v2':('#221838',.4),'f':('#8a3a5a',.4),'g':('#ff3a5a',-1),'z':('#f0e8d8',1.)}
+def grimm(**p):
+    """Grimmschlund, der Riese der Fahlen Flut: Maul in der Brust, Schere rechts, Fangarmkeule links"""
+    p={**RIESE,**p}; m=K(); m.mats=dict(GM); m.names=list(GM); m.push((0,0,0),rz(p['roll']-.02))
+    for s,(a,o,kn) in zip((1,-1),p['lg']):
+        A=v(0,-6,s*17); B,R=limb(m,A,(a,o,40,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
+        m.push(A,R); m.cap((0,2,0),(0,-36,0),15,11,'v'); [m.push((8,-6-n*10,s*3),rz(-.3)) and (m.ell((0,0,0),(8,6,10),'b'),m.pop()) for n in range(3)]; m.pop()
+        m.push(B,R2); m.ell((4,1,0),(12,11,12),'b'); m.cap((13,2,0),(22,8,0),4,.5,'z'); m.cap((0,-4,0),(0,-38,0),11,14,'v2'); [m.ell((9*np.cos(n*1.3),-12-n*5,10*np.sin(n*1.3)+s*2),(5,4,5),'b') for n in range(6)]; m.box((12,-22,0),(2,9,1.6),'g',r=.8); m.pop()
+        m.push(E); m.poly([(-18,2),(4,6),(24,-4),(28,-14),(-20,-14)],0,15,'v',bev=6); [m.cap((22,-9,z),(37,-14,z),4,.5,'z') for z in(-11,0,11)]; m.pop()
+    m.ell((0,2,0),(17,13,22),'v2')
+    m.push((0,8,0),ry(-.18+p['tw'])@rz(-.01-p['lean'])); M=p['maul']
+    m.ell((-4,34,0),(27,31,36),'v',pat=lambda q:(np.mod(q[...,1]+np.sin(q[...,2]*.3)*3,13)<1.4)&(q[...,0]<-2),mat2='v2')
+    m.ell((13,30,0),(16,17+M*4,25),'k'); m.ell((16,30,0),(11,10+M*3,16),'f'); m.ell((22,30,0),(6,5+M*3,8),'g')
+    for n in range(9): # Zähne
+        z=-24+n*6; h=9-abs(n-4)*.9; y=15+M*4-abs(n-4)*1.4; x=26-abs(n-4)*1.6; m.cap((x,30+y,z),(x+3,30+y-h,z),2.8,.3,'z'); m.cap((x,30-y,z+2),(x+3,30-y+h,z+2),2.6,.3,'z')
+    m.push((16,48+M*4,0),rx(pi/2)@rz(0)); m.poly([(-14,-34),(8,-26),(16,0),(8,26),(-14,34)],0,5,'b',bev=5); m.pop(); m.push((16,12-M*5,0),rx(pi/2)); m.poly([(-14,-30),(8,-23),(15,0),(8,23),(-14,30)],0,5,'b',bev=5); m.pop()
+    m.push((4,68,0),ry(-.2)); m.ell((0,2,0),(12,11,11),'v2'); m.ell((5,1,0),(9,8,9),'b'); [m.ell((12,2,s*4.4),(2.8,2.2,2.8),'g') for s in(1,-1)]; m.box((11,-6,0),(3,2,6),'v2',r=1)
+    m.cap((0,12,0),(10,32,0),1.8,1.4,'v'); m.cap((10,32,0),(27,31,0),1.4,1,'v'); m.ell((29,27,0),(4.6,5,4.6),'g')
+    for s in(1,-1): m.cap((-2,9,s*7),(-10,26,s*18),3.6,2.4,'b'); m.cap((-10,26,s*18),(-6,42,s*22),2.4,.5,'b'); m.cap((-7,19,s*13),(4,30,s*20),2,.4,'b'); m.cap((-10,26,s*18),(-22,34,s*26),2,.4,'b')
+    m.pop()
+    for s in(1,-1): m.ell((-2,52,s*38),(16,14,14),'b'); [m.cap((-2+x,60,s*(38+z)),(-4+x*1.6,76-abs(x)*.6,s*(42+z*2)),3.4,.5,'z') for x,z in((-9,0),(0,4),(9,0))]
+    A=v(-1,46,42); B,R=limb(m,A,(p['R'][0],p['R'][1],28,1)); E,R2=limb(m,B,(p['R'][2],p['R'][3],32,1)); m.push(A,R); m.cap((0,0,0),(0,-26,0),10,9,'v2'); m.pop()
+    m.push(B,R2); m.ell((0,0,0),(10,10,10),'b'); m.cap((0,-4,0),(0,-30,0),12,14,'v'); m.box((11,-18,0),(2,8,2),'g',r=.8); m.push((0,-34,0),rz(-pi/2)); m.poly([(-4,-13),(10,-19),(34,-20),(52,-6),(34,-8),(20,-4),(10,0)],0,9,'b',bev=6); m.poly([(-4,13),(10,18),(32,18),(50,4),(34,7),(20,4),(10,0)],0,8,'b',bev=6); [m.cap((x,-7,0),(x+1,-1,0),2.2,.3,'z') for x in(20,29,38)]; m.pop(); m.pop()
+    A=v(-1,46,-42); B,R=limb(m,A,(p['L'][0],p['L'][1],28,-1)); E,R2=limb(m,B,(p['L'][2],p['L'][3],30,-1)); m.push(A,R); m.cap((0,0,0),(0,-26,0),10,9,'v2'); m.pop()
+    m.push(B,R2); m.ell((0,0,0),(10,10,10),'b')
+    for n in range(3):
+        q=v(0,-2,0); ph=n*2.1
+        for i in range(9): w=i/8; e=v(np.cos(ph+i*.55)*(6+w*4),-2-(i+1)*6.4,np.sin(ph+i*.55)*(6+w*4)); m.cap(tuple(q),tuple(e),7-w*2.6,6.6-w*2.6,'f' if i%2 else 'v'); q=e
+        m.cap(tuple(q),tuple(q+v(0,-9,0)),4,.5,'z')
+    m.pop(); m.pop(); m.pop(); return m

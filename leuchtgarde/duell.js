@@ -1,0 +1,116 @@
+/* Leuchtgarde – die fünf Kolox verbinden sich zu Abyssar, danach das Duell der Riesen */
+'use strict';
+const RB = { // Schläge: ausholen, treffen, erholen, Reichweite, Schaden
+  a: { z: [9, 7, 9], weit: 138, dmg: 34 }, b: { z: [10, 7, 10], weit: 172, dmg: 38 }, c: { z: [15, 8, 18], weit: 146, dmg: 66 }
+};
+const GB = {
+  a: { z: [30, 8, 26], weit: 150, dmg: 75 }, b: { z: [38, 9, 30], weit: 176, dmg: 85 }, c: { z: [54, 9, 62], weit: 158, dmg: 145, schwer: 1 }, spei: { z: [44, 40, 40], weit: 999, dmg: 55 }, sprung: { z: [30, 40, 44], weit: 110, dmg: 110, schwer: 1 }
+};
+let D;
+function duellStart(ohneBau) {
+  Object.assign(G, { an: true, t: 0, zeit: 0, stopp: 0, wackel: 0, fx: [], foes: [], shots: [], items: [], boss: null, lock: null, cut: null, camx: 0, camy: 0, blitz: 0, serie: 0, serieT: 0, msgT: 0, energie: 50, leer: 0, ruf: 0, waffe: null, plat: [], feder: [], gefahr: [] });
+  ebene(5); P = { x: 140, y: GY, f: 1, st: 'frei', t: 0, vx: 0 };
+  D = G.duell = { t: 0, ph: ohneBau ? 'auftritt' : 'bau', A: { x: 140, y: GY, vx: 0, vy: 0, f: 1, hp: 1150, max: 1150, st: 'frei', t: 0, inv: 0, anim: 0, weiss: 0, bild: ['idle', 0] }, B: { x: 372, y: ohneBau ? -240 : -400, vx: 0, vy: 0, f: -1, hp: 4000, max: 4000, st: 'geht', t: 0, warte: 60, anim: 0, weiss: 0, bild: ['idle', 0] } };
+  $('gegner').textContent = $('serie').textContent = $('tip').textContent = $('wer').textContent = ''; $('wer').style.color = '#5ae8ff'; schliess(); sag(''); Ton.musik(ohneBau ? 'riese' : 'halle');
+}
+const BAU = [['hai', -34, -92], ['fang', 0, -30], ['narwal', 40, -98], ['krabbe', 0, -112], ['rochen', 4, -150]]; // Kolox und Platz im Riesen
+function duellTick() {
+  const { A, B } = D; D.t++; A.anim++; B.anim++; for (const e of [A, B]) { if (e.weiss > 0) e.weiss--; if (e.inv > 0) e.inv--; } if (G.leer > 0) G.leer--;
+  if (D.ph === 'bau') {
+    const t = D.t; if (t === 20) sag('Kolox, verbindet euch!'); if (t === 40 || t === 80 || t === 120) Ton.spiel('husch'); if (t === 170) Ton.spiel('wandel');
+    if (t > 170 && t < 226 && t % 5 === 0) { funken(240 + rnd(-60, 60), 120 + rnd(-70, 70), wahl(TEAM.map(k => HELD[k].g)), 6, 4); }
+    if (t === 226) { G.blitz = 26; wackel(12); Ton.spiel('wumms'); Ton.spiel('sieg'); G.fx.push({ k: 'ring', x: 240, y: 120, c: '#5ae8ff', R: 210, t: 0, T: 26 }); } if (t === 262) sag('ABYSSAR', 'Giga-Kolox der Tiefsee');
+    if (t > 60 && t < 220 && ['hit', 'jump'].some(k => frisch(k))) { D.t = 225; } if (t > 372) { D.ph = 'auftritt'; D.t = 0; A.x = 240; B.y = -240; Ton.musik('riese'); } return;
+  }
+  if (D.ph === 'auftritt') { const t = D.t; A.x += (140 - A.x) * .06; A.bild = abs(140 - A.x) > 3 ? ['lauf', Math.floor(A.anim / 8) % 6] : ['idle', Math.floor(A.anim / 12) % 4]; if (t < 46) { B.y += (GY - B.y) * .02 + 7; if (B.y > GY) B.y = GY; } if (B.y >= GY && !D.land) { D.land = 1; wackel(16); Ton.spiel('wumms'); staub(B.x, GY, 30); sag('GRIMMSCHLUND', 'Der Riese der Fahlen Flut'); } B.bild = B.y < GY ? ['jump', 0] : t < 110 ? ['spei', 0] : ['idle', 0]; if (t > 140) { D.ph = 'kampf'; D.t = 0; for (const k in neu) neu[k] = 0; $('wer').textContent = 'ABYSSAR'; } return; }
+  if (D.ph === 'sieg') { const t = D.t; if (t < 130 && t % 8 === 0) { stern(B.x + rnd(-60, 60), B.y - rnd(10, 150), '#ff3a5a', 30); funken(B.x + rnd(-50, 50), B.y - rnd(10, 140), '#ffb0c0', 14, 5); wackel(7); Ton.spiel('treffer'); } B.bild = t < 90 ? ['hurt', 0] : ['ko', 0]; if (t === 90) { wackel(16); Ton.spiel('wumms'); staub(B.x, GY, 30); } if (t === 140) { G.blitz = 26; D.weg = 1; Ton.spiel('sieg'); sag('REGION 1 IST FREI', 'Die Tiefsee leuchtet wieder'); G.msgT = 400; } A.bild = t > 120 ? ['win', 0] : ['idle', Math.floor(A.anim / 12) % 4]; if (t > 330) duellGewonnen(); return; }
+  if (D.ph === 'aus') { A.bild = ['ko', 0]; B.bild = ['win', 0]; if (D.t > 110) duellVerloren(); return; }
+  if (D.sturm) return sturmTick();
+  G.zeit++; if (G.serieT > 0 && --G.serieT === 0) { G.serie = 0; serieZeig(); }
+  riesenHeld(A, B); if (D.ph !== 'kampf' || D.sturm) return; grimmTick(B, A);
+  // nicht ineinander laufen
+  const n = abs(A.x - B.x); if (n < 104 && A.y > GY - 60 && B.y > GY - 60) { const s = sign(A.x - B.x) || -1, d = (104 - n) / 2; A.x += s * d; B.x -= s * d; } A.x = klemm(A.x, 60, W - 60); B.x = klemm(B.x, 60, W - 60);
+  for (const s of G.shots) { s.t++; s.vy += .13; s.x += s.vx; s.y += s.vy; if (s.t % 3 === 0) G.fx.push({ k: 'p', x: s.x, y: s.y, vx: 0, vy: -.5, c: '#c04a80', t: 0, T: 16, g: 0, s: 3 }); if (abs(s.x - A.x) < 40 && s.y > A.y - 170 && s.y < A.y) { s.t = s.T; trifftA(s.dmg, s.x, false); funken(s.x, s.y, '#ff7aa8', 12, 4); } if (s.y > GY - 4) { s.t = s.T; staub(s.x, GY, 8); funken(s.x, GY - 6, '#ff7aa8', 10, 4); wackel(3); } } G.shots = G.shots.filter(s => s.t < s.T);
+}
+const bogenR = (e, n, R, th, col) => { const b = { a: [186, 352, .32, -104], b: [170, 10, .3, -98], c: [130, -44, 1, -96] }[n]; G.fx.push({ k: 'spur', e, dx: 12, dy: b[3], R, a0: b[0], a1: b[1], sy: b[2], th, col, f: e.f, t: 0, T: 11 }); };
+function trifftB(dmg, schwer, kraft) {
+  const { A, B } = D, off = B.st === 'ruht' || B.st === 'weh'; B.hp -= dmg * (off ? 1.35 : 1); B.weiss = 5; const x = B.x - B.f * 0 - sign(B.x - A.x) * 30, y = B.y - rnd(70, 130); stern(x, y, '#ffe0a0', schwer ? 40 : 26); funken(x, y, '#5ae8ff', 14, 5); wackel(schwer ? 9 : 4); G.stopp = schwer ? 9 : 5; Ton.spiel(schwer ? 'wumms' : 'treffer'); G.serie++; G.serieT = 110; serieZeig(); if (!kraft) G.energie = Math.min(300, G.energie + 11);
+  if (B.hp <= 0) { B.hp = 0; D.ph = 'sieg'; D.t = 0; D.sturm = 0; G.shots = []; G.stopp = 30; Ton.musik(null); loslassen(); return; }
+  if (schwer && !(B.st === 'holt' && GB[B.n].schwer) && B.st !== 'haut' && B.y >= GY || kraft) { B.st = 'weh'; B.t = 0; B.vx = (sign(B.x - A.x) || 1) * 4; B.y = GY; B.vy = 0; }
+}
+function trifftA(dmg, x, schwer) {
+  const { A } = D; if (A.inv > 0 || A.st === 'ko' || D.sturm || A.st === 'strahl') return; const r = sign(A.x - x) || -1;
+  if (A.st === 'block' && !schwer) { A.hp -= dmg * .12; A.vx = r * 2; A.weiss = 3; G.energie = Math.min(300, G.energie + 8); Ton.spiel('klirr'); stern(A.x - r * 40, A.y - 110, '#c8f4ff', 22); G.stopp = 3; }
+  else { if (A.st === 'block') sag('Block durchbrochen!', 'Schweren Schlägen weichst du besser aus'); A.hp -= dmg; A.st = 'weh'; A.t = 0; A.vx = r * 5; A.inv = 46; A.weiss = 5; G.serie = 0; serieZeig(); G.stopp = 8; wackel(9); Ton.spiel('aua'); Ton.spiel('wumms'); stern(A.x, A.y - 100, '#ff8a8a', 34); }
+  if (A.hp <= 0) { A.hp = 0; A.st = 'ko'; D.ph = 'aus'; D.t = 0; G.shots = []; wackel(14); loslassen(); Ton.musik(null); }
+}
+function riesenHeld(A, B) {
+  const l = (halt.right ? 1 : 0) - (halt.left ? 1 : 0); A.t++; let b = ['idle', Math.floor(A.anim / 12) % 4];
+  if (A.y < GY || A.vy < 0) { A.vy += .42; A.y += A.vy; if (A.y >= GY) { A.y = GY; A.vy = 0; wackel(6); Ton.spiel('schwer'); staub(A.x, GY, 12); } }
+  if (A.st === 'weh') { A.vx *= .9; b = ['hurt', 0]; if (A.t > 22) A.st = 'frei'; }
+  else if (A.st === 'dash') { A.vx = A.df * 6 * (1 - A.t / 36); A.inv = Math.max(A.inv, 2); b = ['lauf', 1]; if (A.t % 5 === 0) G.fx.push({ k: 'geist', n: 'abyssar', r: BILDER.abyssar.lauf[1], x: A.x, y: A.y, f: A.f, c: '#5ae8ff', t: 0, T: 12 }); if (A.t > 18) { A.st = 'frei'; A.cd = 16; } }
+  else if (A.st === 'strahl') { A.vx = 0; b = ['b', A.t < 20 ? 0 : 1]; if (A.t === 20) { wackel(8); Ton.spiel('kraft'); G.fx.push({ k: 'strahl', x: A.x + A.f * 118, y: A.y - 96, f: A.f, c: '#ff7ae0', t: 0, T: 26 }); if ((B.x - A.x) * A.f > 0) trifftB(150, 1, 1); if (D.ph !== 'kampf') return; } if (A.t > 50) A.st = 'frei'; }
+  else if (A.st === 'schlag') {
+    const S = RB[A.n], [p, q, z] = S.z; if (A.t === p) { Ton.spiel(A.n === 'c' ? 'schwer' : 'schwung'); bogenR(A, A.n, S.weit - 4, A.n === 'c' ? 26 : 34, { a: '#ffb03a', b: '#ff7ae0', c: '#ffb03a' }[A.n]); A.vx = A.f * (A.n === 'c' ? 5 : 3.4); if (A.n === 'c') wackel(4); }
+    if (A.t >= p && A.t < p + q && !A.traf && (B.x - A.x) * A.f > -20 && (B.x - A.x) * A.f < S.weit + 36 && abs(A.y - B.y) < 130) { A.traf = 1; trifftB(S.dmg, A.n === 'c'); if (D.ph !== 'kampf') return; }
+    A.vx *= .84; b = [A.n, A.t < p ? 0 : 1]; if (frisch('hit')) A.folge = 1; if (A.t > p + q + 3 && A.folge && NAECHST[A.n]) return riesenSchlag(A, NAECHST[A.n]); if (A.t > p + q + z) A.st = 'frei';
+  } else {
+    A.st = halt.down && A.y >= GY ? 'block' : 'frei'; const v = A.st === 'block' ? 0 : l * 2; A.vx += (v - A.vx) * .2; A.f = sign(B.x - A.x) || A.f; if (A.st === 'block') b = ['block', 0]; else if (A.y < GY) b = ['jump', 0]; else if (abs(A.vx) > .5) b = ['lauf', Math.floor(A.x * A.f / 14 % 6 + 6) % 6];
+    if (frisch('jump') && A.y >= GY) { A.vy = -8.6; A.y -= 1; Ton.spiel('sprung'); staub(A.x, GY, 8); }
+    if (frisch('hit')) return riesenSchlag(A, 'a'); if (frisch('spec')) { if (G.energie >= 50 && A.y >= GY) { G.energie -= 50; A.st = 'strahl'; A.t = 0; Ton.spiel('warn'); G.fx.push({ k: 'ruf', txt: 'Hornstrahl', t: 0, T: 46, c: '#ff7ae0' }); } else { G.leer = 24; Ton.spiel('klirr'); } }
+    if (frisch('ruf')) { if (G.energie >= 300 && A.y >= GY) { G.energie = 0; D.sturm = 1; sag('ABYSS-STURM'); Ton.spiel('wandel'); return; } G.leer = 24; Ton.spiel('klirr'); }
+  }
+  if (A.cd > 0) A.cd--; else if (['frei', 'block'].includes(A.st) && frisch('dash')) { A.st = 'dash'; A.t = 0; A.df = l || -A.f; Ton.spiel('husch'); staub(A.x, GY, 8); }
+  A.x += A.vx; A.bild = b;
+}
+function riesenSchlag(A, n) { A.st = 'schlag'; A.n = n; A.t = 0; A.folge = 0; A.traf = 0; A.bild = [n, 0]; }
+function sturmTick() { // drei volle Balken: alle fünf Farben auf einmal
+  const { A, B } = D, t = D.sturm++; A.f = sign(B.x - A.x) || 1; A.bild = t < 50 ? ['win', 0] : ['spei', 0]; A.inv = 30; if (t > 50 && t < 108) { wackel(8); if (t % 6 === 0) { funken(B.x + rnd(-40, 40), B.y - rnd(40, 150), wahl(TEAM.map(k => HELD[k].g)), 10, 5); Ton.spiel('treffer'); } B.weiss = 2; B.bild = ['hurt', 0]; } if (t === 50) Ton.spiel('kraft'); if (t > 112) { D.sturm = 0; A.st = 'frei'; trifftB(520, 1, 1); }
+}
+function grimmTick(B, A) {
+  const d = A.x - B.x, ad = abs(d), wut = B.hp < B.max * .5, s = wut ? 1.22 : 1; B.t++; let b = ['idle', Math.floor(B.anim / 12) % 4]; if (wut && !B.rief) { B.rief = 1; sag('Grimmschlund rast!'); Ton.spiel('schwer'); wackel(8); }
+  if (B.st === 'weh') { B.x += B.vx; B.vx *= .88; b = ['hurt', 0]; if (B.t > 26) { B.st = 'geht'; B.t = 0; B.warte = rnd(10, 40); } }
+  else if (B.st === 'geht') { B.f = sign(d) || B.f; const z = ad > 150 ? B.f : ad < 120 ? -B.f * .6 : 0; B.x += z * 1.5 * s; if (z) b = ['lauf', Math.floor(B.anim / 9) % 6]; if (--B.warte <= 0) { const x = Math.random(); B.n = ad > 230 ? (x < .55 ? 'spei' : 'sprung') : ad > 185 ? (x < .4 ? 'spei' : x < .7 ? 'sprung' : 'b') : x < .34 ? 'a' : x < .62 ? 'b' : x < .84 ? 'c' : 'spei'; B.st = 'holt'; B.t = 0; Ton.spiel('warn'); } }
+  else if (B.st === 'holt') { const S = GB[B.n]; b = B.n === 'spei' ? ['idle', 0] : B.n === 'sprung' ? ['block', 0] : [B.n, 0]; if (B.t < 12) B.f = sign(d) || B.f; if (B.t > S.z[0] / s) { B.st = 'haut'; B.t = 0; B.traf = 0; Ton.spiel(S.schwer ? 'schwer' : 'schwung'); if (B.n === 'sprung') { B.vy = -9.6; B.zx = A.x; } else if (B.n !== 'spei') bogenR(B, B.n, S.weit - 6, B.n === 'c' ? 26 : 32, '#ff3a5a'); } }
+  else if (B.st === 'haut') { const S = GB[B.n];
+    if (B.n === 'sprung') { b = ['jump', 0]; B.vy += .42; B.y += B.vy; B.x += klemm((B.zx - B.x) * .06, -5, 5); if (B.y >= GY) { B.y = GY; B.vy = 0; wackel(14); Ton.spiel('wumms'); staub(B.x, GY, 26); if (ad < S.weit && A.y > GY - 24) trifftA(S.dmg, B.x, true); B.st = 'ruht'; B.t = 0; } }
+    else if (B.n === 'spei') { b = ['spei', 0]; if (B.t % 13 === 3) { const i = Math.floor(B.t / 13); G.shots.push({ k: 'brocken', x: B.x + B.f * 40, y: B.y - 128, vx: d / 62 + (i - 1) * .9, vy: -3.4, t: 0, T: 200, dmg: S.dmg }); Ton.spiel('schuss'); } if (B.t > S.z[1]) { B.st = 'ruht'; B.t = 0; } }
+    else { b = [B.n, 1]; if (B.t < 5) B.x += B.f * 4; if (!B.traf && d * B.f > -20 && d * B.f < S.weit + 30 && A.y > GY - 70) { B.traf = 1; trifftA(S.dmg, B.x, S.schwer); } if (B.n === 'c' && B.t === 2) { wackel(10); Ton.spiel('wumms'); staub(B.x + B.f * 110, GY, 16); } if (B.t > S.z[1]) { B.st = 'ruht'; B.t = 0; } } }
+  else { const S = GB[B.n]; b = B.n === 'sprung' || B.n === 'spei' ? ['idle', 0] : [B.n, 1]; if (B.t > S.z[2] / s) { B.st = 'geht'; B.t = 0; B.warte = rnd(18, 60) / s; } }
+  B.bild = b;
+}
+function duellMale() {
+  if (!D) return; const { A, B } = D, F = LEVEL[5].ton; let wx = 0, wy = 0; if (G.wackel) { wx = Math.round(rnd(-1, 1) * G.wackel); wy = Math.round(rnd(-1, 1) * G.wackel * .6); } const cx = Math.round((A.x + B.x) / 2 - 240) * .2;
+  C.drawImage(IMG.himmel5, 0, 0); kachel('fern5', cx * .3 + 200, 52, 960); C.fillStyle = '#5a141840'; C.fillRect(0, 0, W, H);
+  // winzige Stadt zu Füßen der Riesen
+  for (const [sk, y, v, h] of [[.36, GY - 58, .5, '#4a182870'], [.5, GY - 82, .8, '#2a0c1c60']]) { const b = Math.round(960 * sk), hh = Math.round(190 * sk); for (let x = -(((cx * v + 300) % b) + b) % b; x < W; x += b) C.drawImage(IMG.fern, Math.round(x), y, b, hh); C.fillStyle = h; C.fillRect(0, y, W, hh); }
+  C.fillStyle = F.h2; C.fillRect(0, 0, W, H); C.save(); C.translate(-wx, -wy); C.drawImage(IMG.boden5, 0, GY - 9); C.fillStyle = F.sockel; C.fillRect(-20, GY + 42, W + 40, 40);
+  const fig = (n, e, a = 1) => { const r = BILDER[n][e.bild[0]][e.bild[1]], hw = 62 * klemm(1 - (GY - e.y) / 300, .3, 1); C.fillStyle = '#0a020680'; for (let j = -4; j <= 4; j++) { const q = Math.round(hw * Math.sqrt(1 - j * j / 18)); C.fillRect(Math.round(e.x) - q, GY + j + 2, 2 * q, 1); } bild(n, r, e.x, e.y + 5, e.f, a); if (e.weiss > 0) bild(n, r, e.x, e.y + 5, e.f, .75, '#ffffff'); };
+  if (D.ph === 'bau') bauBild(); else {
+    if (D.sturm > 0) { C.fillStyle = '#04081aa0'; C.fillRect(-20, -20, W + 40, H + 40); }
+    G.fx.filter(f => f.k === 'geist').forEach(effekt);
+    if (!D.weg) { fig('grimm', B); if (B.st === 'holt' && D.ph === 'kampf' && Math.floor(B.t / 4) % 2) bild('grimm', BILDER.grimm[B.bild[0]][B.bild[1]], B.x, B.y + 5, B.f, .5, GB[B.n].schwer ? '#ffb030' : '#ff2a4a'); if (B.st === 'haut' && B.n === 'sprung') warnung(B.zx - 60, GY - 16, 120, 18); }
+    if (!(A.inv > 0 && A.inv % 6 < 2 && !D.sturm && A.st !== 'dash')) fig('abyssar', A);
+    if (D.sturm > 0) { const t = D.sturm, f = A.f, x0 = A.x + f * 34, y0 = A.y - 124; if (t > 50 && t < 110) TEAM.forEach((k, i) => { const w = 9 * sin(klemm((t - 50) / 60, 0, 1) * PI) + 2, y = y0 + (i - 2) * 15 + sin(t * .4 + i) * 5; for (let q = 0; q < 480; q += 6) { const e = Math.min(1, .12 + q / 70), yy = y0 + (y - y0) * e, u = w * e * .8; C.fillStyle = HELD[k].g; C.fillRect(Math.round(x0 + f * q) - 3, Math.round(yy - u), 7, Math.round(2 * u)); C.fillStyle = '#ffffff'; C.fillRect(Math.round(x0 + f * q) - 3, Math.round(yy - u / 3), 7, Math.max(1, Math.round(u * .7))); } }); else if (t <= 50) TEAM.forEach((k, i) => { const a = i * 2 * PI / 5 + t * .12, R = 120 * (1 - t / 56); C.fillStyle = HELD[k].g; C.fillRect(Math.round(A.x + cos(a) * R - 5), Math.round(y0 + sin(a) * R - 5), 10, 10); }); }
+    for (const s of G.shots) { const x = Math.round(s.x), y = Math.round(s.y); C.fillStyle = '#43306a'; C.fillRect(x - 10, y - 8, 20, 16); C.fillRect(x - 8, y - 10, 16, 20); C.fillStyle = '#ff3a5a'; C.fillRect(x - 5, y - 5, 10, 10); C.fillStyle = '#ffd0d8'; C.fillRect(x - 3, y - 4, 4, 4); }
+  }
+  for (const f of G.fx) if (!['geist', 'ruf'].includes(f.k)) effekt(f); C.restore();
+  if (G.blitz > 0) { C.globalAlpha = RUHIG ? .2 : G.blitz / 26; C.fillStyle = '#ffffff'; C.fillRect(0, 0, W, H); C.globalAlpha = 1; }
+  const f = G.fx.find(f => f.k === 'ruf'); if (f) { $('serie').textContent = f.txt; $('serie').style.color = f.c; G.ruf = 1; } else if (G.ruf) { G.ruf = 0; $('serie').style.color = ''; serieZeig(); }
+  if (D.ph === 'kampf') { balken(47, 18, 150, 8, A.hp / A.max, '#ff4a5e', '#ffb0b0'); kraftBalken(47, 31, 36); balken(300, 20, 170, 8, B.hp / B.max, '#ff3a7a', '#ffb0cc'); $('gegner').textContent = 'GRIMMSCHLUND'; const r = BILDER.abyssar.idle[0]; C.fillStyle = '#5ae8ff'; C.fillRect(7, 7, 34, 34); C.fillStyle = '#10204a'; C.fillRect(8, 8, 32, 32); C.drawImage(IMG.abyssar, r[0] + r[4] - 8, r[1] + 18, 32, 32, 8, 8, 32, 32);
+    const t = D.t < 420 ? touch ? 'Schlag für die Schlagfolge, ▼ halten blockt, Kraft für den Hornstrahl' : 'X schlägt, ↓ halten blockt, C Hornstrahl. Orange Schläge brechen den Block.' : D.t < 780 ? touch ? 'Leuchtet er orange, bricht er den Block: ausweichen oder springen' : 'Zweimal schnell ← oder → tippen weicht aus' : ''; if ($('tip').textContent !== t) $('tip').textContent = t; } else if (D.ph !== 'sieg') $('tip').textContent = ''; else { $('gegner').textContent = $('tip').textContent = ''; }
+}
+function bauBild() {
+  const t = D.t, X = 240; BAU.forEach(([n, dx, dy], i) => {
+    const B = BILDER[n].frei, r = B[Math.floor(t / 6) % B.length], an = i * 22, k = klemm((t - 20 - an) / 60, 0, 1), e = 1 - (1 - k) ** 3, a = i * 2 * PI / 5 + t * .012, kx = X + cos(a) * 150, ky = 116 + sin(a) * 62, z = klemm((t - 180) / 44, 0, 1), f = cos(a + PI / 2) >= 0 ? 1 : -1;
+    const x0 = i % 2 ? W + 160 : -160, x = (x0 + (kx - x0) * e) * (1 - z * z) + (X + dx) * z * z, y = ky * (1 - z * z) + (GY + dy) * z * z; if (t < 228 && k > 0) { const s = 1 - z * .55; C.save(); C.translate(Math.round(x), Math.round(y)); C.scale(f * s, s); C.drawImage(z > .15 ? farbe(n, z > .6 ? '#ffffff' : HELD[TEAM[i]].g) : IMG[n], r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); C.restore(); }
+  });
+  if (t > 180 && t < 228) { C.globalAlpha = .5; for (let i = 0; i < 5; i++) { C.fillStyle = HELD[TEAM[i]].g; C.fillRect(X - 30 + i * 13, 0, 5, GY); } C.globalAlpha = 1; }
+  if (t >= 226) { const p = klemm((t - 236) / 60, 0, 1), r = BILDER.abyssar.win[0]; C.fillStyle = '#0a020680'; C.fillRect(X - 60, GY + 2, 120, 5); bild('abyssar', r, X, GY + 5, 1); if (p < 1) { C.save(); C.beginPath(); C.rect(0, 0, W, GY + 10 - 240 * p); C.clip(); bild('abyssar', r, X, GY + 5, 1, 1, '#eaffff'); C.restore(); C.fillStyle = '#5ae8ff'; C.fillRect(X - 90, Math.round(GY + 8 - 240 * p), 180, 3); } }
+}
+function duellGewonnen() {
+  G.an = false; const s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-duell1', 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-duell1', best); Ton.musik('halle'); $('msg').textContent = '';
+  tafel(el('h2', { textContent: 'Die Tiefsee ist frei' }), el('p', { textContent: `Abyssar hat Grimmschlund besiegt. Zeit ${z(s)}, Bestzeit ${z(best)}.` }), el('p', { textContent: 'Weit oben, in der Glutwüste, regt sich schon die nächste Flut.' }), el('div', { className: 'row' }, knopf('Zum Titel', titel), knopf('Noch ein Duell', () => duellStart(true), 1)));
+}
+function duellVerloren() { G.an = false; tafel(el('h2', { textContent: 'Abyssar geht in die Knie' }), el('p', { textContent: 'Halte ↓, um normale Schläge zu blocken. Weiche aus, wenn Grimmschlund orange leuchtet.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => duellStart(true)), knopf('Zum Titel', titel, 1))); }
+window.LG.duellStart = duellStart; Object.defineProperty(window.LG, 'D', { get: () => D });

@@ -26,6 +26,9 @@ canvas{display:block;image-rendering:pixelated}
 #msg{left:0;right:0;top:25%;text-align:center;font-size:3.2cqw;color:var(--gold)}
 #msg small{display:block;font:600 2.6cqw/1.3 "Pixelify Sans",sans-serif;color:var(--ink);margin-top:.8cqw}
 #wer{left:9.6cqw;top:1.1cqw}
+#ruf{left:23cqw;top:10.6cqw;color:var(--gold);font-size:1.6cqw;animation:puls 1s steps(2) infinite}
+@keyframes puls{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#ruf{animation:none}}
 #gegner{right:2.2cqw;top:1.5cqw;text-align:right}
 #serie{right:2.4cqw;top:8cqw;text-align:right;color:var(--gold);font-size:2.2cqw}
 #tip{left:0;right:0;bottom:1.7cqw;text-align:center;font:600 2.6cqw/1.2 "Pixelify Sans",sans-serif}
@@ -41,6 +44,8 @@ canvas{display:block;image-rendering:pixelated}
 .held:hover,.held:focus-visible{border-color:var(--c);background:#17306a}
 .row{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
 .wahl .sm{font-size:max(13px,2.1cqw);min-height:0;padding:.7cqw 1.6cqw}
+#panel .lname{color:var(--gold);font-size:max(15px,2.7cqw)}
+.wahl .sm{min-width:5cqw;font-family:"Press Start 2P",monospace}.wahl .riese{border-color:var(--hell);color:var(--hell)}
 .wahl [aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
 .go{background:var(--gold);color:#2b1b00;border:0;border-radius:.5cqw;padding:1.1cqw 2.4cqw;font-size:2.7cqw;font-weight:700;box-shadow:inset 0 -.45cqw 0 #0003}
 .go.alt{background:var(--panel);color:var(--ink);border:.3cqw solid var(--line);box-shadow:none}
@@ -53,6 +58,8 @@ canvas{display:block;image-rendering:pixelated}
 .pad button.on{background:var(--gold);color:#2b1b00}
 .pad .d{width:58px;height:58px;font-size:24px}
 .pad .a{width:68px;height:68px}
+.pad .ruf{visibility:hidden;border-color:var(--gold);color:var(--gold)}
+body.bereit .pad .ruf{visibility:visible}
 body.touch .pad{display:block}
 body.touch.menu .pad{display:none}
 @media(orientation:portrait){
@@ -71,7 +78,7 @@ body.touch.menu .pad{display:none}
   body.menu .held b{font-size:20px;align-self:end}
   body.menu .row{gap:10px;width:100%}
   body.menu .go{font-size:19px;padding:13px 20px;border-radius:6px}
-  body.menu .wahl .sm{width:100%;font-size:17px;min-height:46px}
+  body.menu .wahl .sm{flex:1;font-size:17px;min-height:46px;padding:4px}body.menu .wahl .riese{flex:1 0 100%}
   body.menu .teile{grid-template-columns:repeat(5,1fr);width:100%;gap:6px}
   body.menu .teile div{height:56px;font-size:16px}
   body.menu .teile canvas{width:100%}
@@ -92,7 +99,7 @@ body.touch.menu .pad{display:none}
 <div class="bar"><a href="../">← Spielesammlung</a><button class="sm snd" id="bMusik">Musik</button><button class="sm snd" id="bTon">Geräusche</button><button class="sm" id="bPause">Pause</button></div>
 <div class="wrap"><div class="stage">
   <canvas id="cv" width="480" height="270" aria-label="Spielfeld"></canvas>
-  <div class="hud" id="wer"></div><div class="hud" id="gegner"></div><div class="hud" id="serie"></div><div class="hud" id="msg" role="status"></div><div class="hud" id="tip"></div>
+  <div class="hud" id="wer"></div><div class="hud" id="gegner"></div><div class="hud" id="serie"></div><div class="hud" id="ruf"></div><div class="hud" id="msg" role="status"></div><div class="hud" id="tip"></div>
   <div id="panel"><h2>Lädt …</h2></div>
 </div></div>
 <div class="pad" id="pad">
@@ -103,11 +110,13 @@ body.touch.menu .pad{display:none}
   <button class="a" data-k="hit" style="right:12px;bottom:46px">Schlag</button>
   <button class="a" data-k="dash" style="right:162px;bottom:46px">Weg!</button>
   <button class="a" data-k="spec" style="right:88px;bottom:88px">Kraft</button>
+  <button class="a ruf" data-k="ruf" style="right:162px;bottom:124px">Kolox</button>
   <button class="a" data-k="alt" style="right:12px;bottom:124px">Wechsel</button>
 </div>
 <script src="bilder.js"></script>
 <script src="level.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
+<script src="duell.js"></script>
 </body>
 </html>
