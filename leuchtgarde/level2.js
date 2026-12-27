@@ -1,0 +1,80 @@
+/* Leuchtgarde – Region 2, Glutwüste: Level 6 bis 10. Aufbau wie in level.js.
+   gefahr: treib (Treibsand, halbe Breite) · pfeil (Wächter, Versatz) · stampf (Felsblock, Versatz) · wind (Aufwind, halbe Breite)
+   brocken (Steinschlag, Versatz) · lore (Versatz) · laser (Sonnenstrahl, Versatz) · sturm: Böen gegen die Laufrichtung */
+'use strict';
+LEVEL.push({
+  n: 6, name: 'Dünenmeer', LEN: 5200, BOSSX: 4700, boss: 'skorpion', musik: 'wueste', bossmusik: 'wkampf', sturm: true,
+  bild: { himmel: 'himmel6', fern: 'fern6', mitte: 'mitte6', boden: 'boden6', fy: 38, my: 24 }, ton: { h1: '#ffe0a020', unten: '#a86a40', h2: '#5a2c3830', h3: '#ffe8b010', tief: ['#8a5434', '#74442e', '#5e3428', '#482622', '#341a1c', '#221016'], kante: '#4a2820', sockel: '#5e3628' },
+  SEG: [[-60, 960], [1120, 1700], [1880, 2700], [2880, 3240], [3420, 5260]],
+  PLAT: [[600, 160, 'sandplatte'], [1040, 180, 'sandplatte2'], [1380, 154, 'sandplatte'], [1540, 100, 'sandplatte2'], [1790, 176, 'sandplatte2', 38], [2260, 158, 'sandplatte'], [2470, 158, 'sandplatte2'], [2790, 176, 'sandplatte2'], [3330, 172, 'sandplatte2', 32, 'y'], [3760, 160, 'sandplatte'], [4820, 160, 'sandplatte2'], [5080, 160, 'sandplatte2']],
+  FEDER: [1250, 4460],
+  GEFAHR: [['treib', 1330, 60], ['treib', 1600, 44], ['treib', 2990, 56], ['treib', 3150, 40], ['treib', 4270, 70]],
+  DEKO: [[60, 'kaktus2'], [200, 'palme'], [360, 'knochen'], [500, 'kaktus1'], [680, 'palme'], [830, 'kaktus2'], [930, 'kaktus1'], [1170, 'kaktus1'], [1460, 'knochen'], [1660, 'kaktus2'], [1950, 'palme'], [2110, 'kaktus1'], [2300, 'obelisk'], [2460, 'kaktus2'], [2640, 'palme'], [2920, 'kaktus1'], [3080, 'kaktus2'], [3210, 'kaktus1'], [3480, 'palme'], [3620, 'knochen'], [3800, 'kaktus2'], [3960, 'kaktus1'], [4120, 'palme'], [4380, 'kaktus1'], [4540, 'obelisk'], [4660, 'kaktus2'], [4860, 'palme'], [5010, 'knochen'], [5170, 'kaktus2']],
+  DINGE: [[180, 0, 'krug'], [280, 0, 'kiste', 'wrot'], [600, 160, 'krug'], [1160, 0, 'krug'], [1540, 100, 'kiste', 'herz'], [1690, 0, 'kiste', 'kern'], [2260, 158, 'krug'], [2470, 158, 'krug'], [2680, 0, 'krug'], [3075, 0, 'kiste', 'kern'], [3760, 160, 'krug'], [4150, 0, 'krug'], [4520, 0, 'kiste', 'herz'], [4600, 0, 'kiste', 'kern']],
+  KAMPF: [
+    { x: 380, b: 550, w: [['skara r', 'fahl l'], ['echse r', 'echse l', 'fahl r'], ['wespe r', 'stecher l', 'skara r']] },
+    { x: 2020, b: 560, w: [['wespe l', 'wespe r', 'echse r'], ['wurm r', 'schleuder l', 'fahl r'], ['brecher r', 'skara l']] },
+    { x: 3560, b: 580, w: [['echse l', 'skara r', 'wirbler r'], ['wurm l', 'wespe r', 'stecher r'], ['brecher r', 'echse l', 'wespe l']] }],
+  LOSE: [[320, 'manta', 0, 'wgelb'], [1200, 'kaktus'], [1380, 'skara', 154], [1480, 'wurm'], [1650, 'echse'], [1980, 'kaktus'], [2650, 'wespe'], [2930, 'echse'], [3070, 'manta', 0, 'wblau'], [3225, 'kaktus'], [3470, 'skara'], [4180, 'kaktus'], [4360, 'wurm'], [4420, 'manta', 0, 'wgruen'], [4560, 'echse']],
+  TIPP: [[0, 260, 'Willkommen in der Glutwüste. Gegen den Sturm hilft nur Weiterlaufen.', 'Willkommen in der Glutwüste. Gegen den Sturm hilft nur Weiterlaufen.'], [1180, 1420, 'Treibsand! Wer springt, sinkt nicht ein.', 'Treibsand! Wer springt, sinkt nicht ein.'], [4540, 4700, 'Gleich wartet Skorvax. Achte auf die Markierung unter seinem Stachel.', 'Gleich wartet Skorvax. Achte auf die Markierung unter seinem Stachel.']]
+}, {
+  n: 7, name: 'Tempelruinen', LEN: 5300, BOSSX: 4800, boss: 'kobra', musik: 'wueste', bossmusik: 'wkampf',
+  bild: { himmel: 'himmel7', fern: 'fern7', mitte: 'mitte7', boden: 'boden7', fy: 38, my: 24 }, ton: { h1: '#ff906028', unten: '#5a2838', h2: '#38122c48', h3: '#2a0c2418', tief: ['#4a2434', '#3a1a2c', '#2c1224', '#200c1c', '#160814', '#0e040c'], kante: '#2c1420', sockel: '#3a1e26' },
+  SEG: [[-60, 880], [1060, 1620], [1820, 2660], [2840, 3180], [3380, 5360]],
+  PLAT: [[520, 158, 'tempelplatte'], [970, 176, 'tempelplatte2'], [1240, 150, 'tempelplatte'], [1400, 98, 'tempelplatte2'], [1680, 178, 'tempelplatte2', 'b'], [1755, 160, 'tempelplatte2', 'b'], [2200, 158, 'tempelplatte'], [2420, 158, 'tempelplatte2'], [2750, 176, 'tempelplatte2', 36], [3235, 178, 'tempelplatte2', 'b'], [3310, 158, 'tempelplatte2', 'b'], [3760, 160, 'tempelplatte'], [4920, 160, 'tempelplatte2'], [5180, 160, 'tempelplatte2']],
+  FEDER: [1140, 4560],
+  GEFAHR: [['stampf', 1330, 0], ['stampf', 1510, 90], ['pfeil', 1590, 0], ['stampf', 2920, 0], ['stampf', 3010, 60], ['stampf', 3100, 120], ['pfeil', 3500, 40], ['stampf', 4240, 0], ['stampf', 4350, 100], ['pfeil', 4640, 0]],
+  DEKO: [[80, 'saeule6'], [220, 'waechter'], [400, 'obelisk'], [540, 'grabtor'], [720, 'saeule6'], [840, 'obelisk'], [1100, 'saeule6'], [1230, 'waechter'], [1420, 'saeule6'], [1870, 'obelisk'], [2030, 'grabtor'], [2210, 'waechter'], [2380, 'saeule6'], [2540, 'saeule6'], [2640, 'obelisk'], [2870, 'saeule6'], [3060, 'palme'], [3160, 'saeule6'], [3420, 'obelisk'], [3620, 'waechter'], [3800, 'grabtor'], [3980, 'saeule6'], [4140, 'obelisk'], [4300, 'waechter'], [4470, 'saeule6'], [4720, 'palme'], [4880, 'saeule6'], [5040, 'grabtor'], [5220, 'saeule6']],
+  DINGE: [[170, 0, 'krug'], [290, 0, 'kiste', 'wblau'], [520, 158, 'krug'], [1090, 0, 'krug'], [1400, 98, 'kiste', 'herz'], [1560, 0, 'kiste', 'kern'], [2200, 158, 'krug'], [2420, 158, 'krug'], [2640, 0, 'krug'], [2965, 0, 'kiste', 'kern'], [3400, 0, 'krug'], [3760, 160, 'krug'], [4180, 0, 'krug'], [4420, 0, 'kiste', 'herz'], [4700, 0, 'kiste', 'kern']],
+  KAMPF: [
+    { x: 300, b: 540, w: [['fahl r', 'fahl l', 'skara r'], ['wirbler r', 'echse l', 'kaktus r'], ['schleuder r', 'wespe l', 'stecher r']] },
+    { x: 1960, b: 580, w: [['skara l', 'skara r', 'wespe r'], ['wirbler l', 'echse r', 'schleuder r'], ['brecher r', 'wurm l', 'fahl l']] },
+    { x: 3580, b: 580, w: [['stecher l', 'stecher r', 'wespe r'], ['brecher l', 'echse r', 'skara r'], ['wirbler l', 'wirbler r', 'wurm r', 'schleuder l']] }],
+  LOSE: [[330, 'manta', 0, 'wrot'], [1180, 'echse'], [1290, 'skara', 150], [1560, 'kaktus'], [1870, 'wurm'], [2600, 'wespe'], [2860, 'manta', 0, 'wgelb'], [3060, 'skara'], [3160, 'kaktus'], [3440, 'echse'], [4200, 'wurm'], [4290, 'manta', 0, 'wblau'], [4500, 'wespe'], [4580, 'skara']],
+  TIPP: [[1080, 1300, 'Die Blöcke zittern, bevor sie fallen.', 'Die Blöcke zittern, bevor sie fallen.'], [4600, 4800, 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.', 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.']]
+}, {
+  n: 8, name: 'Felsenschlucht', LEN: 5400, BOSSX: 4900, boss: 'geier', musik: 'schlucht', bossmusik: 'wkampf',
+  bild: { himmel: 'himmel8', fern: 'fern8', mitte: 'mitte8', boden: 'boden8', fy: 38, my: 24 }, ton: { h1: '#a0d0f018', unten: '#8a4840', h2: '#48203838', h3: '#38142810', tief: ['#7a5a78', '#8a7090', '#9c88a8', '#aca0bc', '#bcb4cc', '#ccc8dc'], kante: '#481c24', sockel: '#5a2a2a' },
+  SEG: [[-60, 860], [1180, 1560], [1920, 2700], [3000, 3260], [3560, 5460]],
+  PLAT: [[540, 158, 'felsplatte'], [1020, 110, 'felsplatte2'], [1360, 154, 'felsplatte'], [1740, 100, 'felsplatte'], [2240, 158, 'felsplatte'], [2460, 158, 'felsplatte2'], [2850, 120, 'felsplatte2'], [3410, 104, 'felsplatte2'], [3900, 160, 'felsplatte'], [5020, 150, 'felsplatte2'], [5280, 150, 'felsplatte2']],
+  FEDER: [1240],
+  GEFAHR: [['wind', 940, 44], ['wind', 1100, 40], ['brocken', 1470, 0], ['wind', 1640, 44], ['wind', 1845, 40], ['wind', 2770, 40], ['wind', 2935, 40], ['brocken', 3200, 60], ['wind', 3330, 40], ['wind', 3490, 40], ['brocken', 3680, 0], ['brocken', 4480, 0], ['brocken', 4700, 130]],
+  DEKO: [[70, 'mesa'], [230, 'kaktus1'], [400, 'felsbogen'], [600, 'felsnadel'], [740, 'mesa'], [830, 'kaktus1'], [1210, 'felsnadel'], [1380, 'mesa'], [1530, 'kaktus1'], [1960, 'felsnadel'], [2110, 'felsbogen'], [2320, 'mesa'], [2500, 'kaktus2'], [2640, 'felsnadel'], [3030, 'kaktus1'], [3140, 'felsnadel'], [3600, 'mesa'], [3780, 'felsbogen'], [3980, 'kaktus2'], [4120, 'felsnadel'], [4300, 'mesa'], [4460, 'knochen'], [4640, 'felsbogen'], [4820, 'kaktus1'], [4980, 'mesa'], [5160, 'felsbogen'], [5340, 'felsnadel']],
+  DINGE: [[160, 0, 'krug'], [260, 0, 'kiste', 'wgruen'], [540, 158, 'krug'], [1020, 110, 'krug'], [1210, 0, 'krug'], [1520, 0, 'kiste', 'kern'], [1740, 100, 'kiste', 'herz'], [2240, 158, 'krug'], [2460, 158, 'krug'], [2680, 0, 'krug'], [3130, 0, 'kiste', 'kern'], [3410, 104, 'krug'], [3900, 160, 'krug'], [4340, 0, 'krug'], [4600, 0, 'kiste', 'herz'], [4780, 0, 'kiste', 'kern']],
+  KAMPF: [
+    { x: 300, b: 540, w: [['wespe r', 'wespe l', 'fahl r'], ['stecher r', 'skara l', 'echse r'], ['wirbler l', 'wespe r', 'schleuder r']] },
+    { x: 2040, b: 580, w: [['echse l', 'echse r', 'wespe r'], ['brecher r', 'wespe l', 'wespe r'], ['wirbler l', 'wirbler r', 'skara r', 'fahl l']] },
+    { x: 3740, b: 580, w: [['wurm r', 'schleuder l', 'wespe r'], ['brecher l', 'echse r', 'stecher r'], ['wirbler r', 'wespe l', 'wespe r', 'skara l']] }],
+  LOSE: [[320, 'manta', 0, 'wblau'], [1260, 'skara'], [1360, 'kaktus', 154], [1540, 'echse'], [1960, 'kaktus'], [2660, 'skara'], [3040, 'manta', 0, 'wrot'], [3180, 'echse'], [3620, 'wurm'], [4360, 'kaktus'], [4430, 'wespe'], [4520, 'manta', 0, 'wgelb'], [4640, 'echse'], [4800, 'skara']],
+  TIPP: [[720, 900, 'Der Aufwind trägt dich. Lenk in der Luft hinüber.', 'Der Aufwind trägt dich. Lenk in der Luft hinüber.'], [4720, 4900, 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.', 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.']]
+}, {
+  n: 9, name: 'Obsidianmine', LEN: 5400, BOSSX: 4900, boss: 'kaefer', musik: 'mine', bossmusik: 'wkampf', decke: 'decke9',
+  bild: { himmel: 'himmel9', fern: 'fern9', mitte: 'mitte9', boden: 'boden9', fy: 38, my: 24 }, ton: { h1: '#50208018', unten: '#140a20', h2: '#0a061438', h3: '#0a061420', tief: ['#c050ff', '#8a30c8', '#602090', '#401464', '#280c40', '#180828'], kante: '#0c0616', sockel: '#160e22' },
+  SEG: [[-60, 920], [1080, 1640], [1820, 2660], [2840, 3260], [3440, 5460]],
+  PLAT: [[560, 158, 'obsplatte'], [1000, 178, 'obsplatte2'], [1260, 152, 'obsplatte'], [1430, 98, 'obsplatte2'], [1730, 176, 'obsplatte2', 36], [2200, 158, 'obsplatte'], [2420, 158, 'obsplatte2'], [2750, 178, 'obsplatte2', 'b'], [3050, 150, 'obsplatte'], [3350, 172, 'obsplatte2', 32, 'y'], [3800, 160, 'obsplatte'], [4460, 150, 'obsplatte'], [5020, 160, 'obsplatte2'], [5280, 160, 'obsplatte2']],
+  FEDER: [1140, 4600],
+  GEFAHR: [['lore', 1620, 0], ['zapfen', 1200], ['zapfen', 1360], ['zapfen', 1540], ['lore', 3240, 100], ['zapfen', 2900], ['zapfen', 3180], ['lore', 4860, 60], ['zapfen', 4300], ['zapfen', 4560], ['zapfen', 4740]],
+  DEKO: [[80, 'stuetze'], [240, 'obsidian'], [330, 'laterne'], [460, 'obsidian2'], [620, 'stuetze'], [780, 'laterne'], [880, 'obsidian'], [1120, 'laterne'], [1290, 'stuetze'], [1450, 'obsidian2'], [1600, 'laterne'], [1870, 'obsidian'], [2010, 'stuetze'], [2160, 'obsidian2'], [2330, 'laterne'], [2480, 'stuetze'], [2620, 'obsidian'], [2880, 'laterne'], [3040, 'obsidian2'], [3220, 'laterne'], [3500, 'stuetze'], [3660, 'obsidian'], [3820, 'obsidian2'], [3980, 'laterne'], [4130, 'stuetze'], [4290, 'obsidian'], [4450, 'obsidian2'], [4640, 'stuetze'], [4800, 'laterne'], [4960, 'obsidian2'], [5140, 'stuetze'], [5320, 'obsidian']],
+  DINGE: [[180, 0, 'krug'], [280, 0, 'kiste', 'wgelb'], [560, 158, 'krug'], [1100, 0, 'krug'], [1430, 98, 'kiste', 'herz'], [1590, 0, 'kiste', 'kern'], [2200, 158, 'krug'], [2420, 158, 'krug'], [2640, 0, 'krug'], [3050, 150, 'kiste', 'kern'], [3480, 0, 'krug'], [3800, 160, 'krug'], [4240, 0, 'krug'], [4460, 150, 'kiste', 'herz'], [4820, 0, 'kiste', 'kern']],
+  KAMPF: [
+    { x: 340, b: 550, w: [['fass r', 'skara l', 'fahl r'], ['wirbler r', 'echse l', 'fass l'], ['brecher r', 'wespe l']] },
+    { x: 1940, b: 580, w: [['skara l', 'skara r', 'schleuder r'], ['wurm l', 'fass r', 'wirbler r'], ['brecher r', 'stecher l', 'wespe r']] },
+    { x: 3580, b: 580, w: [['fass l', 'fass r', 'echse r'], ['brecher l', 'wurm r', 'wespe r'], ['wirbler l', 'wirbler r', 'schleuder r', 'skara l'], ['brecher r', 'echse l', 'stecher l']] }],
+  LOSE: [[360, 'manta', 0, 'wgruen'], [1170, 'skara'], [1330, 'mine', 100], [1500, 'fass'], [1860, 'wurm'], [2620, 'mine', 130], [2870, 'manta', 0, 'wrot'], [2980, 'echse'], [3140, 'fass'], [3500, 'wurm'], [4210, 'mine', 110], [4330, 'fass'], [4400, 'manta', 0, 'wblau'], [4530, 'mine', 90], [4700, 'echse']],
+  TIPP: [[1080, 1300, 'Es rumpelt? Dann kommt eine Lore. Spring drüber.', 'Es rumpelt? Dann kommt eine Lore. Spring drüber.'], [4720, 4900, 'Gleich wartet Skarabor. Lass ihn gegen die Wand rennen.', 'Gleich wartet Skarabor. Lass ihn gegen die Wand rennen.']]
+}, {
+  n: 10, name: 'Sonnenfestung', LEN: 5700, BOSSX: 5200, boss: 'guertel', musik: 'sonne', bossmusik: 'wkampf',
+  bild: { himmel: 'himmel10', fern: 'fern10', mitte: 'mitte10', boden: 'boden10', fy: 38, my: 24 }, ton: { h1: '#ffc88018', unten: '#6a5478', h2: '#2a184838', h3: '#2a184810', tief: ['#fff0b0', '#ffd888', '#f4b478', '#d89080', '#a87090', '#785a90'], kante: '#4a3a58', sockel: '#5a4a62' },
+  SEG: [[-60, 880], [1060, 1420], [1600, 1880], [2060, 2860], [3040, 3380], [3580, 5760]],
+  PLAT: [[540, 158, 'sonnplatte'], [970, 178, 'sonnplatte2'], [1240, 150, 'sonnplatte'], [1510, 176, 'sonnplatte2', 36], [1740, 100, 'sonnplatte2'], [1970, 172, 'sonnplatte2', 32, 'y'], [2400, 158, 'sonnplatte'], [2620, 158, 'sonnplatte2'], [2950, 178, 'sonnplatte2', 'b'], [3440, 178, 'sonnplatte2', 'b'], [3515, 156, 'sonnplatte2', 'b'], [4000, 160, 'sonnplatte'], [5320, 160, 'sonnplatte2'], [5580, 160, 'sonnplatte2']],
+  FEDER: [1650, 4700],
+  GEFAHR: [['laser', 1140, 0], ['laser', 1330, 100], ['pfeil', 1400, 60], ['stampf', 1820, 0], ['laser', 3110, 0], ['stampf', 3210, 60], ['laser', 3310, 100], ['laser', 4480, 0], ['laser', 4570, 66], ['laser', 4660, 133], ['stampf', 4820, 0], ['pfeil', 5060, 0]],
+  DEKO: [[80, 'sonnenturm'], [230, 'banner'], [380, 'sonnentor'], [560, 'banner'], [700, 'sonnenturm'], [840, 'banner'], [1090, 'banner'], [1230, 'sonnenturm'], [1650, 'sonnenturm'], [1780, 'banner'], [2110, 'sonnenturm'], [2270, 'sonnentor'], [2440, 'banner'], [2600, 'sonnenturm'], [2780, 'banner'], [3080, 'banner'], [3210, 'sonnenturm'], [3350, 'banner'], [3640, 'sonnenturm'], [3820, 'sonnentor'], [4010, 'banner'], [4170, 'sonnenturm'], [4350, 'banner'], [4520, 'sonnentor'], [4740, 'sonnenturm'], [4920, 'banner'], [5140, 'sonnenturm'], [5290, 'banner'], [5450, 'sonnentor'], [5620, 'banner']],
+  DINGE: [[170, 0, 'krug'], [270, 0, 'kiste', 'wrot'], [540, 158, 'krug'], [1090, 0, 'krug'], [1240, 150, 'krug'], [1740, 100, 'kiste', 'herz'], [1865, 0, 'kiste', 'kern'], [2400, 158, 'krug'], [2620, 158, 'krug'], [2840, 0, 'krug'], [3160, 0, 'kiste', 'kern'], [3620, 0, 'krug'], [4000, 160, 'krug'], [4400, 0, 'krug'], [4760, 0, 'krug'], [4980, 0, 'kiste', 'herz'], [5130, 0, 'kiste', 'kern']],
+  KAMPF: [
+    { x: 300, b: 550, w: [['wirbler r', 'fahl l', 'fahl r'], ['brecher r', 'wespe l'], ['schleuder l', 'echse r', 'skara r', 'wespe r']] },
+    { x: 2180, b: 600, w: [['brecher l', 'stecher r', 'wespe r'], ['wurm l', 'echse r', 'fass r', 'schleuder l'], ['wirbler l', 'wirbler r', 'skara l', 'skara r']] },
+    { x: 3700, b: 600, w: [['wespe l', 'wespe r', 'echse r', 'fahl l'], ['brecher r', 'wirbler l', 'fass r'], ['wurm r', 'schleuder l', 'stecher r', 'echse l'], ['brecher l', 'brecher r']] }],
+  LOSE: [[340, 'manta', 0, 'wblau'], [1200, 'skara'], [1240, 'kaktus', 150], [1390, 'echse'], [1700, 'fass'], [2120, 'wurm'], [2820, 'echse'], [3080, 'manta', 0, 'wgelb'], [3170, 'skara'], [3360, 'fass'], [3640, 'wurm'], [4420, 'echse'], [4540, 'manta', 0, 'wrot'], [4780, 'wespe'], [4880, 'fass'], [5000, 'wurm'], [5120, 'manta', 0, 'wgruen']],
+  TIPP: [[0, 250, 'Die Sonnenfestung. Hier wartet der letzte Kolox der Glutwüste.', 'Die Sonnenfestung. Hier wartet der letzte Kolox der Glutwüste.'], [1060, 1200, 'Blitzt der Boden golden, folgt ein Sonnenstrahl.', 'Blitzt der Boden golden, folgt ein Sonnenstrahl.'], [5030, 5200, 'Gleich wartet Panzorr. Spring über die rollende Kugel.', 'Gleich wartet Panzorr. Spring über die rollende Kugel.']]
+});

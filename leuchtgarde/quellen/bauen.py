@@ -2,7 +2,7 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse
+import heroes, posen, kolox, kulisse, wueste
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
 FOE=('idle','run','a','c','l','jump','hurt','ko')
 def fig(a):
@@ -16,7 +16,7 @@ def hai(a):
     n,kw,zoom=a; im=kolox.hai(**kw).render(yaw=.5,pitch=.2,zoom=zoom); return trim(im,*im.info['o'])
 def qual(t): im=kolox.qualle(t).render(yaw=.5,pitch=.1,zoom=1.15); return trim(im,*im.info['o'])
 def tier(a):
-    fn,kw,yaw,pitch,zoom=a; im=getattr(kolox,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
+    fn,kw,yaw,pitch,zoom=a; im=getattr(kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
 def tiere():
     S=np.arange(4)*np.pi/2; f=lambda x:float(x); L=[]
     for t in np.arange(6)*np.pi/3: L.append(('fang','lauf',('fang',dict(lauf=f(t),boese=True),.5,.12,1.25)))
@@ -44,6 +44,32 @@ def tiere():
     for t in S: A('tiere','mine','mine',dict(t=t),.4,.1,1.1)
     for t in S: A('tiere','pferd','seepferd',dict(t=t),.4,.06,1.25)
     A('tiere','pferdA','seepferd',dict(t=0,auf=1.),.4,.06,1.25)
+    b=True
+    for t in S: A('skorpion','lauf','skorpion',dict(lauf=t+.01,befallen=b),.6,.24,1.15)
+    for n,h,q in(('holt',-1,.08),('hieb',1,-.08),('stun',.5,-.1)): A('skorpion',n,'skorpion',dict(hieb=h,neig=q,befallen=b),.6,.24,1.15)
+    for t in S: A('skorpion','frei','skorpion',dict(lauf=t+.01),.6,.24,1.15)
+    for t in S: A('kobra','lauf','kobra',dict(wieg=np.sin(t),befallen=b),.6,.2,1.15)
+    for n,h,q,w in(('holt',-1,0,0),('hieb',1,0,1.),('spei',0,0,1.),('stun',1,-.12,.4)): A('kobra',n,'kobra',dict(hieb=h,neig=q,maul=w,befallen=b),.6,.2,1.15)
+    for t in S: A('kobra','frei','kobra',dict(wieg=np.sin(t)),.6,.2,1.15)
+    for t in S: A('geier','swim','geier',dict(schlag=np.sin(t),befallen=b),.6,.34,1.3)
+    for n,t,q,w in(('sturz',-.7,.9,1.),('steil',.6,-.7,0),('stun',-.15,-.9,.3)): A('geier',n,'geier',dict(tilt=t,schlag=q,klaue=w,befallen=b),.6,.34,1.3)
+    for t in S: A('geier','frei','geier',dict(schlag=np.sin(t)),.6,.34,1.3)
+    for t in S: A('kaefer','lauf','kaefer',dict(lauf=t+.01,befallen=b),.55,.22,1.3)
+    for n,h,q,w in(('holt',-1,-.04,0),('hieb',1,.1,0),('flug',0,.12,1.),('stun',-1,-.12,.35)): A('kaefer',n,'kaefer',dict(hieb=h,neig=q,flug=w,befallen=b),.55,.22,1.3)
+    for t in S: A('kaefer','frei','kaefer',dict(lauf=t+.01),.55,.22,1.3)
+    for t in S: A('guertel','lauf','guertel',dict(lauf=t+.01,befallen=b),.55,.2,1.35)
+    for t in np.arange(4)*2*np.pi/40: A('guertel','rolle','guertel',dict(rolle=t,befallen=b),.3,.1,1.35)
+    for n,h,q in(('holt',-1,.2),('hieb',1,-.04),('stun',0,-.12)): A('guertel',n,'guertel',dict(hieb=h,neig=q,befallen=b),.55,.2,1.35)
+    for t in S: A('guertel','frei','guertel',dict(lauf=t+.01),.55,.2,1.35)
+    for w in(0.,1.): A('tiere2','wurm','wurm',dict(auf=w),.4,.08,1.15)
+    for t in S: A('tiere2','skara','skarabaeus',dict(t=t),.45,.2,1.25)
+    A('tiere2','skaraA','skarabaeus',dict(t=0.,auf=1.),.45,.2,1.25)
+    for t in np.arange(4)*np.pi/8: A('tiere2','kugel','glutkugel',dict(t=t),.3,.1,1.1)
+    for w in(0.,1.): A('tiere2','kaktus','kaktus',dict(auf=w),.4,.08,1.15)
+    for t in S: A('tiere2','wespe','wespe',dict(t=t),.5,.2,1.2)
+    A('tiere2','wespeA','wespe',dict(t=0.,auf=1.),.5,.2,1.2)
+    for t in S: A('tiere2','echse','echse',dict(t=t),.5,.12,1.25)
+    A('tiere2','echseA','echse',dict(t=0.,auf=1.),.5,.12,1.25)
     for c in kolox.WAF:
         for t in np.arange(4)*np.pi/6: L.append(('tiere','perle_'+c,('perle',dict(f=c,t=f(t)),.35,.1,.95)))
     return L
@@ -61,7 +87,7 @@ def riesen():
      ('ko',dict(lg=[(.1,.2,.2),(.4,.3,.5)],R=(2.,.5,2.4,.3),L=(.4,.6,.8,.4),roll=1.45)),('win',dict(lg=[(-.22,.2,.05),(.26,.2,.1)],R=(2.8,.2,3.05,.05),L=(-.5,.4,.3,.1),lean=-.05))]
     return L
 def riese(a):
-    n,k,kw=a; im=getattr(kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=.86 if k=='abyssar' else .9); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
+    n,k,kw=a; z={'abyssar':.86,'solkaron':.84}.get(k,.9); im=getattr(wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
     if n=='jump': y=oy+96*.86
     if n=='ko': y=b[3]-3
     return trim(im,ox,y)
@@ -78,7 +104,7 @@ if __name__=='__main__':
     nur=sys.argv[1:]; js=OUT+'../bilder.js'; T=json.loads(open(js).read().split('BILDER=')[1].rstrip(';\n')) if nur else {} # mit Namen nur diese Blätter neu
     will=lambda n:not nur or n in nur
     with Pool() as ex:
-        for k in ('abyssar','grimm'):
+        for k in ('abyssar','grimm','solkaron','duerr'):
             if not will(k): continue
             J=riesen(); T[k]={}
             for j,p in zip(J,sheet(k,list(ex.map(riese,[(n,k,kw) for n,kw in J])))): T[k].setdefault(j[0],[]).append(p)
@@ -97,5 +123,8 @@ if __name__=='__main__':
             for i,p in zip(I,sheet(n,[R[i] for i in I])): T[n].setdefault(J[i][1],[]).append(p)
         if will('qualle'): T['qualle']={'idle':sheet('qualle',list(ex.map(qual,[t*np.pi/3 for t in range(6)])))}
         if will('teile'): P=list(ex.map(kulisse.prop,kulisse.PROPS)); T['teile']=dict(zip(kulisse.PROPS,sheet('teile',[trim(im,*o) for im,o in P])))
+        if will('teile2'): P=list(ex.map(wueste.prop,wueste.PROPS)); T['teile2']=dict(zip(wueste.PROPS,sheet('teile2',[trim(im,*o) for im,o in P])))
+        if will('wueste'): list(ex.map(wueste.welten,[OUT]*5,range(6,11)))
+    if will('sandig') or not nur: [wueste.sandig(OUT,k) for k in REF]
     if will('kulisse'): kulisse.ebenen(OUT)
     open(js,'w').write('/* Von quellen/bauen.py erzeugt. Je Bild: x, y, Breite, Höhe, Fußpunkt x, Fußpunkt y */\nconst BILDER='+json.dumps(T,separators=(',',':'))+';\n')
