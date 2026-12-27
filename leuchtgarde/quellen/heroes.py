@@ -13,6 +13,8 @@ H={
 H['fahl']=dict(c='#54607a',c2='#2c2740',g='#ff4a6a',wep='klingen',helm='maske')
 H['stecher']=dict(c='#6a5478',c2='#2a2040',g='#ff4a6a',wep='speer',helm='maske')
 H['brecher']=dict(c='#3e4a58',c2='#4a2030',g='#ff7a3a',wep='axt',helm='maske')
+H['schleuder']=dict(c='#3f5a58',c2='#1c3340',g='#ffb84a',wep='morgen',helm='angler')
+H['wirbler']=dict(c='#5a4680',c2='#2a1c4a',g='#d07aff',wep='gleve',helm='haube')
 def hero(k,p):
     h=H[k]; big=1.32 if k=='brecher' else 1.13 if k=='bero' else .96 if k in('kaya','suri') else 1.
     m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(STEEL,1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0)})
@@ -87,6 +89,14 @@ def helm(m,t):
         m.ell((-.4,0,0),(5.6,5.6,4.7),'c')
         for s in(1,-1): m.push((0,1.6,s*3.6),rx(s*.75)); m.poly([(4.6,-1),(3,3.6),(-6,10.4),(-9,10),(-6,3),(-5,-2)],0,1.1,'c2',bev=1.5,pat=lambda q:np.abs(q[...,1]-1.2+q[...,0]*.85)<.5,mat2='g'); m.pop()
         m.cap((-4,3,0),(-12,1.6,0),1.5,.5,'c')
+    if t=='angler': # Gegner: Tiefseekopf mit Leuchtköder
+        m.cap((0,4,0),(5,12,0),1.1,.7,'m'); m.cap((5,12,0),(12,11,0),.7,.5,'m'); m.ell((13,9.6,0),(2.3,2.3,2.3),'g'); m.ell((4,1.8,2.6),(1.8,1.6,1.8),'g'); m.push((2,-3,0),rz(-.25)); m.box((2.4,-1.2,0),(5,1.8,4.6),'c2',r=1.2)
+        for z in(-3.4,-1.2,1.2,3.4): m.cap((6.6,0,z),(7,3.6,z),.8,.15,'w')
+        m.pop(); return
+    if t=='haube': # Gegner: Quallenhaube über einem Augenband
+        m.ell((-.6,3.4,0),(9.4,7,9.4),'c',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,0]),pi/4)<.16,mat2='g'); m.ell((1,-.6,0),(5.6,3,5),'vis',pat=lambda q:np.abs(q[...,1]+.6)<.8,mat2='g')
+        for n in range(5): a=1.7+n*.72; m.cap((np.cos(a)*7,-1,np.sin(a)*7),(np.cos(a)*9-3,-11,np.sin(a)*8),1.3,.4,'c2')
+        return
     if t=='maske': # Gegner: korallenartiger Kopf mit einem Auge
         for s in(1,-1): m.cap((0,3,s*3),(-3,11,s*8),1.8,1,'w'); m.cap((-2,8,s*6),(3,14,s*7),1.2,.4,'w'); m.cap((-3,11,s*8),(-8,15,s*10),1,.3,'w')
         m.ell((4.6,-.4,0),(2.2,2.6,2.6),'g'); return

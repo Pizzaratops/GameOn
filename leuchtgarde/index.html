@@ -40,6 +40,8 @@ canvas{display:block;image-rendering:pixelated}
 .held b{font-size:2.7cqw;color:var(--c)}
 .held:hover,.held:focus-visible{border-color:var(--c);background:#17306a}
 .row{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
+.wahl .sm{font-size:max(13px,2.1cqw);min-height:0;padding:.7cqw 1.6cqw}
+.wahl [aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
 .go{background:var(--gold);color:#2b1b00;border:0;border-radius:.5cqw;padding:1.1cqw 2.4cqw;font-size:2.7cqw;font-weight:700;box-shadow:inset 0 -.45cqw 0 #0003}
 .go.alt{background:var(--panel);color:var(--ink);border:.3cqw solid var(--line);box-shadow:none}
 .teile{display:grid;grid-template-columns:repeat(5,14cqw);gap:1cqw}
@@ -69,6 +71,7 @@ body.touch.menu .pad{display:none}
   body.menu .held b{font-size:20px;align-self:end}
   body.menu .row{gap:10px;width:100%}
   body.menu .go{font-size:19px;padding:13px 20px;border-radius:6px}
+  body.menu .wahl .sm{width:100%;font-size:17px;min-height:46px}
   body.menu .teile{grid-template-columns:repeat(5,1fr);width:100%;gap:6px}
   body.menu .teile div{height:56px;font-size:16px}
   body.menu .teile canvas{width:100%}
@@ -103,6 +106,7 @@ body.touch.menu .pad{display:none}
   <button class="a" data-k="alt" style="right:12px;bottom:124px">Wechsel</button>
 </div>
 <script src="bilder.js"></script>
+<script src="level.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
 </body>

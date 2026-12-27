@@ -53,19 +53,26 @@ def narwal():
         m.push((-58,10,0),rx(s*pi/2-.1)); m.poly([(6,0),(-4,0),(-12,10),(-26,26),(-32,27),(-24,10),(-16,0)][::1],0,2.6,'p',bev=4,pat=lambda q:np.abs(q[...,0]+q[...,1]*.9+6)<.9,mat2='gp'); m.pop()
         m.box((-12,-2,s*15.5),(14,5,4.4),'dm',r=2.4); m.nozzle((-26,-2,s*15.5),5.2,'gp'); m.box((-8,-2,s*19),(8,1.4,1.6),'m',r=.6)
     m.pop(); return m
-def fang():
-    m=K(); pts=[(30,20),(17,15),(4,9),(-9,4),(-22,0),(-35,-2),(-48,-2)]
+def fang(lauf=0,hieb=0,boese=False,neig=0,auf=0):
+    """lauf: Phase der Laufbeine, hieb: -1 Arme angelegt, 1 gestreckt, neig: Kippen, auf: Oberkörper aufgerichtet"""
+    m=K(); m.push((0,0,0),rz(neig))
+    if boese:
+        m.mats={**MATS,'t':('#1f5c70',.7),'t2':('#1a2450',.6),'gt':('#ff3a7a',-1)}
+        for x,y,z,a in((16,30,6,.4),(-4,20,-6,-.3),(-24,14,6,.6),(-42,12,-3,.2)): m.cap((x,y,z),(x-9*a-3,y+15,z*2),2.8,1.3,'w'); m.cap((x-5*a-2,y+9,z*1.6),(x+6,y+19,z*2.4),1.7,.4,'w')
+    pts=[(30,20),(17,15),(4,9),(-9,4),(-22,0),(-35,-2),(-48,-2)]
     for n,(x,y) in enumerate(pts):
         R=14.5-n*.9; m.push((x,y,0),rz(.42-n*.08)); m.ell((0,0,0),(9.4,R,R),'t' if n%2==0 else 't2',pat=lambda q,R=R:(np.abs(q[...,1]-R*.35)<.8)&(q[...,0]>-3)&(q[...,0]<3),mat2='gt'); m.push((-2,R-2,0),rz(.3)); m.poly([(6,-2),(3,3),(-8,6),(-10,1),(-7,-3)],0,R*.7,'t',bev=5); m.pop()
-        for s in(1,-1): m.cap((0,-R*.6,s*R*.6),(3,-R-6,s*(R+4)),2.4,2,'dm'); m.cap((3,-R-6,s*(R+4)),(0,-14-y-6,s*(R+7)),2.2,.5,'t')
+        for s in(1,-1): m.cap((0,-R*.6,s*R*.6),(3,-R-6,s*(R+4)),2.4,2,'dm'); g=lauf+n*1.7+(s>0)*pi; m.cap((3,-R-6,s*(R+4)),(np.cos(g)*5,-14-y-6+max(0,np.sin(g))*5,s*(R+7)),2.2,.5,'t')
         m.pop()
     for a in(-.75,-.35,.35,.75): m.push((-52,-2,0),ry(a)@rz(.25)@rx(pi/2*.8)); m.poly([(0,-4),(-12,-8),(-30,-7),(-36,0),(-30,7),(-12,8),(0,4)],0,2,'t' if abs(a)>.5 else 't2',bev=4,pat=lambda q:(np.abs(q[...,1])<.8)&(q[...,0]>-30),mat2='gt'); m.pop()
     m.ell((42,28,0),(12,10,11),'t'); m.push((46,34,0),rz(-.2)); m.poly([(10,-4),(2,5),(-14,9),(-18,3),(-10,-4)],0,8,'t2',bev=5); m.pop(); m.box((50,23,0),(5,4,7),'k',r=2)
     for s in(1,-1):
         m.cap((48,34,s*6),(54,40,s*9),2,1.8,'dm'); m.ell((55,41,s*9.6),(3.4,3.4,3.8),'gt'); m.cap((50,30,s*5),(66,48,s*12),1.3,.9,'m'); m.cap((66,48,s*12),(38,66,s*19),.9,.3,'gt')
-        m.cap((34,14,s*13),(46,-2,s*20),5.6,5,'dm'); m.ell((46,-2,s*20),(6,6,6),'t2'); m.cap((46,-2,s*20),(62,16,s*22),5.4,4.4,'t'); m.ell((63,17,s*22),(5,5,5),'gt')
-        m.push((62,17,s*22),rz(-.55 if s>0 else -.15)); m.poly([(-3,4),(3,7),(24,8),(46,1),(58,-10),(42,-6),(20,-3),(2,-5)],0,2.8,'w',bev=4); m.poly([(6,-3.6),(20,-1.4),(42,-4.4),(54,-9),(42,-6.6),(20,-3.4)],0,3.2,'gt',bev=.6); m.poly([(0,3),(4,8),(18,10),(12,4)],0,3.4,'t',bev=2.4); m.pop()
-    return m
+        # Schlagarm: Ellbogen und Faust wandern mit hieb
+        e=max(0,hieb); z0=max(0,-hieb); L_=v(46+e*18-z0*6,-2+e*14+z0*4,s*20); H_=v(62+e*34-z0*14,16+e*2+z0*12,s*22)
+        m.cap((34,14,s*13),tuple(L_),5.6,5,'dm'); m.ell(tuple(L_),(6,6,6),'t2'); m.cap(tuple(L_),tuple(H_),5.4,4.4,'t'); m.ell(tuple(H_),(5,5,5),'gt')
+        m.push(tuple(H_),rz((-.55 if s>0 else -.15)*(1-e)+z0*.9)); m.poly([(-3,4),(3,7),(24,8),(46,1),(58,-10),(42,-6),(20,-3),(2,-5)],0,2.8,'w',bev=4); m.poly([(6,-3.6),(20,-1.4),(42,-4.4),(54,-9),(42,-6.6),(20,-3.4)],0,3.2,'gt',bev=.6); m.poly([(0,3),(4,8),(18,10),(12,4)],0,3.4,'t',bev=2.4); m.pop()
+    m.pop(); return m
 def rochen():
     m=K(); m.push((0,0,0),rz(.1))
     for s in(1,-1):
@@ -154,3 +161,50 @@ def qualle(t):
         for s in range(6): e=p+v(np.sin(t+n+s*.9)*1.8-.6,-5.2,np.cos(t+n*2+s)*.8); m.cap(tuple(p),tuple(e),2-s*.26,1.8-s*.26,'a' if s%2==0 else 'b'); p=e
         m.ell(tuple(p),(1.3,1.3,1.3),'g')
     return m
+
+FM={**MATS,'a':('#56708a',.7),'b':('#2c3a5c',.5),'c':('#8a5a7a',.5),'g':('#ff4a6a',-1),'s':('#c8b08a',.4),'s2':('#7a5a5a',.3)}
+def neu(): m=K(); m.mats=dict(FM); m.names=list(FM); return m
+def krebs(t,schere=0):
+    """Panzerkrebs, schere: 0 Ruhe, -1 ausgeholt, 1 zugeschlagen"""
+    m=neu(); m.ell((0,13,0),(19,11,16),'a',pat=lambda q:np.abs(np.hypot(q[...,0],q[...,2])-10)<.9,mat2='g'); m.ell((0,8,0),(17,6,14),'b')
+    for n in range(5): x=-13+n*6; m.cap((x,20,0),(x-3,29-abs(n-2)*2,0),2.6,.3,'w')
+    for s in(1,-1):
+        m.cap((12,17,s*5),(16,25,s*6),1.3,1,'b'); m.ell((16.6,26,s*6),(2.6,2.6,2.6),'g')
+        for n in range(3): g=t+n*2.1+(s>0)*pi; x=8-n*9; m.cap((x,9,s*12),(x+np.cos(g)*3-2,14,s*21),2.4,2,'b'); m.cap((x+np.cos(g)*3-2,14,s*21),(x+np.cos(g)*7-3,max(0,np.sin(g))*4,s*25),2,.6,'a')
+        e=schere if s>0 else schere*.3; E=v(20+max(0,e)*13,13-min(0,e)*10,s*16); m.cap((12,12,s*11),tuple(E),3.6,3.4,'b'); m.push(tuple(E),rz(-min(0,e)*1.1+.1)); m.poly([(0,-5),(8,-7),(20,-2),(12,-1),(9,1),(12,3),(22,4),(12,10),(0,7)],0,4.4,'a',bev=3); m.box((5,2,0),(3,1,4.7),'g',r=.5); m.pop()
+    return m
+def igel(auf,t=0):
+    """Igelfisch, auf: 0 klein bis 1 aufgeblasen"""
+    m=neu(); R=9+auf*11; m.ell((0,0,0),(R*1.08,R,R),'s',pat=lambda q:q[...,1]>R*.35,mat2='s2'); R2=R*1.0
+    for i in range(26):
+        y=1-(i+.5)/13; a=i*2.4; w=np.sqrt(max(0,1-y*y)); u=v(np.cos(a)*w,y,np.sin(a)*w)
+        if u[0]>.75: continue
+        m.cap(tuple(u*R*.95),tuple(u*(R+3+auf*6)),1.4,.2,'w')
+    for s in(1,-1): m.ell((R*.75,R*.25,s*R*.5),(3,3,3),'k'); m.ell((R*.75+1.8,R*.25,s*R*.5+s),(1.9,1.9,1.9),'g'); m.push((-1,-1,s*R),rx(s*1.1)@ry(np.sin(t)*.5)); m.poly([(3,0),(-3,0),(-9,7),(-2,8)],0,1,'s2',bev=1); m.pop()
+    m.ell((R,-R*.2,0),(2.4,1.8,3.4),'k'); m.push((-R,0,0),ry(np.sin(t)*.7)); m.poly([(1,3),(-10,8),(-8,0),(-10,-8),(1,-3)],0,1.2,'s2',bev=1.4); m.pop(); return m
+def manta(t):
+    """Kapselträger: Rochendrohne mit Kapsel unter dem Bauch"""
+    m=neu(); w=np.sin(t)*.45
+    for s in(1,-1): m.push((0,2,s*5),rx(s*pi/2-s*w*1.)); m.poly([(20,0),(12,14),(-4,34),(-14,38),(-14,18),(-20,0)] if s>0 else [(20,0),(12,14),(-4,34),(-14,38),(-14,18),(-20,0)],0,2.4,'a',bev=5,pat=lambda q:np.abs(np.mod(q[...,0]+q[...,1]*.5,10)-5)<.7,mat2='b'); m.pop(); m.cap((18,2,s*5),(27,0,s*7),2,.8,'b'); m.ell((16,5,s*6),(2,1.7,1.7),'g')
+    m.ell((0,3,0),(22,6,9),'a'); m.cap((-20,3,0),(-46,6+np.cos(t)*3,0),2,.4,'b'); m.cap((-6,-3,0),(-6,-9,0),1.4,1.4,'dm'); m.cap((6,-3,0),(6,-9,0),1.4,1.4,'dm'); m.ell((0,-15,0),(12,8.4,8.4),'dm',pat=lambda q:np.abs(q[...,0])<4,mat2='w'); m.ell((0,-15,6),(3.4,3.4,4),'go'); return m
+def muraene(auf):
+    """Muräne, senkrecht aus dem Loch, auf: Maulöffnung"""
+    m=neu(); q=v(-6,-10,0)
+    for n in range(12): e=v(-6+np.sin(n*.5)*7,-10+(n+1)*7,0); m.cap(tuple(q),tuple(e),9,8.6,'c',pat=lambda p:np.mod(p[...,1]+p[...,0]*.4,9)<2,mat2='b'); q=e
+    for n in range(9): x=-6+np.sin(n*.5+.4)*7; m.poly([(x-7,-6+n*8),(x-15,2+n*8),(x-6,6+n*8)],0,1.2,'b',bev=1.4)
+    m.push(tuple(q),rz(-.1)); m.ell((4,2,0),(11,8.4,8),'c'); m.push((6,2,0),rz(auf*.35)); m.poly([(-6,7),(10,6),(24,1),(23,-1.4),(-4,-1)],0,6.4,'c',bev=4); [m.cap((x,-.6,s*3.4),(x+.6,-6,s*3.4),1.2,.15,'w') for x in(10,15,20) for s in(1,-1)]; m.pop()
+    m.push((4,-3,0),rz(-auf*.6)); m.poly([(-6,2),(18,1.6),(17,-2),(0,-5)],0,5.4,'b',bev=3); [m.cap((x,1,s*3),(x+.4,5.4,s*3),1,.15,'w') for x in(9,14) for s in(1,-1)]; m.pop()
+    for s in(1,-1): m.ell((8,8,s*5),(2.6,2.4,2.2),'g')
+    m.pop(); return m
+def schnecke(lad):
+    """Kegelschnecke, lad: Rohr ausgefahren"""
+    m=neu(); m.poly([(-20,0),(22,0),(26,5),(18,9),(-16,9)],0,9,'c',bev=4); m.push((-3,17,0),rz(.32)); m.cap((14,0,0),(-24,3,0),13,1.6,'s',pat=lambda q:np.mod(q[...,0]+np.arctan2(q[...,2],q[...,1])*1.6,9)<3.4,mat2='s2'); m.ell((15,0,0),(4,9,9),'k'); m.ell((17,0,0),(2.6,5,5),'g'); m.pop()
+    m.cap((14,13,0),(24+lad*13,15+lad*2,0),3.6,2.6,'c'); m.ell((25+lad*13,15+lad*2,0),(2.4,3.4,3.4),'g' if lad else 'k')
+    for s in(1,-1): m.cap((18,9,s*4),(24,20,s*6),1.2,.8,'c'); m.ell((24,21,s*6),(2,2,2),'g')
+    return m
+WAF={'rot':('#ff5a3a','#ffc08a'),'blau':('#3aa0ff','#c0ecff'),'gelb':('#ffc828','#fff4b0'),'gruen':('#4ae070','#d0ffd0')}
+def perle(f,t):
+    """Begleiter: Lichtkern in einer drehenden Muschelfassung"""
+    m=neu(); m.mats['x']=(WAF[f][0],-1); m.names=list(m.mats); m.ell((0,0,0),(7,7,7),'x')
+    for n in range(3): m.push((0,0,0),rx(t+n*2*pi/3)); m.poly([(-9,6),(3,8.4),(12,5),(6,10.5),(-4,12.4),(-13,9)],0,3,'m',bev=2); m.pop()
+    m.cap((-8,0,0),(-14,0,0),4,2,'dm'); m.ell((9,0,0),(2.4,3.4,3.4),'w'); return m

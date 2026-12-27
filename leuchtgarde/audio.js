@@ -31,6 +31,12 @@ const Ton = (() => {
     kampf: { bpm: 164, bass: [36, 36, 39, 41, 36, 36, 44, 43], akk: [MOLL, MOLL, DUR, MOLL, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 0, 12, 0, 0, 10, 12],
       mel: M(`72:2 0:1 72:1 75:2 79:4 78:2 79:4  84:4 79:2 75:2 72:4 74:4  75:2 0:1 75:1 79:2 82:4 81:2 82:4  80:3 77:3 72:2 77:8
         84:2 0:1 84:1 87:2 84:4 82:2 79:4  84:6 86:2 87:4 91:4  92:4 87:2 84:2 80:4 84:4  83:3 79:3 74:2 83:4 86:4`) },
+    wald: { bpm: 128, bass: [38, 38, 46, 41, 38, 43, 46, 45], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 12, 0, 7, 0, 12, 10, 7],
+      mel: M(`74:4 77:4 81:3 79:3 77:2  76:4 77:4 74:8  82:4 81:4 77:3 74:3 77:2  79:4 77:4 72:8
+        81:3 82:3 84:2 86:4 81:4  82:3 81:3 79:2 74:8  77:4 82:4 86:3 84:3 82:2  81:4 85:4 88:4 85:4`) },
+    kampf2: { bpm: 172, bass: [41, 41, 42, 42, 41, 41, 49, 48], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 12, 0, 0, 12, 0, 1],
+      mel: M(`77:3 80:3 84:2 80:2 77:2 80:4  84:6 85:2 84:4 80:4  78:3 82:3 85:2 82:2 78:2 82:4  85:6 87:2 85:4 82:4
+        89:3 87:3 84:2 80:4 84:4  89:2 0:2 89:2 0:2 87:4 84:4  85:4 80:4 77:4 80:4  79:4 82:4 84:4 88:4`) },
     halle: { bpm: 96, bass: [40, 36, 45, 47], akk: [MOLL, DUR, MOLL, DUR], lauf: [0, 7, 12, 7, 0, 7, 12, 7], sanft: true,
       mel: M(`64:6 71:6 67:4  67:6 72:6 76:4  72:6 69:6 76:4  75:12 71:4`) }
   };
@@ -53,7 +59,7 @@ const Ton = (() => {
   }
   function musik(name) { song = name; step = 0; clearInterval(uhr); if (!name || !S.musik) return; try { ac(); next = AC.currentTime + .08; uhr = setInterval(takt, 70); } catch (e) {} }
   const FX = {
-    sprung: t => tone(230, t, .13, 'square', .08, 520), schwung: t => noise(t, .11, .2, 2400, 'bandpass'), schwer: t => noise(t, .24, .34, 800, 'bandpass'),
+    sprung: t => tone(230, t, .13, 'square', .08, 520), sprung2: t => { tone(420, t, .14, 'square', .08, 900); noise(t, .1, .1, 4000); }, feder: t => tone(180, t, .28, 'triangle', .3, 880), feuer: t => { tone(1100, t, .09, 'square', .05, 420); noise(t, .05, .08, 6000); }, schwung: t => noise(t, .11, .2, 2400, 'bandpass'), schwer: t => noise(t, .24, .34, 800, 'bandpass'),
     treffer: t => { noise(t, .08, .45, 1500, 'bandpass'); tone(210, t, .1, 'square', .15, 65); }, klirr: t => { tone(1900, t, .09, 'square', .07, 1300); noise(t, .06, .2, 5000); },
     wumms: t => { noise(t, .4, .55, 260, 'lowpass'); tone(105, t, .32, 'sawtooth', .28, 32); }, aua: t => tone(390, t, .2, 'sawtooth', .13, 120), husch: t => noise(t, .18, .2, 3600, 'bandpass'),
     wechsel: t => { tone(520, t, .07, 'square', .08); tone(780, t + .06, .1, 'square', .08); }, warn: t => { tone(880, t, .08, 'square', .09); tone(880, t + .12, .08, 'square', .09); },

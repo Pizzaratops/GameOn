@@ -6,7 +6,7 @@ Unsere Spielesammlung. Jedes Spiel liegt in einem eigenen Ordner mit einer `inde
 |---|---|---|
 | Blitzgoblin | [`blitzgoblin/`](blitzgoblin/) | Brettspiel mit zwei Stockwerken für 2 Teams à 2, am selben Gerät oder gegen ein KI-Team. Würfeln, Felder aufdecken, vor dem Goblin fliehen. |
 | First Down | [`first-down/`](first-down/) | Football einfach erklärt: Entscheidungsbaum, Play-Calling-Spiel, Karriere und eine Kids-Version (`first-down/kids.html`). |
-| Leuchtgarde | [`leuchtgarde/`](leuchtgarde/) | Side-Scroller für eine Person: fünf gepanzerte Figuren mit eigenen Waffen, jederzeit wechselbar. Bisher spielbar: Level 1, die versunkene Stadt mit dem Kampf um den Kolox Hammrak. |
+| Leuchtgarde | [`leuchtgarde/`](leuchtgarde/) | Side-Scroller für eine Person: fünf gepanzerte Figuren mit eigenen Waffen, jederzeit wechselbar. Dazu vier Waffen zum Einsammeln. Bisher spielbar: Level 1 (versunkene Stadt, Kolox Hammrak) und Level 2 (Korallenwald, Kolox Fangor). |
 
 ## Online spielen (GitHub Pages)
 
