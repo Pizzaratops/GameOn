@@ -15,9 +15,17 @@ H['stecher']=dict(c='#6a5478',c2='#2a2040',g='#ff4a6a',wep='speer',helm='maske')
 H['brecher']=dict(c='#3e4a58',c2='#4a2030',g='#ff7a3a',wep='axt',helm='maske')
 H['schleuder']=dict(c='#3f5a58',c2='#1c3340',g='#ffb84a',wep='morgen',helm='angler')
 H['wirbler']=dict(c='#5a4680',c2='#2a1c4a',g='#d07aff',wep='gleve',helm='haube')
+def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
+def falte(q,L,R):
+    """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
+    t=np.zeros(q.shape[:-1],bool); p=q[...,:2]
+    for f in(.36,.68):
+        K=L+(R-L)*f
+        for a,b in zip(K[:-2],K[1:-1]): e=b-a; w=p-a; h=np.clip((w@e)/(e@e+1e-9),0,1); t|=((w-h[...,None]*e)**2).sum(-1)<.09
+    return t
 def hero(k,p):
     h=H[k]; big=1.32 if k=='brecher' else 1.13 if k=='bero' else .96 if k in('kaya','suri') else 1.
-    m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(STEEL,1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0)})
+    m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(STEEL,1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0),'falte':(dunkel(h['c2']),0)})
     m.feet=[]
     m.push((0,0,0),ry(p.get('turn',0))@rz(p.get('roll',0)))
     sg=(1,-1) # 1: Seite zum Betrachter
@@ -52,7 +60,7 @@ def hero(k,p):
         for n in range(N):
             a=cw[0]+cw[1]*2.2*np.sin(n*.85+j*1.2); e=v(-np.sin(a),-np.cos(a))[:2]; w_=(2.6+1.2*np.sin(n*.5))*(1 if n<N-1 else .1); nr=v(-e[1],e[0])[:2]
             L.append(q+nr*w_); Rr.append(q-nr*w_); q=q+e*3.3*ln
-        m.push((0,0,s*2.6)); m.poly(L+Rr[::-1],0,.9,'cloth',bev=1.2); m.pop()
+        m.push((0,0,s*2.6)); m.poly(L+Rr[::-1],0,.9,'cloth',bev=1.2,pat=lambda q,L=np.array(L),Rr=np.array(Rr):falte(q,L,Rr),mat2='falte'); m.pop()
     m.cap((0,18,0),(1,21,0),2.6,2.6,'u')
     # Helm
     m.push((1.2,24.4,0),ry(p.get('hy',0))@rz(p.get('hp',0)+lean*.7)); helm(m,h['helm']); m.pop()

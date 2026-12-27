@@ -9,8 +9,8 @@ def boese(m,um,dorn):
     m.mats={**MATS,**um}
     for x,y,z,a in dorn: m.cap((x,y,z),(x-9*a-3,y+13,z*1.8),2.6,.6,'w'); m.cap((x-5*a-2,y+7,z*1.4),(x+5,y+15,z*2.2),1.5,.3,'w')
 def bein(m,A,B,C,r,a,b): m.cap(A,B,r,r*.86,b); m.ell(B,(r*1.05,)*3,'dm'); m.cap(B,C,r*.92,r*.25,a)
-def skorpion(lauf=0,hieb=0,neig=0,befallen=False):
-    """hieb: -1 Stachel zurückgezogen, 1 Stachel vorn, .5 erschlafft"""
+def skorpion(lauf=0,hieb=0,neig=0,befallen=False,schlaff=0):
+    """hieb: -1 Stachel zurückgezogen, 1 Stachel vorn; schlaff: erschlafft"""
     m=K(); m.push((0,0,0),rz(neig))
     if befallen: boese(m,{'r':('#a05a3a',.6),'r2':('#50282a',.5),'gr':('#ff3a7a',-1)},((-14,12,10,.4),(4,14,-10,-.2),(14,12,12,-.5)))
     m.ell((0,0,0),(1,1,1),'r')
@@ -21,12 +21,12 @@ def skorpion(lauf=0,hieb=0,neig=0,befallen=False):
         m.cap((39,-3,s*4),(46,-7,s*2),2.4,.6,'m')
         for n in range(4):
             g=lauf+n*1.8+(s>0)*pi; w=(lauf!=0); x=18-n*11; bein(m,(x,0,s*13),(x+(1.5-n)*4,13,s*34),(x+(1.5-n)*8+np.cos(g)*5*w,-24+max(0,np.sin(g))*7*w,s*42),3.4,'r','r2')
-        h=max(0,hieb)*8-max(0,-hieb)*6; m.cap((32,0,s*12),(44+h,4,s*28),5,4.6,'dm'); m.ell((44+h,4,s*28),(6,6,6),'r2'); m.push((46+h,4,s*28),ry(s*.3)@rz(.12 if hieb!=.5 else -.4)); m.ell((10,0,0),(13,9,8),'r'); m.box((8,8,0),(5,1.2,2.4),'gr',r=.5)
+        h=max(0,hieb)*8-max(0,-hieb)*6; m.cap((32,0,s*12),(44+h,4,s*28),5,4.6,'dm'); m.ell((44+h,4,s*28),(6,6,6),'r2'); m.push((46+h,4,s*28),ry(s*.3)@rz(.12-.52*schlaff)); m.ell((10,0,0),(13,9,8),'r'); m.box((8,8,0),(5,1.2,2.4),'gr',r=.5)
         m.poly([(14,3),(20,11),(34,12),(48,3),(36,5),(24,1)],0,5,'r',bev=4); m.poly([(14,-2),(20,-9),(33,-9),(46,-1),(34,-3),(24,-1)],0,4,'r2',bev=3); m.pop()
     # Schwanz im Bogen
-    q=v(-28,4,0); bg={-1:.23,0:.29,1:.2,.5:.10}[hieb]; w={1:.12,.5:-1.25}.get(hieb,-.9)
+    q=v(-28,4,0); bg=stufe(hieb,.23,.29,.2,.10,schlaff); w=stufe(hieb,-.9,-.9,.12,-1.25,schlaff)
     for n in range(10):
-        L=12.4 if hieb!=1 else 13.6; e=q+v(np.sin(w),np.cos(w),0)*L; m.cap(tuple(q),tuple(e),8-n*.32,7.4-n*.3,'r' if n%2==0 else 'r2'); m.ell(tuple(e),(6-n*.1,)*3,'dm'); m.push(tuple((q+e)/2),rz(-w)); m.box((-7.4+n*.3,0,0),(1,3.4,1.6),'gr',r=.5); m.pop(); q=e; w+=bg
+        L=12.4+1.2*max(0,hieb); e=q+v(np.sin(w),np.cos(w),0)*L; m.cap(tuple(q),tuple(e),8-n*.32,7.4-n*.3,'r' if n%2==0 else 'r2'); m.ell(tuple(e),(6-n*.1,)*3,'dm'); m.push(tuple((q+e)/2),rz(-w)); m.box((-7.4+n*.3,0,0),(1,3.4,1.6),'gr',r=.5); m.pop(); q=e; w+=bg
     m.ell(tuple(q),(9.6,9,8.6),'r'); u=v(np.sin(w+.5),np.cos(w+.5),0); m.cap(tuple(q+u*4),tuple(q+u*27),5,.4,'gr'); m.cap(tuple(q+u*2),tuple(q+u*12),6.4,4.4,'m')
     m.pop(); return m
 def kobra(wieg=0,hieb=0,neig=0,maul=0,befallen=False):
@@ -43,13 +43,13 @@ def kobra(wieg=0,hieb=0,neig=0,maul=0,befallen=False):
     for i in range(6): e=q+v(-7,2+i*1.6,-1); m.cap(tuple(q),tuple(e),6-i*.8,5.2-i*.8,'t2' if i%2 else 't'); q=e
     m.ell(tuple(q),(3,4,3),'gt')
     # aufgerichteter Leib
-    q=v(-2,14,0); w={-1:-.75,0:-.25,1:.55}[hieb]+wieg*.12; dw={-1:.24,0:.10,1:.16}[hieb]
+    q=v(-2,14,0); w=stufe(hieb,-.75,-.25,.55)+wieg*.12; dw=stufe(hieb,.24,.10,.16)
     for i in range(7):
-        e=q+v(np.sin(w),np.cos(w),0)*9.6; m.cap(tuple(q),tuple(e),9.6-i*.2,9.4-i*.2,'t' if i%2 else 't2'); m.push(tuple((q+e)/2),rz(-w)); m.box((7.4,0,0),(2.6,3.6,6),'i',r=1.4); m.pop(); q=e; w+=dw*(1 if i<4 or hieb!=0 else -1.0)
+        e=q+v(np.sin(w),np.cos(w),0)*9.6; m.cap(tuple(q),tuple(e),9.6-i*.2,9.4-i*.2,'t' if i%2 else 't2'); m.push(tuple((q+e)/2),rz(-w)); m.box((7.4,0,0),(2.6,3.6,6),'i',r=1.4); m.pop(); q=e; w+=dw*(1 if i<4 else 2*min(1,abs(hieb))-1)
         if i==4: kap=(q.copy(),w)
     # Haube
     m.push(tuple(kap[0]),rz(-kap[1]*.8)@ry(pi/2)); m.poly([(-7,30),(-22,22),(-31,4),(-26,-14),(-10,-26),(10,-26),(26,-14),(31,4),(22,22),(7,30)],-3,5,'t',bev=8,pat=lambda q:(np.abs(np.hypot(np.abs(q[...,0])-15,(q[...,1]-2)*.8)-7)<1.2),mat2='gt'); m.poly([(-6,24),(-12,2),(-6,-22),(6,-22),(12,2),(6,24)],1,5,'t2',bev=4); m.pop()
-    m.push(tuple(q),rz({-1:.25,0:0,1:-.15}[hieb])); m.ell((4,4,0),(14,9,11),'t'); m.poly([(0,10),(16,8),(30,1),(28,-3),(10,-1),(-6,2)],0,9,'t',bev=5); m.box((8,13,0),(9,1.4,2),'gt',r=.6)
+    m.push(tuple(q),rz(stufe(hieb,.25,0,-.15))); m.ell((4,4,0),(14,9,11),'t'); m.poly([(0,10),(16,8),(30,1),(28,-3),(10,-1),(-6,2)],0,9,'t',bev=5); m.box((8,13,0),(9,1.4,2),'gt',r=.6)
     m.push((4,-1,0),rz(-.18-maul*.6)); m.box((11,-3,0),(12,2.4,7),'t2',r=2); m.pop()
     if maul: m.ell((12,-2,0),(9,4,6),'gt')
     for s in(1,-1): m.ell((15,7.6,s*7.4),(4,2.6,2.6),'gt'); m.cap((25,0,s*4.4),(23,-11,s*4.4),2,.3,'w')
@@ -82,7 +82,7 @@ def kaefer(lauf=0,hieb=0,neig=0,flug=0,befallen=False):
         m.nozzle((-36,0,s*10),5,'go')
         for n in range(3): g=lauf+n*2.1+(s>0)*pi; w=(lauf!=0); x=14-n*17; bein(m,(x,-4,s*20),(x+(1-n)*5,3,s*36),(x+(1-n)*9+np.cos(g)*6*w,-24+max(0,np.sin(g))*7*w,s*42),4.4,'o','o2')
     m.ell((18,4,0),(14,14,20),'o2'); m.push((18,16,0)); m.poly([(8,-3),(4,5),(-8,7),(-12,0)],0,12,'o',bev=4); m.pop(); m.cap((18,18,0),(33,34,0),5,1,'m')
-    h={-1:-.55,0:0,1:.75}.get(hieb,-.2); m.push((30,1,0),rz(h)); m.ell((4,0,0),(12,10,12),'o'); m.box((10,-6,0),(6,3,7),'k',r=1.4); [m.ell((10,3,s*9),(3.2,3,2.8),'go') for s in(1,-1)]
+    h=stufe(hieb,-.55,0,.75); m.push((30,1,0),rz(h)); m.ell((4,0,0),(12,10,12),'o'); m.box((10,-6,0),(6,3,7),'k',r=1.4); [m.ell((10,3,s*9),(3.2,3,2.8),'go') for s in(1,-1)]
     q=v(12,3,0); w=1.2
     for i in range(6): e=q+v(np.sin(w),np.cos(w),0)*10; m.cap(tuple(q),tuple(e),7-i*.8,6.2-i*.8,'m',pat=lambda p:np.mod(p[...,0]+p[...,1],9)<1.2,mat2='go'); q=e; w-=.21
     for s in(1,-1): m.cap(tuple(q),tuple(q+v(7,8,s*7)),2.4,.4,'m')
@@ -110,7 +110,7 @@ def guertel(lauf=0,hieb=0,neig=0,rolle=None,befallen=False):
     for s in(1,-1):
         for n,x in enumerate((20,-24)):
             g=lauf+n*pi+(s>0)*pi; w=(lauf!=0); f=v(x+4+np.cos(g)*8*w,-22+max(0,np.sin(g))*8*w,s*19)
-            if n==0 and hieb: f=v(x+4+H*26-Z*2,-8+Z*26-H*2,s*20)
+            if n==0 and hieb: e=min(1,abs(hieb)*1.6); f=f*(1-e)+v(x+4+H*26-Z*2,-8+Z*26-H*2,s*20)*e
             m.cap((x,-6,s*14),tuple((v(x,-6,s*14)+f)/2+v(-2,1,s*2)),7,6.4,'i2'); m.cap(tuple((v(x,-6,s*14)+f)/2+v(-2,1,s*2)),tuple(f),6.4,6,'i',pat=lines(1,5,1.2),mat2='i2'); m.ell(tuple(f),(7,3.4,6),'dm'); [m.cap(tuple(f+v(3,-.5,k*4)),tuple(f+v(14 if n==0 else 10,-1.6-Z*2,k*5)),2.4,.4,'w') for k in(-1,0,1)]
     m.pop(); return m
 def solkaron(**p):
@@ -315,9 +315,9 @@ def welten(OUT,n):
             m.box((b+22,h*.24,0),(30,h*.24,b*.5),'we2',r=1)
         return m
     for e,(name,h,zahl,t) in enumerate((('fern',190,11,.64),('mitte',205,8,.52))):
-        L=Image.new('RGBA',(1220,h)); M=WMats(tint[e],t)
-        for i in range(zahl): im=ding(M,e,i).render(yaw=.3,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int(i*960/zahl+U(0,30)+100-ox),h-6-oy)); L.alpha_composite(q)
-        save(kulisse.band(L,960),f'{name}{n}')
+        L=Image.new('RGBA',(1220*HD,h*HD)); M=WMats(tint[e],t)
+        for i in range(zahl): im=ding(M,e,i).render(yaw=.3,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int((i*960/zahl+U(0,30)+100)*HD-ox),(h-6)*HD-oy)); L.alpha_composite(q)
+        save(kulisse.band(L,960*HD),f'{name}{n}')
     m=Model(WMats()); A,B,D={6:('sa','sa2','sa3'),7:('sa','sa2','sa3'),8:('ro','ro2','ro3'),9:('ob','ob2','dk'),10:('we','we2','we3')}[n]
     if n in(6,8): m.box((240,-6,0),(239.5,5,12),A,r=2,pat=lambda q:np.mod(q[...,2]*1.4+np.sin(q[...,0]*2*pi/80)*3,8)<1.6,mat2=B); [m.ell((i*30+15,-3,U(-6,6)),(13,3.4,9),A) for i in range(16)]
     else: [m.box((i*40+20,-5,0),(19.5,5,13),A if i%3 else B,r=1.4,pat=(lambda q,i=i:np.abs(np.hypot(q[...,0]-i*40-20,(q[...,2])*1.4)-9)<.9) if i%3==0 else None,mat2={7:'tu',9:'obg',10:'gd'}[n]) for i in range(12)]
@@ -326,11 +326,11 @@ def welten(OUT,n):
             X=i*40+(20 if j%2 else 0)+10
             if n in(7,10): m.box((X+10,-16-j*13,4),(19.4,6,9),(B,D,D)[j],r=1.4)
             else: m.ell((X,-18-j*13,4),(22,9,11),(B,D,D)[j]) if n!=9 else m.box((X+10,-17-j*13,4),(19,7,10),(B,D,D)[j],r=5)
-    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480,51)); g.alpha_composite(im.crop((int(ox),int(oy)-3,int(ox)+480,int(oy)+48))); save(g,f'boden{n}')
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,f'boden{n}')
     if n==9:
         m=Model(WMats()); [m.box((i*40+20,10,0),(20,14+(i*7%9),14),'ob2' if i%2 else 'dk',r=4) for i in range(12)]
         for i in range(20): h=10+(i*37%26); m.push((i*24+10,-6,6)); m.poly([(-6,2),(6,2),(1,-h)],0,5,'ob' if i%3 else 'ob2',bev=5); m.pop()
-        im=m.render(yaw=0,pitch=0,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480,60)); g.alpha_composite(im.crop((int(ox),int(oy)-24,int(ox)+480,int(oy)+36))); save(g,'decke9')
+        im=m.render(yaw=0,pitch=0,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,60*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-24*HD,int(ox)+480*HD,int(oy)+36*HD))); save(g,'decke9')
 def sandig(OUT,k):
     """Fahle Figuren für die Wüste umfärben: Blaugrau wird Sand, Rot wird Glut"""
     im=Image.open(OUT+k+'.png').convert('RGBA'); a=np.array(im).astype(F); r,g,b=a[...,0],a[...,1],a[...,2]; y=.35*r+.5*g+.15*b; blau=b>=r*.98; t=y[...,None]/255

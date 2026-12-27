@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Leuchtgarde</title>
+<title>Light Force</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -26,13 +26,16 @@ canvas{display:block;image-rendering:pixelated}
 #msg{left:0;right:0;top:25%;text-align:center;font-size:3.2cqw;color:var(--gold)}
 #msg small{display:block;font:600 2.6cqw/1.3 "Pixelify Sans",sans-serif;color:var(--ink);margin-top:.8cqw}
 #wer{left:9.6cqw;top:1.1cqw}
-#ruf{left:23cqw;top:10.6cqw;color:var(--gold);font-size:1.6cqw;animation:puls 1s steps(2) infinite}
+#ruf{margin-left:1.2cqw;left:23cqw;top:10.6cqw;color:var(--gold);font-size:1.6cqw;animation:puls 1s steps(2) infinite}
 @keyframes puls{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){#ruf{animation:none}}
+@media(prefers-reduced-motion:reduce){#ruf{margin-left:1.2cqw;animation:none}}
 #gegner{right:2.2cqw;top:1.5cqw;text-align:right}
 #serie{right:2.4cqw;top:8cqw;text-align:right;color:var(--gold);font-size:2.2cqw}
+#serie b{display:block;font:400 6.4cqw/1.1 "Press Start 2P",monospace;margin-top:.6cqw}#serie small{font:600 2.3cqw/1 "Pixelify Sans",sans-serif}
 #tip{left:0;right:0;bottom:1.7cqw;text-align:center;font:600 2.6cqw/1.2 "Pixelify Sans",sans-serif}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:#050b1ec4;padding:2cqw;text-align:center}
+#panel:has(.lname){gap:1cqw;padding:1cqw}#panel:has(.lname) h1{font-size:4.6cqw}
+#panel:has(.lname) .row{gap:.9cqw;align-items:center}#panel:has(.lname) .helden canvas{height:15cqw}#panel:has(.lname) .wahl .sm{padding:.6cqw 1cqw;font-size:max(12px,1.9cqw)}
 #panel[hidden]{display:none}
 #panel h1{margin:0;font:400 5.6cqw/1 "Press Start 2P",monospace;color:var(--ink);text-shadow:0 .5cqw 0 #1b6f9c,0 .9cqw 0 #0b2a55}
 #panel h2{margin:0;font:400 3.2cqw/1.25 "Press Start 2P",monospace;color:var(--gold)}
@@ -44,6 +47,9 @@ canvas{display:block;image-rendering:pixelated}
 .held:hover,.held:focus-visible{border-color:var(--c);background:#17306a}
 .row{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
 .wahl .sm{font-size:max(13px,2.1cqw);min-height:0;padding:.7cqw 1.6cqw}
+[role=radio][aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
+.held:disabled{opacity:.35;cursor:default}.zahl .lname{margin-right:1.6cqw!important}.zahl .sm{font-size:max(13px,2cqw);min-height:0;padding:.5cqw 1.6cqw}
+.plus{grid-template-columns:repeat(3,26cqw)}.plus .held{padding:1.6cqw 1.2cqw;font-size:2.1cqw}.plus .held canvas{height:12cqw;margin-bottom:.8cqw}
 #panel .lname{color:var(--gold);font-size:max(15px,2.7cqw)}
 .wahl .sm{min-width:5cqw;font-family:"Press Start 2P",monospace}.wahl .sm{white-space:nowrap;letter-spacing:-.05em}.wahl .riese{border-color:var(--hell);color:var(--hell)}
 .wahl [aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
@@ -74,8 +80,8 @@ body.touch.menu .pad{display:none}
   body.menu #panel p{font-size:17px;max-width:none}
   body.menu .helden{grid-template-columns:1fr;width:100%;gap:8px}
   body.menu .held{display:grid;grid-template-columns:92px 1fr;text-align:left;column-gap:10px;font-size:16px;padding:6px 10px;border-width:2px;border-radius:6px}
-  body.menu .held canvas{height:80px;grid-row:1/3;justify-self:center}
-  body.menu .held b{font-size:20px;align-self:end}
+  body.menu .helden .held canvas{height:80px!important;grid-row:1/3;justify-self:center}
+  body.menu .plus .held canvas{height:58px!important}body.menu .held b{font-size:20px;align-self:end}
   body.menu .row{gap:10px;width:100%}
   body.menu .go{font-size:19px;padding:13px 20px;border-radius:6px}
   body.menu .wahl .sm{flex:1 0 16%;font-size:17px;min-height:46px;padding:4px}body.menu .wahl .riese{white-space:normal}body.menu .wahl .riese{flex:1 0 40%}
@@ -86,7 +92,7 @@ body.touch.menu .pad{display:none}
 @media(max-width:480px){.bar{gap:6px}.sm{padding:4px 8px;font-size:14px}.bar a{font-size:14px}}
 @media(orientation:landscape){
   body.touch.menu #panel{padding-top:46px;gap:1cqw}
-  body.touch .held canvas{height:14cqw}
+  body.touch #panel .held canvas{height:11.5cqw}body.touch #panel:has(.lname){padding-top:40px;gap:.7cqw}body.touch #panel:has(.lname) h1{font-size:3.4cqw}
   body.touch .bar{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);padding:4px;opacity:.85}
   body.touch:not(.menu) .bar a,body.touch:not(.menu) .bar .snd{display:none}
   body.touch .stage{width:min(100vw,calc(100dvh*16/9))}

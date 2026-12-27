@@ -113,11 +113,11 @@ def band(im,w):
     if im.width>w: q.alpha_composite(im.crop((w,0,im.width,im.height)),(0,0))
     return q
 def stadt(w,h,seed,tint,t,hmin,hmax,bmin,bmax,luecke):
-    R=np.random.default_rng(seed); L=Image.new('RGBA',(w+140,h)); x=8
+    R=np.random.default_rng(seed); L=Image.new('RGBA',((w+140)*HD,h*HD)); x=8
     while x<w-6:
         b=float(R.uniform(bmin,bmax)); m=Model(mats(tint,t)); turm(m,0,b,float(R.uniform(hmin,hmax)),int(R.integers(0,4))); im=m.render(yaw=.3,pitch=.1); ox,oy=im.info['o']
-        q=Image.new('RGBA',L.size); q.paste(im,(int(x+b-ox),h-oy)); L.alpha_composite(q); x+=2*b+float(R.uniform(*luecke))
-    return band(L,w)
+        q=Image.new('RGBA',L.size); q.paste(im,(int((x+b)*HD-ox),h*HD-oy)); L.alpha_composite(q); x+=2*b+float(R.uniform(*luecke))
+    return band(L,w*HD)
 def ebenen(OUT):
     c=verlauf(480,270,['#071030','#0d2658','#145a8c','#2a9ab0','#7fe0d0']); y,x=np.mgrid[0:270,0:480].astype(F)
     for x0,wd in((40,18),(120,34),(230,16),(330,44),(430,20)): k=np.abs(x-x0-(y-20)*.42)<wd*(.35+y/270); c+=(k*(1-y/300))[...,None]*np.array([10,26,30],F)
@@ -129,8 +129,8 @@ def ebenen(OUT):
     for i in range(12): m.box((i*40+20,-5,0),(19.6,5,13),'s' if i%3 else 's2',r=1.6)
     for j in range(3):
         for i in range(-1,13): m.box((i*40+(20 if j%2 else 0)+20,-16-j*13,4),(19.3,6,9),('s2','s3','s3')[j],r=1.4)
-    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; a=im.crop((int(ox),int(oy)-3,int(ox)+480,int(oy)+48)); g=Image.new('RGBA',(480,51)); g.alpha_composite(a); d=ImageDraw.Draw(g)
-    for X in range(0,480,40): d.line((X+8,17,X+31,17),fill=(90,255,234,255)); d.line((X+9,18,X+30,18),fill=(30,120,130,255))
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; a=im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD)); g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(a); d=ImageDraw.Draw(g)
+    for X in range(0,480,40): d.rectangle((X*HD+16,34,X*HD+63,35),fill=(90,255,234,255)); d.rectangle((X*HD+18,36,X*HD+61,37),fill=(30,120,130,255))
     save(g,'boden')
     wald(OUT,save)
 def wald(OUT,save):
@@ -139,17 +139,17 @@ def wald(OUT,save):
     for x0,wd in((60,26),(170,14),(260,38),(390,22)): k=np.abs(x-x0+(y-20)*.35)<wd*(.35+y/270); c+=(k*(1-y/300))[...,None]*np.array([34,16,20],F)
     Image.fromarray(np.clip(c,0,255).astype(np.uint8)).quantize(96,dither=Image.Dither.NONE).save(OUT+'himmel2.png')
     def hain(seed,tint,t,n,hoch,dick,tiefe):
-        R=np.random.default_rng(seed); L=Image.new('RGBA',(1100,210)); M=mats(tint,t)
+        R=np.random.default_rng(seed); L=Image.new('RGBA',(1100*HD,210*HD)); M=mats(tint,t)
         for i in range(n):
-            m=Model(M); f=('rosa','c2','c3','fels')[int(R.integers(0,4))]; g={'rosa':'pg','c2':'c2g','c3':'c3g','fels':'c2g'}[f]; ast(m,v(0,-6,0),float(R.uniform(-.15,.15)),float(R.uniform(*hoch)),dick,tiefe,R,f,g); m.ell((0,-4,0),(dick*3.4,9,10),'fels'); im=m.render(yaw=.2,pitch=.05); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int(i*960/n+R.uniform(0,24)+40-ox),204-oy)); L.alpha_composite(q)
-        return band(L,960)
+            m=Model(M); f=('rosa','c2','c3','fels')[int(R.integers(0,4))]; g={'rosa':'pg','c2':'c2g','c3':'c3g','fels':'c2g'}[f]; ast(m,v(0,-6,0),float(R.uniform(-.15,.15)),float(R.uniform(*hoch)),dick,tiefe,R,f,g); m.ell((0,-4,0),(dick*3.4,9,10),'fels'); im=m.render(yaw=.2,pitch=.05); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int((i*960/n+R.uniform(0,24)+40)*HD-ox),204*HD-oy)); L.alpha_composite(q)
+        return band(L,960*HD)
     save(hain(21,'#a04a80',.68,13,(40,54),6,4),'fern2'); save(hain(8,'#5a2a6a',.7,8,(46,60),9,4),'mitte2')
     m=Model(mats()); R=np.random.default_rng(6)
     for i in range(16): m.ell((i*30+15,-5,0),(17,6,13),'sand' if i%4 else 'rosa2')
     m.box((240,-6,0),(239,5,12),'sand',r=1,pat=lambda q:np.mod(q[...,0]*.7+np.sin(q[...,2]*.5)*4,23)<1.6,mat2='rosa2')
     for j in range(3):
         for i in range(-1,14): m.ell((i*38+(19 if j%2 else 0)+10,-19-j*13,4),(21,9,11),('fels','fels2','fels2')[j])
-    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; a=im.crop((int(ox),int(oy)-3,int(ox)+480,int(oy)+48)); save(a,'boden2')
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; a=im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD)); save(a,'boden2')
     for n in(3,4,5): welten(OUT,save,n)
 def welten(OUT,save,n):
     """Level 3 Eisgraben, 4 Wrackfriedhof, 5 Tiefseevulkan"""
@@ -178,9 +178,9 @@ def welten(OUT,save,n):
             else: [m.push(((i-3)*13,-6,float(R.uniform(-9,9))),ry(.4)) and (m.box((0,h/2,0),(7.6,h/2,7.6),'bas' if i%2 else 'bas2',r=1.4),m.pop()) for i,h in enumerate(R.uniform(26,120,7).tolist())]
         return m
     for e,(name,h,zahl,t) in enumerate((('fern',190,11,.68),('mitte',205,8,.62))):
-        L=Image.new('RGBA',(1180,h)); M=mats(tint[e],t)
-        for i in range(zahl): im=ding(M,e).render(yaw=.3,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int(i*960/zahl+R.uniform(0,30)+70-ox),h-6-oy)); L.alpha_composite(q)
-        save(band(L,960),f'{name}{n}')
+        L=Image.new('RGBA',(1180*HD,h*HD)); M=mats(tint[e],t)
+        for i in range(zahl): im=ding(M,e).render(yaw=.3,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int((i*960/zahl+R.uniform(0,30)+70)*HD-ox),(h-6)*HD-oy)); L.alpha_composite(q)
+        save(band(L,960*HD),f'{name}{n}')
     m=Model(mats())
     if n==3:
         for i in range(8): m.box((i*60+30,-5,0),(29.6,5,13),'eis' if i%3 else 'eis2',r=1.6,pat=lambda q,i=i:np.abs(np.mod(q[...,0]+q[...,2]*1.6,27)-7)<.7,mat2='schnee')
@@ -192,8 +192,8 @@ def welten(OUT,save,n):
     if n==5:
         for i in range(16): m.box((i*30+15,-5,0),(14.4,5,13),'bas' if i%3 else 'bas2',r=2)
         for j in range(3): [m.ell((i*32+(16 if j%2 else 0),-17-j*13,4),(18,9,10),'bas2' if (i+j)%2 else 'bas',pat=lambda q:np.abs(np.sin(q[...,0]*.2+np.sin(q[...,1]*.4)))<.08,mat2='glut') for i in range(-1,17)]
-    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480,51)); g.alpha_composite(im.crop((int(ox),int(oy)-3,int(ox)+480,int(oy)+48))); save(g,f'boden{n}')
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,f'boden{n}')
     if n==3:
         m=Model(mats()); [m.box((i*40+20,10,0),(20,14+(i*7%9),14),'eis3' if i%2 else 'eis2',r=3) for i in range(12)]
         for i in range(30): h=8+(i*37%23); m.cap((i*16+8,-6,8),(i*16+8,-6-h,8),6,.4,'eis' if i%3 else 'eis2')
-        im=m.render(yaw=0,pitch=0,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480,60)); a=im.crop((int(ox),int(oy)-24,int(ox)+480,int(oy)+36)); g.alpha_composite(a); save(g,'decke')
+        im=m.render(yaw=0,pitch=0,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,60*HD)); a=im.crop((int(ox),int(oy)-24*HD,int(ox)+480*HD,int(oy)+36*HD)); g.alpha_composite(a); save(g,'decke')
