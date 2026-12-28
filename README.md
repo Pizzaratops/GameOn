@@ -13,6 +13,10 @@ Unsere Spielesammlung. Jedes Spiel liegt in einem eigenen Ordner mit einer `inde
 Settings → Pages → Source „Deploy from a branch“ → Branch `main`, Ordner `/ (root)` → Save.
 Danach ist die Sammlung unter `https://pizzaratops.github.io/GameOn/` erreichbar.
 
+## Als App installieren
+
+Auf der Übersicht oben rechts „📲 Installieren“ antippen. Chrome, Edge und Android öffnen den Installationsdialog, auf iPhone und iPad erscheint eine kurze Anleitung. Name, Farben und Symbole stehen in `manifest.webmanifest` und `icons/`. Zum Spielen braucht auch die App Internet.
+
 ## Neues Spiel hinzufügen
 
 1. Ordner anlegen, z. B. `meinspiel/index.html`.
