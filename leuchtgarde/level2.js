@@ -29,7 +29,7 @@ LEVEL.push({
   KAMPF: [
     { x: 300, b: 540, w: [['fahl r', 'fahl l', 'skara r'], ['wirbler r', 'echse l', 'kaktus r'], ['schleuder r', 'wespe l', 'stecher r']] },
     { x: 1960, b: 580, w: [['skara l', 'skara r', 'wespe r'], ['wirbler l', 'echse r', 'schleuder r'], ['brecher r', 'wurm l', 'fahl l']] },
-    { x: 3580, b: 580, w: [['stecher l', 'stecher r', 'wespe r'], ['brecher l', 'echse r', 'skara r'], ['wirbler l', 'wirbler r', 'wurm r', 'schleuder l']] }],
+    { x: 3580, b: 580, w: [['stecher l', 'stecher r', 'wespe r'], ['brecher l', 'echse r', 'skara r'], ['wirbler l', 'wirbler r', 'wurm r', 'schleuder l'], ['rost r']] }],
   LOSE: [[330, 'manta', 0, 'wrot'], [1180, 'echse'], [1290, 'skara', 150], [1560, 'kaktus'], [1870, 'wurm'], [2600, 'wespe'], [2860, 'manta', 0, 'wgelb'], [3060, 'skara'], [3160, 'kaktus'], [3440, 'echse'], [4200, 'wurm'], [4290, 'manta', 0, 'wblau'], [4500, 'wespe'], [4580, 'skara']],
   TIPP: [[1080, 1300, 'Die Blöcke zittern, bevor sie fallen.', 'Die Blöcke zittern, bevor sie fallen.'], [4600, 4800, 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.', 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.']]
 }, {
@@ -44,7 +44,7 @@ LEVEL.push({
   KAMPF: [
     { x: 300, b: 540, w: [['wespe r', 'wespe l', 'fahl r'], ['stecher r', 'skara l', 'echse r'], ['wirbler l', 'wespe r', 'schleuder r']] },
     { x: 2040, b: 580, w: [['echse l', 'echse r', 'wespe r'], ['brecher r', 'wespe l', 'wespe r'], ['wirbler l', 'wirbler r', 'skara r', 'fahl l']] },
-    { x: 3740, b: 580, w: [['wurm r', 'schleuder l', 'wespe r'], ['brecher l', 'echse r', 'stecher r'], ['wirbler r', 'wespe l', 'wespe r', 'skara l']] }],
+    { x: 3740, b: 580, w: [['wurm r', 'schleuder l', 'wespe r'], ['brecher l', 'echse r', 'stecher r'], ['wirbler r', 'wespe l', 'wespe r', 'skara l'], ['gift r']] }],
   LOSE: [[320, 'manta', 0, 'wblau'], [1260, 'skara'], [1360, 'kaktus', 154], [1540, 'echse'], [1960, 'kaktus'], [2660, 'skara'], [3040, 'manta', 0, 'wrot'], [3180, 'echse'], [3620, 'wurm'], [4360, 'kaktus'], [4430, 'wespe'], [4520, 'manta', 0, 'wgelb'], [4640, 'echse'], [4800, 'skara']],
   TIPP: [[720, 900, 'Der Aufwind trägt dich. Lenk in der Luft hinüber.', 'Der Aufwind trägt dich. Lenk in der Luft hinüber.'], [4720, 4900, 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.', 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.']]
 }, {
@@ -74,7 +74,7 @@ LEVEL.push({
   KAMPF: [
     { x: 300, b: 550, w: [['wirbler r', 'fahl l', 'fahl r'], ['brecher r', 'wespe l'], ['schleuder l', 'echse r', 'skara r', 'wespe r']] },
     { x: 2180, b: 600, w: [['brecher l', 'stecher r', 'wespe r'], ['wurm l', 'echse r', 'fass r', 'schleuder l'], ['wirbler l', 'wirbler r', 'skara l', 'skara r']] },
-    { x: 3700, b: 600, w: [['wespe l', 'wespe r', 'echse r', 'fahl l'], ['brecher r', 'wirbler l', 'fass r'], ['wurm r', 'schleuder l', 'stecher r', 'echse l'], ['brecher l', 'brecher r']] }],
+    { x: 3700, b: 600, w: [['wespe l', 'wespe r', 'echse r', 'fahl l'], ['brecher r', 'wirbler l', 'fass r'], ['wurm r', 'schleuder l', 'stecher r', 'echse l'], ['blut r']] }],
   LOSE: [[340, 'manta', 0, 'wblau'], [1200, 'skara'], [1240, 'kaktus', 150], [1390, 'echse'], [1700, 'fass'], [2120, 'wurm'], [2820, 'echse'], [3080, 'manta', 0, 'wgelb'], [3170, 'skara'], [3360, 'fass'], [3640, 'wurm'], [4420, 'echse'], [4540, 'manta', 0, 'wrot'], [4780, 'wespe'], [4880, 'fass'], [5000, 'wurm'], [5120, 'manta', 0, 'wgruen']],
   TIPP: [[0, 250, 'Die Sonnenfestung. Hier wartet der letzte Kolox der Glutwüste.', 'Die Sonnenfestung. Hier wartet der letzte Kolox der Glutwüste.'], [1060, 1200, 'Blitzt der Boden golden, folgt ein Sonnenstrahl.', 'Blitzt der Boden golden, folgt ein Sonnenstrahl.'], [5030, 5200, 'Gleich wartet Panzorr. Spring über die rollende Kugel.', 'Gleich wartet Panzorr. Spring über die rollende Kugel.']]
 });

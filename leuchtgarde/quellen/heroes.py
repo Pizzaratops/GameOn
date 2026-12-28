@@ -15,6 +15,12 @@ H['stecher']=dict(c='#6a5478',c2='#2a2040',g='#ff4a6a',wep='speer',helm='maske')
 H['brecher']=dict(c='#3e4a58',c2='#4a2030',g='#ff7a3a',wep='axt',helm='maske')
 H['schleuder']=dict(c='#3f5a58',c2='#1c3340',g='#ffb84a',wep='morgen',helm='angler')
 H['wirbler']=dict(c='#5a4680',c2='#2a1c4a',g='#d07aff',wep='gleve',helm='haube')
+# Böse Light Ranger: eigene Kristallfarbe, eigenes Metall, gebrochene Formen
+H['rost']=dict(c='#a4542a',c2='#4a3230',g='#7af0d0',wep='saege',helm='kessel',m='#8f7a68',böse=1)
+H['gift']=dict(c='#5cc42e',c2='#3a1c58',g='#e8ff3a',wep='sicheln',helm='viper',m='#4d4468',böse=1)
+H['blut']=dict(c='#8e1026',c2='#1c1420',g='#ff5a2a',wep='morgen',helm='bruch',m='#4a3e4c',böse=1)
+H['obsidian']=dict(c='#2a2440',c2='#0f0c1c',g='#c88aff',wep='splitter',helm='krone',m='#5a5080',böse=1)
+GROSS={'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
@@ -24,8 +30,8 @@ def falte(q,L,R):
         for a,b in zip(K[:-2],K[1:-1]): e=b-a; w=p-a; h=np.clip((w@e)/(e@e+1e-9),0,1); t|=((w-h[...,None]*e)**2).sum(-1)<.09
     return t
 def hero(k,p):
-    h=H[k]; big=1.32 if k=='brecher' else 1.13 if k=='bero' else .96 if k in('kaya','suri') else 1.
-    m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(STEEL,1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0),'falte':(dunkel(h['c2']),0)})
+    h=H[k]; big=GROSS.get(k,1.)
+    m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(h.get('m',STEEL),1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0),'falte':(dunkel(h['c2']),0)})
     m.feet=[]
     m.push((0,0,0),ry(p.get('turn',0))@rz(p.get('roll',0)))
     sg=(1,-1) # 1: Seite zum Betrachter
@@ -49,7 +55,7 @@ def hero(k,p):
     # Rumpf
     m.push((0,3,0),C); m.cap((0,0,0),(.2,8,0),4.2*big,5.2*big,'u'); 
     for y in (2.2,5): m.box((3.2,y,0),(1.6,1.1,3*big),'dm',r=.8)
-    m.ell((0,12.6,0),(6*big,6.6,8.6*big),'c'); m.cap((0,17.2,-5),(0,17.2,5),2.6,2.6,'c2')
+    m.ell((0,12.6,0),(6*big,6.6,8.6*big),'c'); beiwerk(m,k,big); m.cap((0,17.2,-5),(0,17.2,5),2.6,2.6,'c2')
     m.push((3.4*big,12.5,0),ry(pi/2)) # Brustpanzer, schräg und einseitig
     m.poly([(-8*big,5),(-3,6.6),(0,4.6),(3,6.6),(8*big,5),(7,-1),(3.4,-5),(0,-8),(-3.4,-5),(-7,-1)],0,4.6,'c',bev=3.4)
     m.poly([(-7.4*big,4.4),(-2.2,5.6),(1.6,-1),(-.6,-6.4),(-3.4,-4.2),(-6.4,-.8)],2.4,3.1,'m',bev=2); m.poly([(1.4,2.6),(3.4,.6),(1.8,-2.6),(-.4,-.4)],4.2,2.4,'g',bev=1.6); m.pop()
@@ -58,8 +64,8 @@ def hero(k,p):
     for j,(s,ln) in enumerate(((1,1.),(-1,.82))):
         cw=p.get('cloth',(.9,.25)); q=np.array((-4.2,17.5),F); L,Rr=[],[]; N=11
         for n in range(N):
-            a=cw[0]+cw[1]*2.2*np.sin(n*.85+j*1.2); e=v(-np.sin(a),-np.cos(a))[:2]; w_=(2.6+1.2*np.sin(n*.5))*(1 if n<N-1 else .1); nr=v(-e[1],e[0])[:2]
-            L.append(q+nr*w_); Rr.append(q-nr*w_); q=q+e*3.3*ln
+            a=cw[0]+cw[1]*2.2*np.sin(n*.85+j*1.2); e=v(-np.sin(a),-np.cos(a))[:2]; w_=(2.6+1.2*np.sin(n*.5))*LANG.get(k,(1,1))[1]*(1 if n<N-1 else .1); nr=v(-e[1],e[0])[:2]
+            L.append(q+nr*w_); Rr.append(q-nr*w_); q=q+e*3.3*ln*LANG.get(k,(1,1))[0]
         m.push((0,0,s*2.6)); m.poly(L+Rr[::-1],0,.9,'cloth',bev=1.2,pat=lambda q,L=np.array(L),Rr=np.array(Rr):falte(q,L,Rr),mat2='falte'); m.pop()
     m.cap((0,18,0),(1,21,0),2.6,2.6,'u')
     # Helm
@@ -71,13 +77,46 @@ def hero(k,p):
         a,o,el,eo=p['arms'][i]; A=sh[i]; B=A+d(a,o,s)*12; E=B+d(a+el,eo,s)*12
         fA,fB=v(np.cos(a),np.sin(a),.01),v(np.cos(a+el),np.sin(a+el),.01)
         m.push(A,frame(A,B,fA)); m.ell((0,-1,0),(4*big,4.6,4*big),'c'); m.cap((0,-2,0),(0,-11,0),3.2*big,2.7*big,'c'); m.box((0,-8,0),(3.1*big,.7,3.1*big),'g',r=.5)
-        if s==-1 or k in('bero','brecher'): m.push((0,1.6,s*2),rx(-s*.5)); m.poly([(-6,-4.6),(-6.4,1),(-2,5),(4,4.6),(7,0),(5,-5)],0,3.4*big,'m',bev=3); m.poly([(-3.4,-2),(-2,2.8),(3,2.4),(3.8,-2)],s*2.6,1.6,'c',bev=1.4); m.pop()
+        if s==-1 or k in('bero','brecher','rost','obsidian'): m.push((0,1.6,s*2),rx(-s*.5)); m.poly([(-6,-4.6),(-6.4,1),(-2,5),(4,4.6),(7,0),(5,-5)],0,3.4*big,'m',bev=3); m.poly([(-3.4,-2),(-2,2.8),(3,2.4),(3.8,-2)],s*2.6,1.6,'c',bev=1.4); m.pop()
         else: m.push((0,1.8,s*1.6),rx(-s*.6)); m.poly([(-5,-3.6),(-5.4,2),(0,4.2),(5.6,2),(5,-3.4),(0,-5.4)],0,2.8,'c',bev=2.4,pat=lambda q:np.abs(q[...,1]-np.abs(q[...,0])*.4+1.2)<.5,mat2='g'); m.pop()
         m.pop()
         m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-10,0),2.5*big,2.3*big,'u'); m.cap((0,-3,0),(0,-9.4,0),3.4*big,3*big,'c2'); m.push((-.4,-6,s*2.4)); m.poly([(-2.6,4.6),(2.4,5.4),(3.2,-2),(1.4,-4.6),(-2.4,-4)],0,1.9,'m',bev=1.6,pat=lambda q:np.abs(q[...,0]-.2)<.45,mat2='g'); m.pop(); m.ell((0,-12.6,0),(2.7*big,2.9*big,2.7*big),'u'); m.pop(); hands.append(E+unit(E-B)*.8)
     weapon(m,h['wep'],p,hands); m.pop(); return m
+LANG={'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
+def beiwerk(m,k,big):
+    if k=='rost': # Auspuffrohre am Rücken, Kristalle zum Verkauf am Gurt
+        for z,l in((3.4,11),(-3.4,8)): m.cap((-6,12,z),(-9.4,12+l,z),2.1,1.8,'m',pat=lambda q:np.mod(q[...,1],4)<.9,mat2='c2'); m.ell((-9.6,12.6+l,z),(2.3,1,2.3),'g')
+        for n,z in enumerate((-4,0,4)): m.push((5.6*big,5-n*.8,z),rz(.3*(n-1))); m.poly([(-1,2.4),(1,2.4),(1.7,0),(0,-3.4),(-1.7,0)],0,1.3,'g' if n%2 else 'w',bev=1); m.pop()
+    elif k=='gift': # Stachelkamm über dem Rücken
+        for n in range(4): m.push((-5.2,17-n*4.2,0),rz(.9+n*.16)); m.poly([(-1.6,0),(1.8,0),(.8,5.5),(-.6,10-n)],0,.9,'g' if n==0 else 'c2',bev=1); m.pop()
+    elif k=='blut': # hoher Kragen und Schulterdornen
+        for s in(1,-1):
+            m.push((-3.6,18,s*4.4),rx(s*.5)@rz(.25)); m.poly([(-3,-1),(3.4,-1),(2,7),(-4,10)],0,1.1,'c',bev=1.2); m.pop()
+            for n in range(2): m.cap((-1+n*3,18,s*8.4*big),(-3+n*3,25-n*2,s*12.5*big),1.6,.2,'m')
+    elif k=='obsidian': # Glassplitter wachsen aus Rücken und Schultern
+        for n,(x,y,z,a,l) in enumerate(((-5,14,4,.9,15),(-5,16,-4,.6,19),(-6,9,0,1.3,13),(-2,18,8,.25,11),(-2,18,-8,.2,12))): m.push((x,y,z),rz(a)); m.poly([(-1.9,0),(1.9,0),(2.5,l*.55),(0,l),(-1.7,l*.6)],0,1.3,'g' if n==2 else 'm',bev=1.6); m.pop()
 def helm(m,t):
     # Durchgehendes Visier als leuchtender Schlitz, Kamm je nach Tier
+    if t=='kessel': # Rost: Kesselhelm mit Nieten, Schlitz und Schornstein
+        m.cap((0,-3,0),(0,4,0),6,5.4,'c',pat=lambda q:np.sin(q[...,0]*1.7+q[...,1]*2.3)*np.sin(q[...,2]*1.9-q[...,1])>.55,mat2='c2'); m.ell((0,6.6,0),(6.2,2,6.2),'m'); m.cap((-2.6,7,2),(-3.6,13,2.4),1.7,1.5,'m'); m.ell((-3.7,13.4,2.4),(2,.9,2),'c2')
+        m.push((3.2,-.2,0)); m.box((0,0,0),(1.9,2,4.9),'vis',r=.8,pat=lambda q:np.abs(q[...,1])<.8,mat2='g'); m.pop()
+        for z in(-3.2,-1.1,1.1,3.2): m.box((5.6,-4.6,z),(.7,1.8,.5),'m',r=.3)
+        return
+    if t=='viper': # Giftgrün: gespreizte Haube, zwei Augen, Giftzähne
+        m.ell((0,0,0),(5.8,5,4.4),'c'); m.push((-2.4,0,0),ry(pi/2)); m.poly([(-3,9),(3,9),(9.4,3),(9,-5),(4,-9),(-4,-9),(-9,-5),(-9.4,3)],0,1.3,'c2',bev=1.8,pat=lambda q:np.abs(np.abs(q[...,0])-6+q[...,1]*.12)<.7,mat2='g'); m.pop()
+        m.poly([(-3,4),(4,4.6),(8,.6),(7.4,-1.6),(0,-1)],0,3.5,'c',bev=2)
+        for s in(1,-1): m.push((4.6,.8,s*3.1),rx(s*.3)); m.ell((0,0,0),(2.3,1,1),'g'); m.pop(); m.cap((6.4,-1.8,s*1.7),(6.8,-6.4,s*1.4),.85,.12,'w')
+        m.ell((2.2,-3.4,0),(3.6,2,3),'c2'); return
+    if t=='bruch': # Blutrot: derselbe Hammerkopf wie Kaya, eine Seite abgebrochen
+        m.ell((0,0,0),(5.7,5.9,5.1),'c'); m.push((1.6,2.6,0),rx(pi/2)); m.poly([(-3.4,-4.4),(-1,-5.8),(1.2,-3.9),(3.4,-5),(4.2,-3),(6.4,0),(4.2,3),(4,9),(1.4,12),(-3.6,10.6),(-3.6,3)],0,2.2,'c',bev=2); m.pop()
+        m.ell((3.8,2.6,9.4),(1.7,1.6,1.8),'g')
+        for a,l in((.5,13),(.95,10),(1.35,8)): m.push((-2.6,3.6,0),rz(a)); m.poly([(-1.7,0),(1.7,0),(.6,l*.7),(-1,l)],0,1.2,'m',bev=1.4); m.pop()
+        m.ell((1.4,-.8,0),(5,4,4.3),'vis',pat=lambda q:np.abs(q[...,1]+.6-q[...,2]*.34)<.8,mat2='g')
+        m.push((3.8,-3.8,0),ry(pi/2)); m.poly([(-3.8,1.4),(-1.8,.2),(-.6,1.6),(.8,.2),(3.8,1.4),(2.6,-1.8),(0,-3.4),(-2.6,-1.8)],0,2.4,'m',bev=1.4); m.pop(); return
+    if t=='krone': # Obsidian: glattes schwarzes Glas, Splitterkrone, ein senkrechter Lichtriss
+        m.ell((0,0,0),(5.6,6.4,5),'c2')
+        for n in range(7): a=n*2*pi/7+.3; m.push((np.cos(a)*3.6,3.6,np.sin(a)*3.6),ry(-a)@rz(-.32)); l=9+4*(n%2)+(5 if n in(2,5) else 0); m.poly([(-1.5,0),(1.5,0),(1.9,l*.5),(0,l),(-1.4,l*.55)],0,1,'m' if n%2 else 'g',bev=1.2); m.pop()
+        m.push((3.4,-.8,0),ry(pi/2)); m.poly([(-3.8,3.4),(0,5.4),(3.8,3.4),(3,-3),(0,-6),(-3,-3)],0,2.6,'vis',bev=2,pat=lambda q:np.abs(q[...,0]+.5*np.sin(q[...,1]*1.6))<.75,mat2='g'); m.pop(); return
     if t=='hammer':
         m.ell((0,0,0),(5.6,5.8,5),'c'); m.push((1.6,2.6,0),rx(pi/2)@rz(0)); m.poly([(-3.4,-9.4),(1.4,-10.4),(3.8,-8.4),(4.2,-3),(6.2,0),(4.2,3),(3.8,8.4),(1.4,10.4),(-3.4,9.4),(-3.6,3),(-3.6,-3)],0,2.1,'c',bev=2); m.pop()
         for s in(1,-1): m.ell((3.6,2.6,s*8.6),(1.6,1.5,1.7),'g')
@@ -115,7 +154,22 @@ def helm(m,t):
 def weapon(m,t,p,hd):
     w=p.get('w',[.5,0]); W=lambda a,o:d(a,o)
     def at(pos,a,o,tw=0): m.push(tuple(pos),frame((0,0,0),-W(a,o)*1,(np.cos(a),np.sin(a),0))@ry(tw)) # +y zeigt in Waffenrichtung
-    if t=='klingen':
+    if t=='saege': # Kreissägeblatt am Schaft
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-17,0),(0,24,0),1.3,1.3,'grip',pat=lambda q:np.mod(q[...,1],6)<1.2,mat2='m'); m.box((0,-18,0),(2.4,1.8,2.4),'m')
+        T=[]; 
+        for n in range(14): a=n*2*pi/14; T+=[(np.cos(a)*9.6,np.sin(a)*9.6),(np.cos(a+.1)*13.6,np.sin(a+.1)*13.6),(np.cos(a+.3)*10.2,np.sin(a+.3)*10.2)]
+        m.push((3,23,0)); m.poly(T,0,1.4,'m',bev=1.6,pat=lambda q:(np.abs(np.hypot(q[...,0],q[...,1])-7)<1.1)|(np.sin(q[...,0]*.8+2)*np.sin(q[...,1]*.9)>.6),mat2='c'); m.ell((0,0,0),(3.6,3.6,2.4),'m'); m.ell((0,0,0),(1.7,1.7,3.1),'g'); m.pop(); m.pop()
+    elif t=='sicheln': # zwei gebogene Sicheln, nach vorn gekrümmt
+        for i in(0,1):
+            at(hd[i],*w[i]); m.cap((0,-5,0),(0,7,0),1.05,1.05,'grip'); m.ell((0,-6,0),(1.5,1.5,1.5),'g')
+            bo=lambda r,a:(9+r*np.cos(a),16+r*np.sin(a)); U=np.linspace(0,1,14); a0,a1=3.93,.25; w_=lambda u:4.6*np.sin(pi*(.12+.88*u)**.8)+.2
+            m.poly([bo(12.7,a0+(a1-a0)*u) for u in U]+[bo(12.7-w_(u),a0+(a1-a0)*u) for u in U[::-1]],0,1.2,'w',bev=1.6)
+            m.poly([bo(12.3-w_(u)*.55,a0+(a1-a0)*u) for u in U[1:-1]]+[bo(12.3-w_(u)*.85,a0+(a1-a0)*u) for u in U[-2:0:-1]],0,1.45,'g',bev=.4); m.pop()
+    elif t=='splitter': # Lanze aus schwarzem Glas
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-26,0),(0,20,0),1,1,'c2',pat=lambda q:np.mod(q[...,1]+q[...,2],8)<1.2,mat2='g'); m.poly([(-1.8,18),(2,18),(5.4,26),(3,30),(4,38),(.4,50),(-1.4,36),(-4.6,31),(-2.6,25)],0,1.7,'m',bev=2.2); m.poly([(-.4,22),(.9,22),(1.6,32),(.5,43),(-.5,31)],0,2,'g',bev=.5)
+        for s in(1,-1): m.push((0,17,0),rz(s*1.1)); m.poly([(-1.2,0),(1.2,0),(0,9)],0,1,'m',bev=1); m.pop()
+        m.pop()
+    elif t=='klingen':
         for i in(0,1):
             at(hd[i],*w[i]); m.cap((0,-4.5,0),(0,3,0),1,1,'grip'); m.ell((0,-5.4,0),(1.4,1.4,1.4),'g'); m.poly([(-3,2.6),(4,3.6),(3.4,5),(-3.6,4.6)],0,1.7,'m',bev=1); m.poly([(-1.8,4.6),(1.6,4.6),(2.8,14),(5.6,23),(10,31),(2.6,26.5),(-.8,17)],0,1.1,'w',bev=1.5); m.poly([(.9,6),(1.7,6),(3.2,15),(5.8,23),(8,27.6),(3.8,22),(1.8,14)],0,1.25,'g',bev=.5); m.pop()
     elif t=='speer':
