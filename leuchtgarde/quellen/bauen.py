@@ -2,9 +2,10 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste
+import heroes, posen, kolox, kulisse, wueste, prisma
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
 RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika'}; Z.update(rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
+PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
 FOE=('idle','run','a','c','l','luft','hurt','ko')
 def fig(a):
     k,anim,i,p,mode=a; z=Z.get(k,1.35); m=heroes.hero(k,p); im=m.render(yaw=.62,pitch=.08,zoom=z); ox,Y1=im.info['o']; cam=rx(.08)@ry(-.62)
@@ -17,7 +18,7 @@ def hai(a):
     n,kw,zoom=a; im=kolox.hai(**kw).render(yaw=.5,pitch=.2,zoom=zoom); return trim(im,*im.info['o'])
 def qual(t): im=kolox.qualle(t).render(yaw=.5,pitch=.1,zoom=1.15); return trim(im,*im.info['o'])
 def tier(a):
-    fn,kw,yaw,pitch,zoom=a; im=getattr(kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
+    fn,kw,yaw,pitch,zoom=a; im=getattr(prisma if fn in PRISMA else kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
 def tiere():
     """Alle Tiere und Kolox: (Blatt, Ablauf, (Zeichner, Werte, Drehung, Neigung, Größe))"""
     L=[]; f=lambda w:float(w) if isinstance(w,(np.floating,int)) and not isinstance(w,bool) else w; N=8; S8=np.arange(N)*2*np.pi/N; S12=np.arange(12)*np.pi/6
@@ -42,6 +43,14 @@ def tiere():
     kolox_('kaefer',lauf,(H(-1,-.04),H(0,0),H(1,.1)),dict(hieb=-1,neig=-.12,flug=.35),{'flug':[dict(neig=.12,flug=w) for w in(.35,.7,1.,.9,.8,.9)]},.55,.22,1.3,'befallen')
     kolox_('guertel',lauf,(H(-1,.2),H(0,0),H(1,-.04)),H(0,-.12),{},.55,.2,1.35,'befallen')
     for t in np.arange(8)*2*np.pi/80: A('guertel','rolle','guertel',dict(rolle=t,befallen=True),.3,.1,1.35)
+    kolox_('hirsch',lauf,(H(-1,.1),H(0,0),H(1,-.06)),H(.7,-.1),{},.55,.16,1.2,'befallen')
+    kolox_('libelle',lambda t:dict(schlag=t),(dict(tilt=.6,schlag=.4,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.7,schlag=1.5,klaue=1.)),dict(tilt=-.16,schlag=-.8,klaue=.3),{},.6,.34,1.2,'befallen','swim')
+    kolox_('chamaeleon',lauf,(H(-1,.04),H(0,0),H(1,-.03,maul=1.)),H(.4,-.1,maul=.5),{'zunge':[H(1,0,maul=w) for w in(.4,.8,1.)]},.55,.16,1.25,'befallen')
+    kolox_('baer',lauf,(H(-1,0),H(0,0),H(1,0)),H(.5,-.1),{},.55,.18,1.3,'befallen')
+    kolox_('eule',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.55,.24,1.25,'befallen','swim')
+    for t in S8: A('tiere3','spinne','spinne',dict(t=t+.01),.45,.15,1.2); A('tiere3','falter','falter',dict(t=t),.5,.2,1.2); A('tiere3','golem','golem',dict(t=t+.01),.5,.1,1.1); A('tiere3','linse','linse',dict(t=t/6),.5,.1,1.15); A('tiere3','wolf','wolf',dict(t=t+.01),.45,.12,1.2)
+    for w in(.35,.7,1.): A('tiere3','spinneA','spinne',dict(t=0,auf=w),.45,.15,1.2); A('tiere3','falterA','falter',dict(t=0,auf=w),.5,.2,1.2); A('tiere3','linseA','linse',dict(t=0,auf=w),.5,.1,1.15); A('tiere3','wolfA','wolf',dict(t=0,auf=w),.45,.12,1.2)
+    for w in(0,-.35,-.7,-1.,-.2,.5,1.): A('tiere3','golemA','golem',dict(t=0,auf=w),.5,.1,1.1)
     for t in S8: A('tiere','krebs','krebs',dict(t=t),.5,.16,1.25)
     for w in(-.4,-.8,-1): A('tiere','krebsA','krebs',dict(t=0,schere=w),.5,.16,1.25)
     for w in(0,1): A('tiere','krebsB','krebs',dict(t=0,schere=w),.5,.16,1.25)
@@ -82,7 +91,7 @@ def riesen():
     for n,T in(('block',(.4,.8,1)),('hurt',(1,.65,.3)),('jump',(.4,.8,1)),('spei',(.4,.8,1)),('ko',(.12,.3,.5,.75,1)),('win',(.4,.8,1,.97))): k=[kw for q,kw in L if q==n][0]; E+=[(n,m(ST,k,t)) for t in T]
     return E
 def riese(a):
-    n,k,kw=a; z={'abyssar':.86,'solkaron':.84}.get(k,.9); im=getattr(wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
+    n,k,kw=a; z={'abyssar':.86,'solkaron':.84,'luminar':.84,'umbragor':.88}.get(k,.9); im=getattr(prisma if k in('luminar','umbragor') else wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
     if n=='jump': y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
@@ -100,7 +109,7 @@ if __name__=='__main__':
     will=lambda n:not nur or n in nur
     def sichern(): open(js,'w').write('/* Von quellen/bauen.py erzeugt. Je Bild: x, y, Breite, Höhe, Fußpunkt x, Fußpunkt y, in Spielpunkten */\nconst BILDER='+json.dumps(T,separators=(',',':'))+';\n')
     with Pool() as ex:
-        for k in ('abyssar','grimm','solkaron','duerr'):
+        for k in ('abyssar','grimm','solkaron','duerr','luminar','umbragor'):
             if not will(k): continue
             J=riesen(); T[k]={}
             for j,p in zip(J,sheet(k,list(ex.map(riese,[(n,k,kw) for n,kw in J])))): T[k].setdefault(j[0],[]).append(p)
@@ -113,7 +122,7 @@ if __name__=='__main__':
             sichern()
         for k,ref in RANGER.items():
             if not will(k): continue
-            A=posen.ablauf(k,ref); A={n:f for n,f in A.items() if n in(('idle','a','win') if k=='obsidian' else ('idle','run','a','b','c','l','luft','dash','hurt','win','knie'))}
+            A=posen.ablauf(k,ref); A={n:f for n,f in A.items() if n in('idle','run','a','b','c','l','luft','dash','hurt','win','knie')}
             jobs=[(k,n,i,p,m) for n,f in A.items() for i,(p,m) in enumerate(f)]; pos=sheet(k,list(ex.map(fig,jobs))); T[k]={}
             for j,p in zip(jobs,pos): T[k].setdefault(j[1],[]).append(p)
             sichern()
@@ -128,7 +137,10 @@ if __name__=='__main__':
         if will('qualle'): T['qualle']={'idle':sheet('qualle',list(ex.map(qual,[t*np.pi/6 for t in range(12)])))}
         if will('teile'): P=list(ex.map(kulisse.prop,kulisse.PROPS)); T['teile']=dict(zip(kulisse.PROPS,sheet('teile',[trim(im,*o) for im,o in P])))
         if will('teile2'): P=list(ex.map(wueste.prop,wueste.PROPS)); T['teile2']=dict(zip(wueste.PROPS,sheet('teile2',[trim(im,*o) for im,o in P])))
+        if will('teile3'): P=list(ex.map(prisma.prop,prisma.PROPS)); T['teile3']=dict(zip(prisma.PROPS,sheet('teile3',[trim(im,*o) for im,o in P])))
+        if will('prisma'): list(ex.map(prisma.welten,[OUT]*5,range(11,16)))
         if will('wueste'): list(ex.map(wueste.welten,[OUT]*5,range(6,11)))
+    if will('prismatisch') or not nur: [prisma.prismatisch(OUT,k) for k in REF]
     if will('sandig') or not nur: [wueste.sandig(OUT,k) for k in REF]
     if will('kulisse'): kulisse.ebenen(OUT)
     sichern()

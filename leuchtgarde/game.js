@@ -13,7 +13,8 @@ const HELD = {
   bero: { name: 'BERO', waffe: 'Streitaxt', art: 'Langsam, bricht Deckung', c: '#ffc24a', g: '#5ae8ff', v: 2.1, weit: 90, hint: 12, R: 88, dick: 20, zeit: [10, 3, 7, 12], dmg: [20, 22, 34], kraft: 'Beben' },
   suri: { name: 'SURI', waffe: 'Doppelgleve', art: 'Wirbelt durch die Luft', c: '#f4fbff', g: '#52ff9e', v: 2.9, weit: 94, hint: 30, R: 92, dick: 11, zeit: [4, 2, 5, 6], dmg: [9, 10, 16], kraft: 'Glevenflug' }
 };
-const TEAM = Object.keys(HELD);
+const TEAM = Object.keys(HELD); // die fünf vom Anfang; bekehrte Ranger kommen in region3.js dazu
+const team = () => [...TEAM, ...Object.keys(VERB).filter(k => istFrei(VERB[k]))];
 const ART = { // h: Trefferhöhe, fest: bleibt am Platz und zählt nicht für Wellen, tier: Bild aus tiere.png
   fahl: { name: 'Fahlklinge', hp: 62, v: 1.5, nah: 66, weit: 80, wind: 26, hit: 7, rec: 30, dmg: 9 },
   stecher: { name: 'Fahlstecher', hp: 54, v: 1.35, nah: 104, weit: 112, wind: 32, hit: 7, rec: 34, dmg: 11 },
@@ -43,7 +44,7 @@ function ebene(n) { V = LEVEL[n]; ({ LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, 
 // Jede Figur ruft die Maschine ihres Tieres: Kaya Hammrak, Ren Fangor, Mika Narvox, Bero Krabrok, Suri Mantaris, in der Wüste zuerst die Maschine aus Region 2
 const befreit = {}, istFrei = n => !!befreit[n] || +Ton.lies('lg-zeit' + n, 0) > 0;
 const region = n => Math.ceil(n / 5), kolox = n => HELD[TEAM[(n - 1) % 5]]; // jede Figur hat je Region eine Maschine
-const rufbar = () => { const n = TEAM.indexOf(G.held) + 1; for (const i of V.n > 5 ? [n + 5, n] : [n, n + 5]) if (istFrei(i)) return i; for (let i = 10; i > 0; i--) if (istFrei(i)) return i; return 0; };
+const rufbar = () => { const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = 15; i > 0; i--) if (istFrei(i)) return i; return 0; };
 
 /* ---------- Bilder ---------- */
 const IMG = {}, FARB = new Map(), HD = 2; // Bilder haben zwei Bildpunkte je Spielpunkt, BILDER rechnet in Spielpunkten
@@ -132,15 +133,15 @@ function start(k, ab = 0, mit = null) { const n = V.n; mitBildern(brauchtLevel(n
 function los_geht(k, ab, mit) {
   const alt = ab && G.stand;
   Object.assign(G, { menu: false, an: true, boe: 0, t: 0, zeit: alt ? alt.zeit : 0, stopp: 0, wackel: 0, fx: [], foes: [], shots: [], items: [], boss: null, lock: null, kampf: alt ? alt.kampf : 0, serie: 0, serieT: 0, besiegt: alt ? alt.besiegt : 0, ko: alt ? alt.ko : 0, msgT: 0, energie: alt ? alt.energie : mit ? mit.energie : 50, duell: null, cut: null, camx: 0, camy: 0, blitz: 0, blase: [], waffe: alt ? alt.waffe && { ...alt.waffe } : mit && mit.waffe, perle: null, feuer: 0 });
-  G.hp = Object.fromEntries(TEAM.map(n => [n, 100])); G.held = k;
+  G.hp = Object.fromEntries(team().map(n => [n, 100])); G.held = k;
   const x = alt ? alt.x : 90;
   G.held2 = G.koop ? G.held2 && G.held2 !== k ? G.held2 : TEAM.find(n => n !== k) : null; TRUPP = (G.koop ? [k, G.held2] : [k]).map((held, i) => ({ i, held, x: x - i * 44, y: GY, vx: 0, vy: 0, f: 1, boden: true, st: 'frei', t: 0, inv: 0, dashCd: 0, wCd: 0, spruenge: 0, safe: x - i * 44, anim: i * 20, luft: 0, sprungP: 0 })); P = null; dran(TRUPP[0]);
   Object.assign(G, { lupe: 0, lupeN: 0, stil: 0, stilT: 0, stilArt: [], bestRang: 0, teamCd: 0, anker: hat('anker') ? 1 : 0 });
   G.dinge = DINGE.filter(d => d[0] > x).map(([dx, y, k, i]) => ({ x: dx, y: y || GY, k, i })); G.lose = LOSE.filter(l => l[0] > x + 100).map(l => [...l]);
-  G.plat = PLAT.map(([px, y, k, m, achse]) => ({ x: px, x0: px, y, y0: y, k, w: k.endsWith('2') ? 34 : 48, m: m === 'b' ? 0 : m || 0, morsch: m === 'b', last: 0, hoch: achse === 'y', dx: 0 })); G.feder = FEDER.map(x => ({ x, t: 0 })); G.gefahr = GEFAHR.map(([k, x, v]) => ({ k, x, v: v || 0, t: 0, y: 8, st: 0 }));
+  G.plat = PLAT.map(([px, y, k, m, achse]) => ({ x: px, x0: px, y, y0: y, k, w: k.endsWith('2') ? 34 : 48, m: m === 'b' || m === 'l' ? 0 : m || 0, morsch: m === 'b', licht: m === 'l' ? 1 + (achse || 0) : 0, last: 0, hoch: achse === 'y', dx: 0 })); G.feder = FEDER.map(x => ({ x, t: 0 })); G.gefahr = GEFAHR.map(([k, x, v]) => ({ k, x, v: v || 0, t: 0, y: 8, st: 0 }));
   if (!alt) G.stand = { x: 90, kampf: 0, zeit: 0, besiegt: 0, ko: 0, energie: G.energie, waffe: G.waffe && { ...G.waffe } };
   G.camx = klemm(x - 180, 0, LEN - W); schliess(); sag(''); serieZeig(); wer(); Ton.musik(V.musik);
-  if (!alt) { G.cut = { k: 'wandel', t: 0 }; Ton.spiel('wandel'); } else sag('Weiter geht es', 'Alle fünf sind wieder dabei');
+  if (!alt) { G.cut = { k: 'wandel', t: 0 }; Ton.spiel('wandel'); } else sag('Weiter geht es', 'Alle sind wieder dabei');
 }
 function sichern(x, welle = 0) { G.stand = { x, welle, kampf: G.kampf, zeit: G.zeit, besiegt: G.besiegt, ko: G.ko, energie: Math.max(50, G.energie), waffe: G.waffe && { ...G.waffe } }; }
 function sag(a, b = '') { const m = $('msg'); m.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; m.append(s); } G.msgT = 130; }
@@ -153,13 +154,13 @@ const serieZeig = () => { const r = G.duell ? 0 : rang(), e = $('serie'); if (G.
 
 function funken(x, y, c, n = 8, v = 3) { for (let i = 0; i < n; i++) { const a = rnd(0, 2 * PI), s = rnd(.4, 1) * v; G.fx.push({ k: 'p', x, y, vx: cos(a) * s, vy: sin(a) * s - .5, c: i % 3 ? c : '#ffffff', t: 0, T: rnd(12, 26), g: .1, s: i % 4 ? 2 : 3 }); } }
 function stern(x, y, c, R = 15) { G.fx.push({ k: 'stern', x, y, c, R, t: 0, T: 9 }); }
-function staub(x, y, n = 4) { for (let i = 0; i < n; i++) G.fx.push({ k: 'p', x: x + rnd(-12, 12), y: y - 1, vx: rnd(-1, 1), vy: rnd(-.8, -.1), c: V.n > 5 ? '#e8c890' : '#8fb6c8', t: 0, T: rnd(12, 22), g: -.01, s: 2 }); }
+function staub(x, y, n = 4) { for (let i = 0; i < n; i++) G.fx.push({ k: 'p', x: x + rnd(-12, 12), y: y - 1, vx: rnd(-1, 1), vy: rnd(-.8, -.1), c: ['#8fb6c8', '#e8c890', '#d8c8ff'][region(V.n) - 1], t: 0, T: rnd(12, 22), g: -.01, s: 2 }); }
 const wackel = n => { if (!RUHIG) G.wackel = Math.max(G.wackel, n); };
 
 /* ---------- Boden und Bewegung ---------- */
 const grund = x => SEG.some(s => x > s[0] && x < s[1]);
 function falle(e, durch = false) { // Schwerkraft, Boden, Plattformen von oben
-  e.vy = Math.min(e.vy + .42, 9); const alt = e.y; e.y += e.vy; const war = e.boden; e.boden = false; e.pf = null; if (e.vy < 0) return;
+  e.vy = Math.min(e.vy + (V.leicht && TRUPP.includes(e) ? .25 : .42), 9); const alt = e.y; e.y += e.vy; const war = e.boden; e.boden = false; e.pf = null; if (e.vy < 0) return;
   if (!durch) for (const p of G.plat) if (!p.weg && abs(e.x - p.x) < p.w + 8 && alt <= p.y + 3 && e.y >= p.y) { e.y = p.y; e.vy = 0; e.boden = true; e.pf = p; break; }
   if (!e.boden && e.y >= GY && alt <= GY + 8 && (!TRUPP.includes(e) && !e.los || grund(e.x))) // Gegnerwellen laufen auch vom Rand herein, wo die Straße fehlt
     { e.y = GY; e.vy = 0; e.boden = true; }
@@ -219,6 +220,7 @@ function gegnerTreffer(e, dmg, o) {
   if (e.hp <= 0) { e.vx = r * 3.6; e.vy = -4.4; sterbe(e); return true; }
   if (A.stark) { if (o.bricht || o.kraft) { e.riss = (e.riss || 0) + (o.kraft ? 2 : 1); if (e.riss >= 2 && !e.offen) { e.riss = 0; e.offen = 130; e.st = 'weh'; e.t = 0; e.T = 100; sag('Deckung gebrochen!'); wackel(4); } } e.vx = r * .8; return true; }
   if (A.fest || o.fern) return true;
+  if (A.zaeh && !o.heb && !o.kraft && !o.bricht) { e.vx = r * .6; return true; }
   if (e.k === 'krebs') { e.st = 'um'; e.t = 0; e.T = 120; e.vx = r * 2.4; e.vy = -3.6; e.boden = false; return true; }
   if (e.flug) { e.vx = r * 3; e.vy = -.6; e.st = 'weh'; e.t = 0; e.T = 20; return true; }
   e.st = o.heb ? 'fliegt' : 'weh'; e.t = 0; e.T = 20; e.vx = r * (o.stoss || 2); if (o.heb) { e.vy = -4.6; e.boden = false; }
@@ -266,7 +268,7 @@ function aua(dmg, vonX, wucht = 2.6) {
   return true;
 }
 function wechsel(zwang) {
-  const alt = G.held, i = TEAM.indexOf(alt), angriff = !zwang && G.teamCd <= 0; for (let n = 1; n <= 5; n++) { const k = TEAM[(i + n) % 5]; if (G.hp[k] > 0 && !besetzt(k)) { if (k === alt) return false; G.held = P.held = k; break; } if (n === 5) return false; }
+  const alt = G.held, alle = Object.keys(G.hp), i = alle.indexOf(alt), angriff = !zwang && G.teamCd <= 0; for (let n = 1; n <= alle.length; n++) { const k = alle[(i + n) % alle.length]; if (G.hp[k] > 0 && !besetzt(k)) { if (k === alt) return false; G.held = P.held = k; break; } if (n === alle.length) return false; }
   P.st = 'frei'; P.t = 0; P.inv = zwang ? 90 : Math.max(P.inv, 18); P.wCd = 18; P.weiss = zwang ? 9 : 4; if (!P.i) wer(); Ton.spiel('wechsel');
   if (angriff) { // Team-Angriff: die alte Figur springt ab, die neue mit einem Schlag herein
     G.teamCd = 210 - 50 * hat('team'); P.st = 'team'; P.opfer = new Set(); P.vy = -4.4; P.boden = false; P.pf = null; P.salto = 0; G.fx.push({ k: 'abgang', n: alt, x: P.x, y: P.y, vx: -P.f * 4.5, vy: -7.5, g: .3, f: P.f, t: 0, T: 34 });
@@ -297,7 +299,7 @@ function rufBild() {
   } else { // rauscht quer über den Bildschirm
     const y = c.b === 'hai' ? GY - 70 : c.b === 'narwal' ? GY - 96 : 62, k = klemm((t - 14) / 74, 0, 1), x = cx + W / 2 + f * (k - .5) * (W + 460); strich(20, 22, 200);
     for (let i = 1; i < 5; i++) bild(c.b, r, x - f * i * 26, y, f, .3 - i * .05, g); bild(c.b, r, x, y, f);
-    if (c.b === 'rochen' || c.b === 'geier') for (let i = 0; i < 9; i++) { const lx = cx + 30 + i * 54, an = f > 0 ? lx < x : lx > x; if (an && t < 100) { C.fillStyle = g; C.fillRect(lx - 7, y, 14, GY - y); C.fillStyle = '#ffffff'; C.fillRect(lx - 3, y, 6, GY - y); } }
+    if (['rochen', 'geier', 'eule', 'libelle'].includes(c.b)) for (let i = 0; i < 9; i++) { const lx = cx + 30 + i * 54, an = f > 0 ? lx < x : lx > x; if (an && t < 100) { C.fillStyle = g; C.fillRect(lx - 7, y, 14, GY - y); C.fillStyle = '#ffffff'; C.fillRect(lx - 3, y, 6, GY - y); } }
     else for (let i = 0; i < 60; i++) { const q = x - f * (90 + i * 6), R = c.b === 'narwal' ? 34 : 22; C.fillStyle = i % 3 ? g : '#ffffff'; C.fillRect(Math.round(q), Math.round(y + sin(i * .4 + t * .5) * R * (1 - i / 80)), 4, 3); }
   }
 }
@@ -307,7 +309,8 @@ function kraft() {
 }
 function kraftTick() {
   const h = HELD[G.held], t = ++P.t, o = { kraft: 1, stoss: 3.2, opfer: P.opfer }; P.inv = Math.max(P.inv, 4); P.vx *= .8;
-  if (G.held === 'kaya') { // Sternenwirbel: rundum
+  if (KRAFT3[G.held]) KRAFT3[G.held](t, o, h);
+  else if (G.held === 'kaya') { // Sternenwirbel: rundum
     P.bildK = ['a', Math.floor(t / 4) % 3]; if (t % 6 === 1) { P.f *= -1; G.fx.push({ k: 'spur', e: P, dx: 0, dy: -66, R: 112, a0: 0, a1: 330, sy: .34, th: 17, col: h.g, f: P.f, t: 0, T: 9 }); Ton.spiel('schwung'); }
     if (t % 12 === 6) { P.opfer.clear(); treffe([P.x - 118, P.y - 130, P.x + 118, P.y], 13, { ...o, heb: t > 40 }); } if (!P.boden) P.vy = Math.min(P.vy, 1); P.vx = (halt.right ? 1.6 : 0) - (halt.left ? 1.6 : 0); if (t > 52) P.st = 'frei';
   } else if (G.held === 'ren') { // Blitzschnitt: durch alle hindurch
@@ -348,7 +351,7 @@ function heldTick() {
   if (P.y > 380) { G.hp[G.held] = Math.max(0, G.hp[G.held] - 14); Ton.spiel('aua'); { const q = TRUPP.find(q => q !== P && wach(q) && q.boden && !q.pf); P.x = q && abs(P.safe - q.x) > 200 ? q.safe : P.safe; } P.y = GY; P.vx = P.vy = 0; P.st = 'frei'; P.inv = 90; P.boden = true; G.fx.push({ k: 'saeule', x: P.x, y: P.y, c: h.g, t: 0, T: 18 }); if (G.hp[G.held] <= 0) { G.ko++; P.st = 'ko'; P.t = 0; } }
   for (const q of G.feder) { if (q.t > 0) q.t--; if (abs(P.x - q.x) < 25 && P.vy >= 0 && P.y >= GY - 15 && P.y <= GY + 6 && P.st !== 'ko' && P.st !== 'dash') { q.t = 18; P.vy = -11.4; P.boden = false; P.y = GY - 16; P.gesprungen = false; P.spruenge = 1; P.luft = 9; if (P.st === 'schlag') P.st = 'frei'; Ton.spiel('feder'); staub(P.x, GY, 6); } }
   rand();
-  if (P === TRUPP[0] || TRUPP[0].raus) for (const k of TEAM) if (k !== G.held && !besetzt(k) && G.hp[k] > 0 && G.hp[k] < 70 + 15 * hat('bank')) G.hp[k] = Math.min(70 + 15 * hat('bank'), G.hp[k] + .025 * (1 + hat('bank')));
+  if (P === TRUPP[0] || TRUPP[0].raus) for (const k in G.hp) if (k !== G.held && !besetzt(k) && G.hp[k] > 0 && G.hp[k] < 70 + 15 * hat('bank')) G.hp[k] = Math.min(70 + 15 * hat('bank'), G.hp[k] + .025 * (1 + hat('bank')));
 }
 function rand() { const a = G.lock ? G.lock[0] + 20 : 24, b = G.lock ? G.lock[1] - 20 : LEN - 24; P.x = klemm(P.x, a, b); if (TRUPP.length > 1 && !TRUPP.some(p => p.raus)) P.x = klemm(P.x, Math.max(a, G.camx + 18), Math.min(b, G.camx + W - 18)); }
 
@@ -356,6 +359,7 @@ function rand() { const a = G.lock ? G.lock[0] + 20 : 24, b = G.lock ? G.lock[1]
 const PEND = [-46, 196]; // Aufhängung und Kettenlänge der Anker
 const pendel = g => { const a = sin(G.zeit * .031 + g.v) * .95; return [g.x + sin(a) * PEND[1], PEND[0] + cos(a) * PEND[1], a]; };
 function gefahrTick() {
+  for (const p of G.plat) if (p.licht) { p.zeit = (G.zeit + p.licht) % 270; const w = p.zeit > 176 ? 1 : 0; if (w && !p.weg) for (const q of TRUPP) if (q.pf === p) q.pf = null; p.weg = w; } // Lichtbrücken verlöschen im Takt
   for (const p of G.plat) if (p.morsch) { if (p.weg) { if (--p.weg === 0) { p.y = p.y0; p.last = 0; } } else if (p.last) { if (++p.last > 34) { p.y += (p.last - 34) * .3; if (p.last > 52) { p.weg = 170; Ton.spiel('klirrtopf'); for (const q of TRUPP) if (q.pf === p) q.pf = null; } } } else if (TRUPP.some(q => q.pf === p)) { p.last = 1; staub(p.x, p.y + 8, 5); } }
   if (V.sturm) fuerAlle((p) => boeen(p === TRUPP[0])); for (const p of TRUPP) if (p.imSand > 0) p.imSand--; else p.sinkt = 0;
   for (const g of G.gefahr) {
@@ -368,8 +372,8 @@ function gefahrTick() {
 function gefahrBild(cx) {
   for (const g of G.gefahr || []) {
     if (abs(g.x - cx - 240) > 460) continue;
-    if (GEFAHR2[g.k]) { gefahr2Bild(g); continue; }
-    if (g.k === 'zapfen' && g.st < 3) zapfenBild(g.x + (g.st === 1 ? (g.t % 4 < 2 ? -1 : 1) : 0), g.y);
+    if (GEFAHR2[g.k]) { gefahr2Bild(g); gefahr3Bild(g); continue; }
+    if (g.k === 'zapfen' && g.st < 3) { const x = g.x + (g.st === 1 ? (g.t % 4 < 2 ? -1 : 1) : 0); V.n === 13 ? teil('kronleuchter', x, g.y - 30) : zapfenBild(x, g.y); }
     if (g.k === 'pendel') { const [x, y, a] = pendel(g); for (let i = 0; i < 24; i++) { const k = i / 24, px = Math.round(g.x + (x - g.x) * k), py = Math.round(PEND[0] + (y - PEND[0]) * k); C.fillStyle = i % 2 ? '#8a98ac' : '#414c60'; C.fillRect(px - 2, py - 3, i % 2 ? 3 : 5, 8); } C.save(); C.translate(Math.round(x), Math.round(y)); C.rotate(-a); const r = TEIL.anker; zb(C, IMG.teile, r[0], r[1], r[2], r[3], -r[4], -r[5] + 9, r[2], r[3]); C.restore(); }
     if (g.k === 'geysir') { teil('riss', g.x, GY + 4); const t = g.t; if (t > 120 && t < 162 && t % 6 < 3) { C.fillStyle = '#ffb030'; for (let i = 0; i < 5; i++) C.fillRect(g.x - 14 + i * 6, GY - 8 - (t + i * 7) % 20, 3, 4); } if (t > 160 && t < 208) { const h = 150 * Math.min(1, (t - 160) / 8, (208 - t) / 8); for (const [w, c] of [[17, '#d83a10'], [12, '#ff7a1a'], [7, '#ffc040'], [3, '#fff4c0']]) for (let y = 0; y < h; y += 6) { const q = w * (.8 + .3 * sin(y * .2 + t * .9)); C.fillStyle = c; C.fillRect(Math.round(g.x - q + sin(y * .1 + t * .4) * 3), Math.round(GY - y - 6), Math.round(2 * q), 6); } } }
   }
@@ -451,7 +455,7 @@ const EIGEN = {
 };
 function gegnerBild(e) {
   if (ART[e.k].ranger) return rangerBild(e);
-  if (ART[e.k].tier === 2) return tier2Bild(e);
+  if (ART[e.k].tier === 2) return tier2Bild(e); if (ART[e.k].tier === 3) return tier3Bild(e);
   if (ART[e.k].tier) { const T = BILDER.tiere; if (e.k === 'igel') return e.st === 'holt' ? hin(T.igelA, e.t, 27) : e.st === 'bombe' ? T.igelA[3] : zyk(T.igel, e.anim, 28); if (e.k === 'manta') return zyk(T.manta, e.anim, 36); if (e.k === 'krebs') return e.st === 'holt' ? hin(T.krebsA, e.t, 9) : e.st === 'haut' || e.st === 'ruht' && e.t < 10 ? hin(T.krebsB, e.st === 'ruht' ? 9 : e.t, 4) : abs(e.vx) > .3 || e.st === 'um' ? zyk(T.krebs, e.anim, 16) : T.krebs[0]; if (e.k === 'stern') return zyk(T.stern, e.roll || 0, PI * .4); if (e.k === 'fass') return e.st === 'holt' && e.t > 8 || e.st === 'ruht' ? hin(T.fassA, e.st === 'ruht' ? 9 : e.t - 8, 9) : abs(e.vx) > .2 ? zyk(T.fass, e.anim, 24) : T.fass[0]; if (e.k === 'mine') return zyk(T.mine, e.anim, 40); if (e.k === 'pferd') return e.st === 'holt' ? hin(T.pferdA, e.t, 9) : zyk(T.pferd, e.anim, 28); if (e.k === 'muraene') return T.muraene[e.st === 'haut' ? klemm(Math.floor(e.t < 40 ? e.t / 2 : (52 - e.t) / 3), 0, 3) : 0]; return T.schnecke[e.st === 'holt' ? klemm(Math.floor(e.t / 6), 0, 3) : e.st === 'ruht' ? klemm(3 - Math.floor(e.t / 4), 0, 3) : 0]; }
   const B = BILDER[e.k], A = ART[e.k]; if (e.flug) return zyk(B.idle, e.anim, 48);
   if (e.st === 'tot' || e.st === 'fliegt') return e.boden && e.t > 3 ? B.ko[3] : e.t < 5 ? B.hurt[0] : B.ko[Math.min(2, Math.floor((e.t - 5) / 6))]; if (e.st === 'liegt') return B.ko[3];
@@ -461,17 +465,18 @@ function gegnerBild(e) {
 }
 
 /* ---------- Kampfplätze ---------- */
+const FAHL = () => ['Die Fahle Flut', 'Die Fahle Dürre', 'Die Fahle Leere'][region(V.n) - 1];
 function kampfTick() {
   const K = KAMPF[G.kampf]; if (G.lose.length && G.lose[0][0] < G.camx + W + 30) { const [x, k, y, last] = G.lose.shift(); const e = neuerGegner(k, x, y || (ART[k].flug ? 100 : GY)); e.los = 1; e.last = last; if (ART[k].fest) e.da = k !== 'muraene' && !ART[k].grab; }
   const vorn = Math.max(...TRUPP.filter(p => !p.raus).map(p => p.x)), hinten = Math.min(...TRUPP.filter(p => !p.raus).map(p => p.x));
-  if (!G.lock && K && vorn > K.x + 170 && hinten > K.x + 24) { G.lock = [K.x, K.x + K.b]; G.welle = G.stand?.kampf === G.kampf && G.stand.welle || 0; G.pause = 20; sag('Achtung!', V.n > 5 ? 'Die Fahle Dürre greift an' : 'Die Fahle Flut greift an'); }
+  if (!G.lock && K && vorn > K.x + 170 && hinten > K.x + 24) { G.lock = [K.x, K.x + K.b]; G.welle = G.stand?.kampf === G.kampf && G.stand.welle || 0; G.pause = 20; sag('Achtung!', FAHL() + ' greift an'); }
   if (G.lock && K && !G.boss && !G.foes.some(e => e.st !== 'tot' && !e.los) && --G.pause < 0) {
     if (G.welle < K.w.length) { K.w[G.welle].forEach((s, i) => { const [k, r] = s.split(' '); neuerGegner(k, r === 'l' ? G.lock[0] - 30 - i * 40 : G.lock[1] + 30 + i * 40, ART[k].flug ? 90 : GY); if (k === 'brecher') sag('Schildbrecher', 'Seine Axt deckt ihn. Bero bricht die Deckung.'); if (ART[k].ranger) rangerKommt(G.foes.at(-1)); }); G.welle++; G.pause = 40; }
     else { G.lock = null; G.kampf++; sichern(P.x); sag('Weiter!', 'Zwischenstand gesichert'); G.pfeil = 200; Ton.spiel('gut'); }
   }
   if (!G.boss && !G.lock && vorn > BOSSX + 90 && hinten > BOSSX + 24 && G.kampf >= KAMPF.length) {
     sichern(BOSSX - 160); G.lock = [BOSSX, BOSSX + W]; G.foes = G.foes.filter(e => e.st === 'tot'); G.shots = [];
-    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, V.n > 5 ? 'Die Fahle Dürre hat den Kolox im Griff' : 'Die Fahle Flut hat den Kolox im Griff');
+    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, FAHL() + ' hat den Kolox im Griff');
   }
 }
 
@@ -489,7 +494,7 @@ function bossWeiter() { const B = G.boss; B.wut = B.hp < B.max * .5; if (B.wut &
 function bossTick() {
   const B = G.boss, L = BOSSX, R = BOSSX + W, s = B.wut ? 1.25 : 1; B.t++; B.anim++; if (B.weiss > 0) B.weiss--;
   const zu = (x, y, k = .05, v = 5) => { B.x += klemm((x - B.x) * k, -v, v); B.y += klemm((y - B.y) * k, -v, v); }, beruehrt = (dmg, w = 78) => { if (abs(P.x - B.x) < w && P.y > B.y - 14 && P.y - 84 < B.y + 20) aua(dmg, B.x, 4); };
-  const T = B.t, mitte = L + W / 2; if (V.boss === 'fang') return fangTick(B, L, R, s, T, mitte); if (V.n > 5) return wuesteTick(B, L, R, s, T, mitte, zu, beruehrt); if (V.boss !== 'hai') return koloxTick(B, L, R, s, T, mitte, zu, beruehrt);
+  const T = B.t, mitte = L + W / 2; if (V.boss === 'fang') return fangTick(B, L, R, s, T, mitte); if (V.n > 10) return prismaTick(B, L, R, s, T, mitte, zu, beruehrt); if (V.n > 5) return wuesteTick(B, L, R, s, T, mitte, zu, beruehrt); if (V.boss !== 'hai') return koloxTick(B, L, R, s, T, mitte, zu, beruehrt);
   if (B.st === 'auftritt') { zu(R - 110, 100, .03, 4); if (T > 110) bossWeiter(); }
   else if (B.st === 'sturm') { // Ansturm knapp über dem Boden, endet an der Wand
     if (T === 1) { B.f = P.x < mitte ? -1 : 1; if (Math.random() < .5) B.f = -B.f; } const an = 58 / s;
@@ -596,7 +601,7 @@ function geschosse() {
     naechster(i.x, i.y);
     i.t++; i.vy = Math.min(i.vy + .2, 4); i.y += i.vy; let b = grund(i.x) ? GY - 14 : 999; for (const p of G.plat) if (abs(p.x - i.x) < p.w && i.y <= p.y) b = Math.min(b, p.y - 14); if (i.y > b) { i.y = b; i.vy = 0; }
     if (abs(P.x - i.x) < 30 && i.y > P.y - 100 && i.y < P.y + 10 && i.t > 12 && P.st !== 'ko') {
-      i.weg = true; Ton.spiel('gut'); funken(i.x, i.y, i.k[0] === 'w' ? '#ffffff' : i.k === 'herz' ? '#ff5f7e' : '#5affea', 10, 2); if (i.k[0] === 'w') nimmWaffe(i.k.slice(1)); else if (i.k === 'kern') G.energie = Math.min(300, G.energie + (i.gross ? 100 : 40)); else if (i.gross) { for (const k of TEAM) if (G.hp[k] > 0) G.hp[k] = Math.min(100, G.hp[k] + 30); else { G.hp[k] = 40; sag(HELD[k].name + ' ist wieder dabei!'); break; } } else G.hp[G.held] = Math.min(100, G.hp[G.held] + 18);
+      i.weg = true; Ton.spiel('gut'); funken(i.x, i.y, i.k[0] === 'w' ? '#ffffff' : i.k === 'herz' ? '#ff5f7e' : '#5affea', 10, 2); if (i.k[0] === 'w') nimmWaffe(i.k.slice(1)); else if (i.k === 'kern') G.energie = Math.min(300, G.energie + (i.gross ? 100 : 40)); else if (i.gross) { for (const k in G.hp) if (G.hp[k] > 0) G.hp[k] = Math.min(100, G.hp[k] + 30); else { G.hp[k] = 40; sag(HELD[k].name + ' ist wieder dabei!'); break; } } else G.hp[G.held] = Math.min(100, G.hp[G.held] + 18);
     }
     if (i.t > (i.k[0] === 'w' ? 1500 : 900) || i.y > 400) i.weg = true;
   }
@@ -640,7 +645,7 @@ function schnitt() {
 
 /* ---------- Zeichnen ---------- */
 const TEIL = BILDER.teile;
-function teil(k, x, y, f = 1, a = 1, c = null) { const eins = TEIL[k]; bild(eins ? 'teile' : 'teile2', eins || BILDER.teile2[k], x, y, f, a, c); }
+function teil(k, x, y, f = 1, a = 1, c = null) { const n = TEIL[k] ? 'teile' : BILDER.teile2[k] ? 'teile2' : 'teile3'; bild(n, BILDER[n][k], x, y, f, a, c); }
 function kachel(n, x, y, b) { x = -(((x % b) + b) % b); for (; x < W; x += b) zb(C, IMG[n], R(x), R(y)); }
 function schatten(x, y, w) { let b = grund(x) ? GY : 0; for (const p of G.plat || []) if (!p.weg && abs(p.x - x) < p.w && y <= p.y + 2) b = b ? Math.min(b, p.y) : p.y; if (!b) return; const k = klemm(1 - (b - y) / 160, .3, 1); C.fillStyle = '#03081a80'; for (let j = -3; j <= 3; j++) { const q = Math.round(w * k * Math.sqrt(1 - j * j / 12)); C.fillRect(Math.round(x) - q, b + j, 2 * q, 1); } }
 function welt(cx, cy) {
@@ -654,9 +659,9 @@ function welt(cx, cy) {
     const l = Math.max(a, Math.floor(cx) - 1), r = Math.min(b, cx + W + 1); if (r <= l) continue; C.save(); C.beginPath(); C.rect(Math.round(l), GY - 12, Math.round(r - l), 190); C.clip(); for (let x = Math.floor(l / 480) * 480; x < r; x += 480) { zb(C, IMG[I.boden], x, GY - 9); C.fillStyle = F.sockel; C.fillRect(x, GY + 42, 480, 60); } C.restore();
     C.fillStyle = F.kante; for (const [k, s] of [[a, 1], [b, -1]]) for (let j = 0; j < 8; j++) { const w = 3 + (j * 7) % 5; C.fillRect(s > 0 ? k : k - w, GY + 2 + j * 7, w, 7); }
   }
-  for (const p of G.plat || []) if (im(p.x) && !p.weg) teil(p.k, p.x + (p.last && p.last % 4 < 2 ? 1 : 0), p.y + 4);
+  for (const p of G.plat || []) if (im(p.x) && p.licht) teil(p.k, p.x, p.y + 4, 1, p.weg ? .13 : p.zeit > 134 && p.zeit % 10 < 5 ? .45 : 1); else if (im(p.x) && !p.weg) teil(p.k, p.x + (p.last && p.last % 4 < 2 ? 1 : 0), p.y + 4);
   gefahrBild(cx); if (V.decke) for (let x = Math.floor(cx / 480) * 480; x < cx + W; x += 480) zb(C, IMG[V.decke === true ? 'decke' : V.decke], x, -42);
-  for (const q of G.feder || []) if (im(q.x)) teil(V.n > 5 ? (q.t > 0 ? 'trommel2' : 'trommel') : q.t > 0 ? 'muschel2' : 'muschel', q.x, GY + 3);
+  for (const q of G.feder || []) if (im(q.x)) teil(V.n > 10 ? (q.t > 0 ? 'kristallfeder' : 'kristallfeder2') : V.n > 5 ? (q.t > 0 ? 'trommel2' : 'trommel') : q.t > 0 ? 'muschel2' : 'muschel', q.x, GY + 3);
   C.restore();
 }
 function warnung(x, y, w, h) { if (Math.floor(G.t / 5) % 2) return; C.fillStyle = '#ff3a5a55'; C.fillRect(Math.round(x), Math.round(y), Math.round(w), h); C.fillStyle = '#ff8a9a'; C.fillRect(Math.round(x), Math.round(y), Math.round(w), 1); C.fillRect(Math.round(x), Math.round(y + h), Math.round(w), 1); }
@@ -711,7 +716,7 @@ function kraftBalken(x, y, b) { // drei Balken, je 100 Kraft; ab der Hälfte rei
 function anzeige() {
   const [p1, p2] = TRUPP, HP = k => G.hp[k] / 100; portrait(p1.held, 8, 8, 32, p1.raus); balken(47, 18, 112, 8, HP(p1.held), '#ff4a5e', '#ffb0b0'); kraftBalken(47, 31, 36);
   let x = 8; if (p2) { portrait(p2.held, 8, 48, 22, p2.raus); balken(37, 52, 90, 7, HP(p2.held), '#ff4a5e', '#ffb0b0'); C.fillStyle = HELD[p2.held].c; C.fillRect(35, 63, 94, 1); x = 138; }
-  for (const k of TEAM) if (!TRUPP.some(p => p.held === k)) { portrait(k, x, 48, 16, G.hp[k] <= 0); C.fillStyle = '#050b1e'; C.fillRect(x - 2, 67, 20, 4); C.fillStyle = G.hp[k] > 30 ? '#6ae08a' : '#ff8a4a'; C.fillRect(x - 1, 68, Math.ceil(18 * G.hp[k] / 100), 2); x += 23; }
+  for (const k in G.hp) if (!TRUPP.some(p => p.held === k)) { portrait(k, x, 48, 16, G.hp[k] <= 0); C.fillStyle = '#050b1e'; C.fillRect(x - 2, 67, 20, 4); C.fillStyle = G.hp[k] > 30 ? '#6ae08a' : '#ff8a4a'; C.fillRect(x - 1, 68, Math.ceil(18 * G.hp[k] / 100), 2); x += 23; }
   if (!G.cut) { C.fillStyle = '#050b1e'; C.fillRect(x - 1, 51, 12, 12); const v = 1 - klemm(G.teamCd / 160, 0, 1), voll = v >= 1; C.fillStyle = voll ? '#ffc24a' : '#4a5a86'; const h = Math.round(10 * v); C.fillRect(x, 62 - h, 10, h); C.fillStyle = voll ? '#2b1b00' : '#0a1534'; C.fillRect(x + 2, 55, 6, 1); C.fillRect(x + 6, 53, 1, 5); C.fillRect(x + 2, 59, 6, 1); C.fillRect(x + 3, 57, 1, 5); }
   const B = G.boss, M = G.foes.find(e => e.k === 'brecher' && e.st !== 'tot'), Q = G.foes.find(e => ART[e.k].ranger && e.st !== 'tot'); if (G.waffe) { const w = G.waffe; teil('w' + w.f, 182, 32); for (let i = 0; i < 3; i++) { C.fillStyle = '#050b1e'; C.fillRect(202 + i * 7, 28, 6, 7); C.fillStyle = i < w.stufe ? WAFFE[w.f].c : '#2a3560'; C.fillRect(203 + i * 7, 29, 4, 5); } }
   let n = ''; if (B && !G.cut && !B.frei) { n = BOSSE[V.boss].name; balken(262, 20, 208, 8, B.hp / B.max, '#ff3a7a', '#ffb0cc'); } else if (Q) { n = ART[Q.k].name; balken(262, 20, 208, 8, Q.hp / Q.max, ART[Q.k].g, '#ffffff'); C.fillStyle = '#050b1e'; C.fillRect(364, 19, 1, 9); balken(262, 32, 90, 2, Q.st === 'weh' ? 0 : Q.halt / ART[Q.k].halt, '#ffc24a', '#ffe8a0'); } else if (M) { n = 'SCHILDBRECHER'; balken(342, 20, 128, 7, M.hp / ART.brecher.hp, '#ff7a3a', '#ffd0a0'); } if ($('gegner').textContent !== n) $('gegner').textContent = n;
@@ -734,18 +739,20 @@ function male() {
   const B = G.boss;
   if (B) {
     if (B.warn === 1) warnung(BOSSX, B.wy ?? 160, W, B.wh ?? 56); if (B.strom) for (let i = 0; i < 40; i++) { C.fillStyle = i % 3 ? '#ff7aa8' : '#ffffff'; C.fillRect(BOSSX + i * 12, GY - Math.round(rnd(2, 20)), 3, 14); C.fillRect(BOSSX + i * 12, GY - 4, 12, 2); } if (B.warn === 2) warnung(B.f > 0 ? B.x + 60 : B.x - 210, 150, 150, 60); if (B.warn === 3) warnung(B.ziel - 44, 60, 88, GY - 60);
-    const r = bossBild(B), n = V.boss; if (B.unten) C.globalAlpha = 0; schatten(B.x, Math.min(B.y + 40, GY), 78); if (!B.unten) bild(n, r, B.x, B.y, B.f); C.globalAlpha = 1; if (B.unten); else if (B.weiss > 0) bild(n, r, B.x, B.y, B.f, .75, '#ffffff'); else if ((B.warn || B.lad || B.zielen) && Math.floor(G.t / 4) % 2) bild(n, r, B.x, B.y, B.f, .4, '#ff3a5a');
+    const r = bossBild(B), n = V.boss; if (B.unten) C.globalAlpha = 0; if (!B.tarn) schatten(B.x, Math.min(B.y + 40, GY), 78); if (!B.unten) bild(n, r, B.x, B.y, B.f, B.tarn ? 1 - B.tarn * .94 : 1); else if (B.st === 'tarnung') bild(n, r, B.x + sin(G.t * .4) * 2, B.y, B.f, .07 + .05 * sin(G.t * .21), '#dfe0ff'); C.globalAlpha = 1; if (B.unten); else if (B.weiss > 0) bild(n, r, B.x, B.y, B.f, .75, '#ffffff'); else if ((B.warn || B.lad || B.zielen) && Math.floor(G.t / 4) % 2) bild(n, r, B.x, B.y, B.f, .4, '#ff3a5a');
     if (B.lad) warnung(B.f > 0 ? B.x + 90 : BOSSX, B.lad === 'hoch' ? GY - 124 : GY - 32, B.f > 0 ? BOSSX + W - B.x - 90 : B.x - 90 - BOSSX, 32);
     if (B.zielen || B.brennt) { const ax = B.x + B.f * 66, ay = B.y - 52; for (let t = 0; t < 1; t += B.brennt ? .008 : .03) { const x = Math.round(ax + (B.zx - ax) * t), y = Math.round(ay + (GY - ay) * t); if (B.brennt) { C.fillStyle = '#ff3a7a'; C.fillRect(x - 4, y - 4, 8, 8); } else { C.fillStyle = '#ff8a9a'; C.fillRect(x, y, 2, 2); } } if (B.brennt) for (let t = 0; t < 1; t += .008) { C.fillStyle = '#ffffff'; C.fillRect(Math.round(ax + (B.zx - ax) * t) - 2, Math.round(ay + (GY - ay) * t) - 2, 4, 4); } }
   }
   for (const e of G.foes) {
-    if (e.fort) continue; const r = gegnerBild(e), A = ART[e.k], n = A.tier ? (A.tier === 2 ? 'tiere2' : 'tiere') : V.n > 5 && IMG[e.k + '_s'] ? e.k + '_s' : e.k, loch = e.k === 'muraene' || A.grab, a = e.st === 'tot' && !A.ranger ? klemm((74 - e.t) / 40, 0, 1) : 1, um = e.k === 'krebs' && (e.st === 'um' || e.st === 'tot'), rot = !G.szene && (e.st === 'holt' || e.lad > 0) && Math.floor(e.t / 4) % 2; let y = e.y;
+    if (e.fort) continue; const r = gegnerBild(e), A = ART[e.k], n = A.tier ? ['', 'tiere', 'tiere2', 'tiere3'][A.tier] : V.n > 10 && IMG[e.k + '_p'] ? e.k + '_p' : V.n > 5 && IMG[e.k + '_s'] ? e.k + '_s' : blatt(e), loch = e.k === 'muraene' || A.grab, a = e.st === 'tot' && !A.ranger ? klemm((74 - e.t) / 40, 0, 1) : 1, um = e.k === 'krebs' && (e.st === 'um' || e.st === 'tot'), rot = !G.szene && (e.st === 'holt' || e.lad > 0) && Math.floor(e.t / 4) % 2; let y = e.y;
     if (e.st !== 'tot' && !loch) schatten(e.x, e.flug ? GY : e.y, e.flug ? 14 : e.k === 'brecher' ? 34 : 26);
     if (e.k === 'stern') y -= 30; if (e.k === 'mine') { C.fillStyle = '#6a7890'; for (let q = e.y + 50; q < GY; q += 6) C.fillRect(Math.round(e.x) - (q % 12 < 6 ? 1 : 0), Math.round(q), q % 12 < 6 ? 3 : 1, 5); }
+    if (e.k === 'linse') linsenLinie(e);
     if (e.k === 'skara' && !e.kugel && e.st !== 'tot') { const q = zyk(T2.kugel, e.anim, 20); bild('tiere2', q, e.x + e.f * 34, e.y - 17, e.f); }
     if (loch) { if (!A.grab || e.hoch || e.st === 'holt') teil(A.grab ? 'duese' : 'loch', e.x, e.y + 4); if (!e.hoch) continue; y = e.y + 112 * (1 - e.hoch); C.save(); C.beginPath(); C.rect(e.x - 90, e.y - 200, 180, 197); C.clip(); } else if (um) { C.save(); C.translate(0, 2 * Math.round(e.y) - 34); C.scale(1, -1); }
-    bild(n, r, e.x, y, e.f, a); if (e.weiss > 0) bild(n, r, e.x, y, e.f, .8, '#ffffff'); else if (rot) bild(n, r, e.x, y, e.f, .55, '#ff2a4a'); else if (e.st === 'konter' && e.t % 12 < 8) bild(n, r, e.x, y, e.f, .5, '#5ac8ff'); if (loch || um) C.restore(); if (e.offen > 0) stern(e.x + rnd(-14, 14), e.y - 122, '#ffd24a', 5);
+    bild(n, r, e.x, y, e.f, a); if (A.dunkel) bild(n, r, e.x, y, e.f, .5, '#241a5a'); if (e.weiss > 0) bild(n, r, e.x, y, e.f, .8, '#ffffff'); else if (rot) bild(n, r, e.x, y, e.f, .55, '#ff2a4a'); else if (e.st === 'konter' && e.t % 12 < 8) bild(n, r, e.x, y, e.f, .5, '#5ac8ff'); if (loch || um) C.restore(); if (e.offen > 0) stern(e.x + rnd(-14, 14), e.y - 122, '#ffd24a', 5);
   }
+  if (B && V.n > 10) boss3Vorn(B);
   for (const i of G.items) if (i.t < (i.k[0] === 'w' ? 1360 : 760) || i.t % 8 < 4) teil(i.k, i.x, i.y + sin(i.t * .1) * 2, 1);
   if (G.cut?.k === 'ruf') rufBild();
   if (G.cut?.k === 'wandel') wandel(); else {
@@ -754,14 +761,14 @@ function male() {
     if (G.perle && G.waffe) { const q = G.perle; bild('tiere', zyk(BILDER.tiere['perle_' + G.waffe.f], q.t, 20), q.x, q.y, P.f); if (q.blitz > 0) bild('tiere', BILDER.tiere['perle_' + G.waffe.f][0], q.x, q.y, P.f, .7, '#ffffff'); }
   }
   G.shots.forEach(geschossBild); for (const f of G.fx) if (!['geist', 'saeule', 'strahl', 'ruf'].includes(f.k)) effekt(f);
-  C.restore(); if (V.n > 5) luft(cx); else { licht(); blasen(); }
+  C.restore(); if (V.n > 5) luft(cx); else { licht(); blasen(); } if (B && B.dunkel > 0 && B.hp > 0) nachtBild(B.dunkel, cx, cy);
   if (G.lupe > 0) { const a = Math.min(1, G.lupe / 20); C.globalAlpha = .2 * a; C.fillStyle = '#4a8aff'; C.fillRect(0, 0, W, H); C.globalAlpha = .5 * a; C.fillStyle = '#8ff0ff'; C.fillRect(0, 0, W, 2); C.fillRect(0, H - 2, W, 2); C.globalAlpha = 1; }
   if (G.blitz > 0) { C.globalAlpha = RUHIG ? .2 : G.blitz / 26; C.fillStyle = '#ffffff'; C.fillRect(0, 0, W, H); C.globalAlpha = 1; }
   const f = G.fx.find(f => f.k === 'ruf'); if (f) { $('serie').textContent = f.txt; $('serie').style.color = f.c; G.ruf = 1; } else if (G.ruf) { G.ruf = 0; $('serie').style.color = ''; $('serie').dataset.k = 'x'; serieZeig(); }
   if (G.cut?.k !== 'wandel' && !G.szene) anzeige();
 }
 function wandel() { // Verwandlung: weiße Umrisse, das Licht wandert hoch und legt die Rüstung frei
-  const t = G.cut.t, n = TEAM.length; TEAM.forEach((k, i) => {
+  const t = G.cut.t, wer_ = TEAM.includes(G.held) ? TEAM : [...TEAM.slice(0, 4), G.held]; wer_.forEach((k, i) => {
     const x = 60 + i * 90, a = i * 8, p = klemm((t - 30 - a) / 34, 0, 1), an = t > 100 + i * 5, r = an ? zyk(BILDER[k].win, t, 48) : BILDER[k].idle[0], g = k === G.held ? 1 : t > 180 ? klemm((206 - t) / 26, 0, 1) : 1, X = k === G.held && t > 180 ? x + (90 - x) * klemm((t - 180) / 28, 0, 1) : x, y = GY - (t > 180 && k !== G.held ? (t - 180) * 3 : 0);
     schatten(X, GY, 26); if (p < 1) { bild(k, r, X, y, 1, klemm(t / 20, 0, 1), '#e8ffff'); C.save(); C.beginPath(); C.rect(X - 90, GY - 120 * p, 180, 130); C.clip(); bild(k, r, X, y); C.restore(); C.fillStyle = HELD[k].g; if (p > 0) { C.fillRect(X - 40, GY - 120 * p - 1, 80, 3); C.fillStyle = '#ffffff'; C.fillRect(X - 30, Math.round(GY - 120 * p), 60, 1); } }
     else bild(k, r, X, y, 1, g); if (an && t < 108 + i * 5) bild(k, r, X, y, 1, .8, '#ffffff'); if (t === 100 + i * 5) G.fx.push({ k: 'stern', x: X, y: GY - 60, c: HELD[k].g, R: 60, t: 0, T: 12 });
@@ -774,22 +781,25 @@ function tafel(...k) { G.menu = true; loslassen(); document.body.classList.add('
 function schliess() { G.menu = false; document.body.classList.remove('menu'); $('panel').hidden = true; $('bPause').disabled = false; if (document.activeElement) document.activeElement.blur(); vergessen(); }
 const knopf = (t, f, alt) => el('button', { className: 'go' + (alt ? ' alt' : ''), textContent: t, onclick: f });
 const klein = (b, h, f) => { const c = el('canvas', { width: b * HD, height: h * HD }), x = c.getContext('2d'); x.scale(HD, HD); x.imageSmoothingEnabled = false; f(x); return c; };
-function figurKnopf(k, f) { const h = HELD[k], r = BILDER[k].idle[0], c = klein(124, 112, x => bild(k, r, 62 + (r[4] - r[2] / 2), 110, 1, 1, null, x)); const b = el('button', { className: 'held', onclick: f }, c, el('b', { textContent: h.name[0] + h.name.slice(1).toLowerCase() }), el('span', { textContent: h.waffe + '. ' + h.art + '.' })); b.style.setProperty('--c', h.c); return b; }
-function titel() { if (G.szene) szeneZu(); G.an = false; G.boss = null; P = null; TRUPP = []; G.lupe = 0; halt = EIN[0].halt; neu = EIN[0].neu; $('msg').textContent = $('tip').textContent = $('wer').textContent = $('gegner').textContent = $('serie').textContent = $('ruf').textContent = ''; G.duell = null; document.body.classList.remove('bereit'); Ton.musik('halle');
-  ebene(G.wahl); const name = el('p', { className: 'lname', textContent: `Level ${G.wahl}: ${V.name}` }), lv = el('div', { className: 'row wahl' }, ...LEVEL.slice(1).map(L => { const b = el('button', { className: 'sm', textContent: (istFrei(L.n) ? '✓ ' : '') + L.n, title: L.name, onclick: () => { G.wahl = L.n; ebene(L.n); name.textContent = `Level ${L.n}: ${L.name}`; lv.querySelectorAll('[role=radio]').forEach((q, i) => q.setAttribute('aria-checked', i + 1 === L.n)); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `Level ${L.n}: ${L.name}`); b.setAttribute('aria-checked', L.n === G.wahl); return b; })); lv.setAttribute('role', 'radiogroup');
-  for (const i of [1, 2]) if (alleFrei(i)) lv.append(el('button', { className: 'sm riese', textContent: 'Kampf mit ' + DU[i].kurz, onclick: () => duellStart(false, i) }));
+function figurKnopf(k, f) { const h = HELD[k], r = BILDER[k].idle[0], c = klein(124, 112, x => bild(k, r, 62 + (r[4] - r[2] / 2), 110, 1, 1, null, x)); const b = el('button', { className: 'held', onclick: f }, c, el('b', { textContent: h.name[0] + h.name.slice(1).toLowerCase() }), el('span', { textContent: h.waffe.replace('schw', '\u00adschw') + '. ' + h.art + '.' })); b.style.setProperty('--c', h.c); return b; }
+function titel() { grau(0); if (G.szene) szeneZu(); G.an = false; G.boss = null; P = null; TRUPP = []; G.lupe = 0; halt = EIN[0].halt; neu = EIN[0].neu; $('msg').textContent = $('tip').textContent = $('wer').textContent = $('gegner').textContent = $('serie').textContent = $('ruf').textContent = ''; G.duell = null; document.body.classList.remove('bereit'); Ton.musik('halle');
+  ebene(G.wahl); const name = el('p', { className: 'lname', textContent: `Level ${G.wahl}: ${V.name}` }), lv = el('div', { className: 'row wahl' }, ...LEVEL.slice(1).map(L => { const b = el('button', { className: 'sm' + (istFrei(L.n) ? ' ok' : ''), textContent: L.n, title: L.name + (istFrei(L.n) ? ' (geschafft)' : ''), onclick: () => { G.wahl = L.n; ebene(L.n); name.textContent = `Level ${L.n}: ${L.name}`; lv.querySelectorAll('[role=radio]').forEach((q, i) => q.setAttribute('aria-checked', i + 1 === L.n)); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `Level ${L.n}: ${L.name}`); b.setAttribute('aria-checked', L.n === G.wahl); return b; })); lv.setAttribute('role', 'radiogroup');
+  for (const i of [1, 2, 3]) if (alleFrei(i)) lv.append(el('button', { className: 'sm riese', textContent: 'Duell: ' + DU[i].kurz, onclick: () => duellStart(false, i) }));
   if (Object.keys(SZENEN).some(k => gelesen[k])) lv.append(el('button', { className: 'sm riese', textContent: 'Geschichte', onclick: geschichte }));
-  let wahl1 = null; const frage = el('p', { className: 'klein' }), text = () => { frage.textContent = !G.koop ? 'Wer geht voran? Im Spiel wechselst du jederzeit zwischen allen fünf.' : wahl1 ? `${HELD[wahl1].name[0] + HELD[wahl1].name.slice(1).toLowerCase()} ist dabei. Wen nimmt Person 2?` : 'Wen nimmt Person 1?'; }, waehle = k => { if (!G.koop) return start(k); if (!wahl1) { wahl1 = k; knoepfe[TEAM.indexOf(k)].disabled = true; return text(); } G.held2 = k; start(wahl1); }, knoepfe = TEAM.map(k => figurKnopf(k, () => waehle(k)));
+  const alle = team(); let wahl1 = null; const frage = el('p', { className: 'klein' }), text = () => { frage.textContent = !G.koop ? 'Wer geht voran? Im Spiel wechselst du jederzeit zwischen allen.' : wahl1 ? `${HELD[wahl1].name[0] + HELD[wahl1].name.slice(1).toLowerCase()} ist dabei. Wen nimmt Person 2?` : 'Wen nimmt Person 1?'; }, waehle = k => { if (!G.koop) return start(k); if (!wahl1) { wahl1 = k; knoepfe[alle.indexOf(k)].disabled = true; return text(); } G.held2 = k; start(wahl1); }, knoepfe = alle.map(k => figurKnopf(k, () => waehle(k)));
   const zwei = touch ? [] : [el('div', { className: 'row zahl' }, name, ...['Allein', 'Zu zweit'].map((t, i) => { const b = el('button', { className: 'sm', textContent: t, onclick: () => { G.koop = !!i; wahl1 = null; knoepfe.forEach(k => { k.disabled = false; }); b.parentNode.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-checked', j === i)); text(); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', !!G.koop === !!i); return b; }))]; if (touch) G.koop = false; text();
-  tafel(el('h1', { textContent: 'LIGHT FORCE' }), lv, ...(touch ? [name] : zwei), frage, el('div', { className: 'helden' }, ...knoepfe)); }
+  tafel(el('h1', { textContent: 'LIGHT FORCE' }), lv, ...(touch ? [name] : zwei), frage, el('div', { className: 'helden' + (alle.length > 5 ? ' viele' : '') }, ...knoepfe)); }
 const TASTEN = () => G.koop ? 'Person 1: A und D laufen, W springt, F schlägt, G Kraft, R wechselt, T ruft den Kolox, S lässt dich fallen.\nPerson 2: Pfeiltasten laufen und springen, K schlägt, L Kraft, O wechselt, I ruft den Kolox. Auch der Ziffernblock geht: 1, 2, 3 und 0.\nZweimal schnell zur Seite tippen weicht aus.' : touch ? 'Schlag dreimal für die Schlagfolge. Zweimal Sprung für den Doppelsprung. Zweimal schnell ◀ oder ▶ weicht aus. Mit drei vollen Balken erscheint die Taste Kolox. ▼ lässt dich von Plattformen fallen.' : '← → laufen, zweimal schnell tippen weicht aus. Leertaste springt, noch einmal für den Doppelsprung. X schlagen, C Kraft, V wechselt mit Team-Angriff, B ruft mit drei vollen Balken einen Kolox, ↓ von Plattformen fallen.';
 function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); tafel(el('h2', { textContent: 'Pause' }), ...TASTEN().split('\n').map(t => el('p', { textContent: t })), ...besitz(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf('Zum Titel', () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
 function weiter() { G.pausiert = false; Ton.halt(false); schliess(); }
-function verloren() { dran(TRUPP[0]); G.an = false; Ton.musik(null); tafel(el('h2', { textContent: 'Das Team ist erschöpft' }), el('p', { textContent: 'Am letzten Zwischenstand geht es mit allen fünf weiter.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => start(G.held, 1)), knopf('Zum Titel', titel, 1))); }
+function verloren() { dran(TRUPP[0]); G.an = false; Ton.musik(null); tafel(el('h2', { textContent: 'Das Team ist erschöpft' }), el('p', { textContent: 'Am letzten Zwischenstand geht es mit allen weiter.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => start(G.held, 1)), knopf('Zum Titel', titel, 1))); }
 const alleFrei = (r = 1) => [1, 2, 3, 4, 5].every(i => istFrei(i + r * 5 - 5));
 function gewonnen() { dran(TRUPP[0]);
   befreit[V.n] = 1;
-  G.an = false; G.cut = null; const n = V.n, reg = region(n), ab = reg * 5 - 5, s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-zeit' + n, 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-zeit' + n, best); Ton.musik('halle'); $('msg').textContent = '';
+  G.an = false; G.cut = null; $('msg').textContent = ''; const n = V.n; mitBildern(SZENEN['nach' + n] ? szeneBilder('nach' + n) : [], () => szene('nach' + n, () => geschafft(n)));
+}
+function geschafft(n) {
+  ebene(n); const reg = region(n), ab = reg * 5 - 5, s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-zeit' + n, 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-zeit' + n, best); Ton.musik('halle'); $('msg').textContent = '';
   const frei = i => LEVEL[i] && istFrei(i); let zahl = 0;
   const T = TEAM.map((k, i) => { let c = '?'; if (frei(ab + i + 1)) { zahl++; const b = LEVEL[ab + i + 1].boss, r = BILDER[b].frei[1]; c = klein(230, 130, x => bild(b, r, 115 + r[4] - r[2] / 2, 65 + r[5] - r[3] / 2, 1, 1, null, x)); } const d = el('div', { className: frei(ab + i + 1) ? 'da' : '' }, c); d.style.setProperty('--c', HELD[k].c); return d; });
   const riese = n % 5 === 0 && alleFrei(reg), weiter_ = LEVEL[n + 1] && !riese ? [knopf('Weiter zu Level ' + (n + 1), () => { verbessere(() => { ebene(G.wahl = n + 1); start(G.held, 0, { waffe: G.waffe && { ...G.waffe }, energie: G.energie }); }); })] : riese ? [knopf(DU[reg].kurz + ' zusammenbauen', () => verbessere(() => duellStart(false, reg)))] : [];
@@ -832,15 +842,15 @@ function schleife(t) {
 new ResizeObserver(() => { groesse(KMAX); if (G.menu && LEVEL && IMG.teile) male(); }).observe(cv); groesse();
 G.blase = []; G.wahl = LEVEL.slice(1).map(l => l.n).find(n => !istFrei(n)) || 1; ebene(G.wahl);
 // Welche Bilder ein Level braucht; der Rest lädt im Hintergrund nach
-const IMMER = [...TEAM, 'teile', 'teile2', 'tiere', 'tiere2'];
-function brauchtLevel(n) { const L = LEVEL[n], k = new Set([...IMMER, L.boss, BOSSE[L.boss].hilfe, L.bild.himmel, L.bild.fern, L.bild.mitte, L.bild.boden, ...(L.decke ? [L.decke === true ? 'decke' : L.decke] : [])]); for (const [, e] of L.LOSE) k.add(e); for (const w of L.KAMPF) for (const z of w.w) for (const e of z) k.add(e.split(' ')[0]); for (const e of [...k]) if (ART[e]) { if (ART[e].tier) k.delete(e); else if (n > 5 && !ART[e].flug && !ART[e].ranger) { k.delete(e); k.add(e + '_s'); } } for (let i = 1; i < LEVEL.length; i++) if (istFrei(i)) k.add(LEVEL[i].boss); return [...k]; }
-const brauchtDuell = r => [...(r > 1 ? ['obsidian'] : []), 'mitte' + (r > 1 ? 10 : 5), 'teile2', DU[r].a, DU[r].b, DU[r].stadt, ...DU[r].bau.map(b => b[0]), ...['himmel', 'fern', 'boden'].map(b => LEVEL[r * 5].bild[b]), ...TEAM, 'teile'];
+const IMMER = [...TEAM, 'teile', 'teile2', 'teile3', 'tiere', 'tiere2', 'tiere3'];
+function brauchtLevel(n) { const L = LEVEL[n], k = new Set([...IMMER, ...team(), L.boss, BOSSE[L.boss].hilfe, L.bild.himmel, L.bild.fern, L.bild.mitte, L.bild.boden, ...(L.decke ? [L.decke === true ? 'decke' : L.decke] : [])]); for (const [, e] of L.LOSE) k.add(e); for (const w of L.KAMPF) for (const z of w.w) for (const e of z) k.add(e.split(' ')[0]); for (const e of [...k]) if (ART[e]) { if (ART[e].tier) k.delete(e); else if (ART[e].ranger) { if (!BILDER[e]) k.delete(e); if (ART[e].sheet) k.add(ART[e].sheet); } else if (n > 5 && !ART[e].flug) { k.delete(e); k.add(e + (n > 10 ? '_p' : '_s')); } } for (let i = 1; i < LEVEL.length; i++) if (istFrei(i)) k.add(LEVEL[i].boss); return [...k]; }
+const brauchtDuell = r => [...(r > 1 ? ['obsidian'] : []), ...(r > 2 ? Object.keys(VERB) : []), 'mitte' + r * 5, 'teile2', 'teile3', DU[r].a, DU[r].b, DU[r].stadt, ...DU[r].bau.map(b => b[0]), ...['himmel', 'fern', 'boden'].map(b => LEVEL[r * 5].bild[b]), ...TEAM, 'teile'];
 function mitBildern(L, f) { // startet sofort, wenn alles da ist, sonst nach kurzer Ladeanzeige
   const los_ = () => { for (const n of L) zb(C, IMG[n], 0, 0, 1, 1, -9, -9, 1, 1); f(); }; if (L.every(n => IMG[n])) return los_();
   tafel(el('h2', { textContent: 'Gleich geht es los' })); Promise.all(L.map(n => lade(n).then(i => i.decode().catch(() => 0)))).then(los_).catch(ladeFehler);
 }
 const ladeFehler = () => tafel(el('h2', { textContent: 'Die Bilder konnten nicht geladen werden. Bitte die Seite neu laden.' }));
 window.LG = { G, EIN, get TRUPP() { return TRUPP; }, hat, PLUS, verbessere, get P() { return P; }, tick, male, zeichne, merken, start, ebene, nimmWaffe, titel, rufen, befreit, halt, neu, druck, los };
-addEventListener('load', () => Promise.all([...TEAM, ...['himmel', 'fern', 'mitte', 'boden'].map(b => V.bild[b]), 'teile', 'teile2'].map(lade)).then(async () => {
-  titel(); requestAnimationFrame(schleife); for (let n = G.wahl, i = 0; i < LEVEL.length - 1; i++, n = n % (LEVEL.length - 1) + 1) await Promise.all(brauchtLevel(n).map(lade)); for (const r of [1, 2]) await Promise.all(brauchtDuell(r).map(lade)); LG.alles = true;
+addEventListener('load', () => Promise.all([...team(), ...['himmel', 'fern', 'mitte', 'boden'].map(b => V.bild[b]), 'teile', 'teile2', 'teile3'].map(lade)).then(async () => {
+  titel(); requestAnimationFrame(schleife); for (let n = G.wahl, i = 0; i < LEVEL.length - 1; i++, n = n % (LEVEL.length - 1) + 1) await Promise.all(brauchtLevel(n).map(lade)); for (const r of [1, 2, 3]) await Promise.all(brauchtDuell(r).map(lade)); LG.alles = true;
 }).catch(ladeFehler));

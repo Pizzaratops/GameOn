@@ -78,6 +78,7 @@ function gefahr2Bild(g) {
   if (g.k === 'laser') { teil('strahler', g.x, GY + 3); const t = g.t; if (t > 105 && t < 151 && t % 6 < 3) { C.fillStyle = '#ffd860'; C.fillRect(g.x - 1, -80, 2, GY + 70); } if (t >= 151 && t < 192) { const w = 17 * Math.min(1, (t - 150) / 6, (192 - t) / 6); for (const [k, c] of [[1, '#ffb030'], [.7, '#ffe070'], [.35, '#ffffff']]) { C.fillStyle = c; C.fillRect(Math.round(g.x - w * k), -80, Math.round(2 * w * k), GY + 72); } } }
 }
 function luft(cam) { // Sandkörner, Glutfunken oder Lichtstaub statt Luftblasen
+  if (V.n > 10) return prismaLuft(cam);
   const f = { 6: '#ffe8b8', 7: '#ffd090', 8: '#ffffff', 9: '#d088ff', 10: '#fff0b0' }[V.n], b = G.boe || 0; C.fillStyle = f; C.globalAlpha = .5;
   for (let i = 0; i < 26; i++) { const z = .5 + (i % 5) * .2, x = (((i * 71 - cam * z * .5 - G.t * (.35 * z)) % W) + W) % W, y = (i * 47 + sin(G.t * .02 + i) * 9 + (V.n === 9 ? -G.t * .2 * z : 0)) % H; C.fillRect(Math.round(x), Math.round((y + H) % H), 1 + i % 2, 1 + i % 2); }
   if (b > 0) { C.globalAlpha = .1 * b; C.fillStyle = '#e8b060'; C.fillRect(0, 0, W, H); C.globalAlpha = .55 * b; C.fillStyle = '#ffe0a8'; for (let i = 0; i < 44; i++) { const x = (((i * 97 - G.t * (9 + i % 6)) % (W + 80)) + W + 80) % (W + 80) - 60; C.fillRect(Math.round(x), (i * 53) % H, 26 + i % 5 * 8, 1 + i % 2); } } C.globalAlpha = 1;
