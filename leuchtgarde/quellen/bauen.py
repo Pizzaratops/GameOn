@@ -2,7 +2,7 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste, prisma, mechs, mechs2
+import heroes, posen, kolox, kulisse, wueste, prisma, mechs, mechs2, mechs3
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
 RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika'}; Z.update(rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
@@ -95,7 +95,7 @@ def riese(a):
     if n=='jump': y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
-MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
+MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
 def mechbild(a):
     k,sch,n,w,kw=a
     if n=='kugel': # Panzorr rollt sich ein; Fußpunkt unten in der Mitte
@@ -130,9 +130,9 @@ if __name__=='__main__':
                 J=mechbilder(k,sch); T[vor+k]={}
                 for j,p in zip(J,sheet(vor+k,list(ex.map(mechbild,J)))): T[vor+k].setdefault(j[2],[]).append(p)
                 sichern()
-        for k in ('kaya','ren','mika','bero','suri','kaya_r','ren_r','mika_r','bero_r','suri_r','kaya_w','ren_w','mika_w','bero_w','suri_w','fahl','stecher','brecher','schleuder','wirbler'):
+        for k in ('kaya','ren','mika','bero','suri','kaya_r','ren_r','mika_r','bero_r','suri_r','kaya_w','ren_w','mika_w','bero_w','suri_w','kaya_q','ren_q','mika_q','bero_q','suri_q','fahl','stecher','brecher','schleuder','wirbler'):
             if not will(k): continue
-            A=posen.ablauf(k[:-2] if k[-2:] in('_r','_w') else k,REF.get(k)); A={n:f for n,f in A.items() if k not in REF or n in FOE and (k=='wirbler' or n not in('l','luft'))}
+            A=posen.ablauf(k[:-2] if k[-2:] in('_r','_w','_q') else k,REF.get(k)); A={n:f for n,f in A.items() if k not in REF or n in FOE and (k=='wirbler' or n not in('l','luft'))}
             jobs=[(k,n,i,p,m) for n,f in A.items() for i,(p,m) in enumerate(f)]; pos=sheet(k,list(ex.map(fig,jobs))); T[k]={}
             for j,p in zip(jobs,pos): T[k].setdefault(j[1],[]).append(p)
             sichern()

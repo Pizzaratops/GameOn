@@ -198,7 +198,7 @@ function schlagTick() {
 }
 // Schaden an allem, was in der Fläche steht
 function treffe(b, dmg, o = {}) {
-  if (!o.fern && !G.duell) dmg *= 1 + .1 * hat('klingen'); if (gepanzert()) dmg *= G.panzer.r > 1 ? 1.8 : 1.6; let ja = 0; const op = o.opfer, drin = (x, y, w, h) => x + w > b[0] && x - w < b[2] && y > b[1] && y - h < b[3];
+  if (!o.fern && !G.duell) dmg *= 1 + .1 * hat('klingen'); if (gepanzert()) dmg *= 1.4 + G.panzer.r * .2; let ja = 0; const op = o.opfer, drin = (x, y, w, h) => x + w > b[0] && x - w < b[2] && y > b[1] && y - h < b[3];
   for (const e of G.foes) if (!op?.has(e) && e.st !== 'tot' && e.da && drin(e.x, e.flug ? e.y + 26 : e.y, 16, ART[e.k].h || (e.st === 'liegt' ? 26 : 88))) { op?.add(e); if (gegnerTreffer(e, dmg, o)) ja++; }
   const B = G.boss; if (B && B.hp > 0 && !B.unten && B.st !== 'auftritt' && !op?.has(B) && drin(B.x, B.y + 26, BOSSE[V.boss].w, 54)) { op?.add(B); bossTreffer(dmg, o); ja++; }
   for (const d of G.dinge) if (!d.weg && drin(d.x, d.y, 12, 30)) { d.weg = true; Ton.spiel('klirrtopf'); for (let i = 0; i < 7; i++) G.fx.push({ k: 'scherbe', x: d.x, y: d.y - 14, vx: rnd(-2.5, 2.5), vy: rnd(-4, -1), t: 0, T: 34, g: .2 }); const it = d.i || (Math.random() < .3 ? 'herz' : 'kern'); G.items.push({ k: it, gross: !!d.i && it[0] !== 'w', x: d.x, y: d.y - 16, vy: -3, t: 0 }); }
