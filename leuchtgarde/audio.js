@@ -7,7 +7,7 @@ const Ton = (() => {
   function ac() {
     if (!AC) {
       AC = new (window.AudioContext || window.webkitAudioContext)(); const c = AC.createDynamicsCompressor(); c.connect(AC.destination);
-      laut = AC.createGain(); laut.gain.value = .5; laut.connect(c); mus = AC.createGain(); mus.gain.value = .4; mus.connect(c);
+      laut = AC.createGain(); laut.gain.value = .5; laut.connect(c); mus = AC.createGain(); mus.gain.value = .32; mus.connect(c);
       rausch = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = rausch.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
     }
     if (AC.state === 'suspended') AC.resume();
@@ -21,88 +21,75 @@ const Ton = (() => {
     const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = rausch; s.loop = true; q.type = type; q.frequency.value = f;
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(q).connect(g).connect(ziel); s.start(t, Math.random() * .5); s.stop(t + d);
   }
-  // Melodie je Takt: "Ton:Länge in Sechzehnteln", 0 ist Pause
-  const M = s => s.trim().split(/\s+/).map(x => x.split(':').map(Number));
-  const MOLL = [0, 3, 7], DUR = [0, 4, 7];
-  const SONGS = {
-    stadt: { bpm: 138, bass: [40, 40, 36, 38, 40, 40, 45, 47], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, MOLL, DUR], lauf: [0, 0, 12, 0, 0, 7, 12, 10],
-      mel: M(`71:3 76:3 79:2 78:4 76:2 74:2  76:6 71:2 67:4 71:4  72:3 76:3 79:2 83:4 79:4  81:3 78:3 74:2 78:8
-        83:3 79:3 76:2 79:4 83:2 84:2  83:6 79:2 76:8  81:3 84:3 81:2 76:4 81:4  83:3 81:3 78:2 75:8`) },
-    kampf: { bpm: 164, bass: [36, 36, 39, 41, 36, 36, 44, 43], akk: [MOLL, MOLL, DUR, MOLL, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 0, 12, 0, 0, 10, 12],
-      mel: M(`72:2 0:1 72:1 75:2 79:4 78:2 79:4  84:4 79:2 75:2 72:4 74:4  75:2 0:1 75:1 79:2 82:4 81:2 82:4  80:3 77:3 72:2 77:8
-        84:2 0:1 84:1 87:2 84:4 82:2 79:4  84:6 86:2 87:4 91:4  92:4 87:2 84:2 80:4 84:4  83:3 79:3 74:2 83:4 86:4`) },
-    wald: { bpm: 128, bass: [38, 38, 46, 41, 38, 43, 46, 45], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 12, 0, 7, 0, 12, 10, 7],
-      mel: M(`74:4 77:4 81:3 79:3 77:2  76:4 77:4 74:8  82:4 81:4 77:3 74:3 77:2  79:4 77:4 72:8
-        81:3 82:3 84:2 86:4 81:4  82:3 81:3 79:2 74:8  77:4 82:4 86:3 84:3 82:2  81:4 85:4 88:4 85:4`) },
-    kampf2: { bpm: 172, bass: [41, 41, 42, 42, 41, 41, 49, 48], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 12, 0, 0, 12, 0, 1],
-      mel: M(`77:3 80:3 84:2 80:2 77:2 80:4  84:6 85:2 84:4 80:4  78:3 82:3 85:2 82:2 78:2 82:4  85:6 87:2 85:4 82:4
-        89:3 87:3 84:2 80:4 84:4  89:2 0:2 89:2 0:2 87:4 84:4  85:4 80:4 77:4 80:4  79:4 82:4 84:4 88:4`) },
-    eis: { bpm: 122, bass: [45, 45, 41, 43, 45, 48, 41, 40], akk: [MOLL, MOLL, DUR, DUR, MOLL, DUR, DUR, DUR], lauf: [0, 7, 12, 7, 0, 7, 12, 14],
-      mel: M(`81:6 76:2 84:4 83:4  81:4 76:4 72:8  77:6 81:2 84:4 81:4  79:6 74:2 83:8
-        81:3 84:3 88:2 86:4 84:4  83:4 79:4 76:8  77:3 81:3 84:2 89:4 88:4  86:4 83:4 80:8`) },
-    wrack: { bpm: 112, bass: [43, 43, 39, 41, 43, 36, 39, 38], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 7, 0, 12, 0, 7, 10],
-      mel: M(`67:4 70:2 72:2 74:6 72:2  70:4 67:4 62:8  75:4 74:2 70:2 67:6 70:2  72:4 69:4 65:8
-        79:4 77:2 74:2 70:4 74:4  75:4 72:4 67:8  70:4 75:4 79:4 77:4  78:4 74:4 69:8`) },
-    vulkan: { bpm: 146, bass: [40, 41, 40, 38, 40, 41, 43, 47], akk: [MOLL, DUR, MOLL, MOLL, MOLL, DUR, DUR, DUR], lauf: [0, 0, 12, 0, 0, 12, 0, 7],
-      mel: M(`76:2 76:2 79:4 76:4 71:4  77:2 77:2 81:4 77:4 72:4  79:3 83:3 88:2 86:4 83:4  81:4 77:4 74:8
-        88:2 0:2 88:2 0:2 86:4 83:4  84:4 81:4 77:4 81:4  83:3 86:3 91:2 86:4 83:4  87:4 83:4 78:4 83:4`) },
-    riese: { bpm: 150, bass: [38, 38, 34, 36, 38, 41, 43, 45], akk: [MOLL, MOLL, DUR, DUR, MOLL, DUR, DUR, DUR], lauf: [0, 0, 0, 7, 12, 0, 7, 12],
-      mel: M(`74:6 69:2 74:4 77:4  81:8 79:4 77:4  82:6 77:2 74:4 82:4  84:8 79:8
-        86:6 81:2 86:4 89:4  88:4 84:4 81:4 84:4  83:4 86:4 91:4 86:4  85:4 88:4 93:8`) },
-    wueste: { bpm: 116, bass: [40, 40, 41, 40, 40, 45, 41, 40], akk: [DUR, DUR, DUR, DUR, DUR, MOLL, DUR, DUR], lauf: [0, 0, 7, 12, 0, 7, 12, 7],
-      mel: M(`76:3 77:1 80:4 77:2 76:2 74:4  76:6 71:2 76:8  77:3 81:1 84:4 81:2 80:2 77:4  76:4 77:2 76:2 71:8
-        80:3 81:1 83:4 84:2 83:2 80:4  81:4 84:4 88:4 84:4  86:2 84:2 83:2 81:2 80:4 77:4  76:12 0:4`) },
-    schlucht: { bpm: 134, bass: [45, 43, 41, 43, 45, 48, 43, 40], akk: [MOLL, DUR, DUR, DUR, MOLL, DUR, DUR, DUR], lauf: [0, 12, 7, 12, 0, 12, 7, 12],
-      mel: M(`81:4 84:2 86:2 88:4 84:4  86:4 83:2 79:2 83:8  81:4 77:2 81:2 84:4 89:4  88:6 86:2 83:8
-        93:4 91:2 88:2 84:4 88:4  91:4 88:2 84:2 79:8  83:2 84:2 86:4 91:4 86:4  88:8 80:8`) },
-    mine: { bpm: 124, bass: [37, 37, 38, 37, 33, 35, 37, 44], akk: [MOLL, MOLL, DUR, MOLL, DUR, DUR, MOLL, DUR], lauf: [0, 0, 12, 0, 7, 0, 12, 7],
-      mel: M(`73:2 0:2 73:2 76:2 80:4 76:4  75:2 73:2 71:4 73:8  74:2 0:2 74:2 78:2 81:4 78:4  80:4 76:4 73:8
-        85:4 83:2 81:2 80:4 76:4  83:4 78:4 75:8  76:2 80:2 85:4 83:2 80:2 76:4  75:4 72:4 80:8`) },
-    sonne: { bpm: 140, bass: [38, 45, 43, 45, 47, 43, 45, 45], akk: [DUR, DUR, DUR, DUR, MOLL, DUR, DUR, DUR], lauf: [0, 7, 12, 7, 0, 7, 12, 16],
-      mel: M(`74:4 78:2 81:2 86:6 81:2  85:4 83:2 81:2 76:8  79:4 83:2 86:2 91:6 86:2  88:4 85:4 81:8
-        90:6 88:2 86:4 83:4  91:6 90:2 88:4 86:4  85:4 88:4 93:4 88:4  85:4 81:4 85:8`) },
-    wkampf: { bpm: 152, bass: [40, 41, 40, 38, 45, 41, 40, 47], akk: [DUR, DUR, DUR, MOLL, MOLL, DUR, DUR, DUR], lauf: [0, 0, 12, 0, 7, 0, 12, 13],
-      mel: M(`88:2 89:2 88:2 84:2 83:4 80:4  81:2 84:2 89:4 84:4 81:4  80:2 83:2 88:4 92:4 88:4  86:4 81:4 77:8
-        93:3 91:3 89:2 88:4 84:4  89:3 88:3 84:2 81:4 77:4  76:2 80:2 83:2 88:2 92:4 88:4  87:4 83:4 90:8`) },
-    prisma: { bpm: 126, bass: [41, 43, 45, 45, 41, 43, 48, 40], akk: [DUR, DUR, MOLL, MOLL, DUR, DUR, DUR, DUR], lauf: [0, 12, 7, 12, 0, 12, 7, 16],
-      mel: M(`84:4 81:2 77:2 84:4 88:4  86:6 83:2 79:8  88:4 84:2 81:2 84:4 88:4  91:4 88:4 84:8
-        89:4 88:2 84:2 81:4 84:4  86:4 91:2 90:2 91:8  88:2 91:2 96:4 91:4 88:4  87:4 83:4 80:8`) },
-    spiegel: { bpm: 118, bass: [36, 44, 41, 43, 36, 44, 42, 43], akk: [MOLL, DUR, MOLL, DUR, MOLL, DUR, DUR, DUR], lauf: [0, 7, 12, 7, 0, 7, 13, 7],
-      mel: M(`79:2 75:2 72:4 75:2 79:2 84:4  80:2 75:2 72:4 84:8  77:2 80:2 84:4 80:2 77:2 72:4  79:2 83:2 86:4 83:8
-        87:2 84:2 79:4 84:2 79:2 75:4  84:2 80:2 75:4 87:8  78:2 82:2 85:4 90:4 85:4  83:4 79:4 74:8`) },
-    sturm: { bpm: 156, bass: [38, 38, 46, 48, 38, 43, 46, 45], akk: [MOLL, MOLL, DUR, DUR, MOLL, MOLL, DUR, DUR], lauf: [0, 0, 12, 0, 0, 7, 12, 10],
-      mel: M(`86:3 81:3 86:2 89:4 86:4  84:2 86:2 81:4 77:8  82:3 86:3 89:2 94:4 89:4  91:3 88:3 84:2 88:8
-        93:4 89:2 86:2 89:4 93:4  94:4 91:4 86:8  86:2 89:2 94:4 93:2 91:2 89:4  88:4 85:4 93:8`) },
-    herz: { bpm: 144, bass: [43, 38, 40, 36, 43, 38, 36, 38], akk: [DUR, DUR, MOLL, DUR, DUR, DUR, DUR, DUR], lauf: [0, 7, 12, 7, 0, 7, 12, 7],
-      mel: M(`83:4 86:4 91:6 90:2  90:4 86:4 81:8  88:4 91:4 95:6 93:2  91:4 88:4 84:8
-        91:3 93:3 95:2 98:4 95:4  93:4 90:4 86:8  84:4 88:4 91:4 96:4  95:2 93:2 90:4 93:8`) },
-    pkampf: { bpm: 166, bass: [40, 40, 36, 38, 40, 43, 45, 47], akk: [MOLL, MOLL, DUR, DUR, MOLL, DUR, MOLL, DUR], lauf: [0, 0, 12, 0, 7, 0, 12, 10],
-      mel: M(`88:2 0:1 88:1 91:4 88:2 83:2 79:4  83:3 86:3 88:2 91:8  84:2 88:2 91:4 96:4 91:4  90:3 86:3 81:2 90:8
-        95:3 93:3 91:2 88:4 91:4  95:4 98:4 95:8  93:3 91:3 88:2 84:4 88:4  87:2 90:2 95:4 99:4 95:4`) },
-    dunkel: { bpm: 158, bass: [37, 37, 45, 44, 37, 40, 42, 44], akk: [MOLL, MOLL, DUR, DUR, MOLL, DUR, MOLL, DUR], lauf: [0, 0, 0, 13, 12, 0, 7, 12],
-      mel: M(`85:6 80:2 85:4 88:4  87:4 85:4 80:8  88:4 85:2 81:2 88:4 93:4  92:6 87:2 84:8
-        97:4 92:2 88:2 92:4 97:4  95:4 92:4 88:8  90:4 93:4 97:4 93:4  92:3 96:3 99:2 104:8`) },
-    halle: { bpm: 96, bass: [40, 36, 45, 47], akk: [MOLL, DUR, MOLL, DUR], lauf: [0, 7, 12, 7, 0, 7, 12, 7], sanft: true,
-      mel: M(`64:6 71:6 67:4  67:6 72:6 76:4  72:6 69:6 76:4  75:12 71:4`) }
-  };
-  for (const s of Object.values(SONGS)) { let t = 0; s.at = {}; for (const [m, l] of s.mel) { if (m) s.at[t] = [m, l]; t += l; } s.len = t; }
-  function takt() {
-    if (!song) return; const s = SONGS[song], E = 60 / s.bpm / 4;
-    if (next < AC.currentTime) next = AC.currentTime + .05;
-    while (next < AC.currentTime + .3) {
-      const p = step % s.len, bar = Math.floor(p / 16) % s.bass.length, q = p % 16, r = s.bass[bar], ch = s.akk[bar], n = s.at[p], dicht = Math.floor(step / s.len) % 2;
-      if (n) { const f = hz(n[0]), d = n[1] * E; tone(f, next, d * .95, 'sawtooth', .06, 0, mus); tone(f * 1.007, next, d * .9, 'square', .05, 0, mus); if (dicht && !s.sanft) tone(f / 2, next, d * .8, 'square', .03, 0, mus); }
-      if (q % 2 === 0) { const b = hz(r + s.lauf[q / 2]); tone(b, next, E * 1.7, 'triangle', .3, 0, mus); if (!s.sanft) tone(b, next, E * 1.1, 'sawtooth', .05, 0, mus); }
-      tone(hz(r + 24 + ch[(q * 2 + bar) % 3] + (q % 8 > 4 ? 12 : 0)), next, E * .7, 'square', .018, 0, mus);
-      if (!s.sanft) {
-        if (q === 0 || q === 6 || q === 8 || (dicht && q === 11)) tone(140, next, .12, 'sine', .55, 40, mus);
-        if (q === 4 || q === 12) { noise(next, .14, .22, 1600, 'highpass', mus); tone(220, next, .06, 'triangle', .2, 110, mus); }
-        noise(next, .03, q % 4 === 2 ? .075 : .03, 8500, 'highpass', mus);
-      }
-      next += E; step++;
+  /* Orchester: Jedes Instrument wird einmal im Hintergrund als Klangprobe berechnet, alle drei Halbtöne eine. Im Spiel laufen
+     nur noch diese Proben, das hält Handys kühl. Alle Stücke klingen durch dieselbe große, dunkle Halle. */
+  const RATE = 24000, KURVE = Float32Array.from({ length: 512 }, (_, i) => Math.tanh((i / 255.5 - 1) * 5)), PROBEN = {}; let rausch2;
+  function werkstatt(c) { // baut die Klänge: t_ ein Ton mit Filter und Hüllkurve, r_ Rauschen, fall ein Trommelfell
+    const F = (type, f, q, z) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(z); return b; }, G = (v, z) => { const g = c.createGain(); g.gain.value = v; g.connect(z); return g; };
+    const orgel = c.createPeriodicWave(new Float32Array(17), Float32Array.from([0, 1, .7, .45, .5, 0, .3, 0, .32, 0, 0, 0, .12, 0, 0, 0, .1])), cemb = c.createPeriodicWave(new Float32Array(13), Float32Array.from([0, .6, .9, .7, .8, .5, .55, .35, .4, .2, .25, .15, .1]));
+    const beben = c.createOscillator(), tiefe = c.createGain(); tiefe.gain.value = 9; beben.frequency.value = 5.1; beben.connect(tiefe); beben.start();
+    if (!rausch2) { rausch2 = c.createBuffer(1, RATE, RATE); const d = rausch2.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    function t_(w, f, t, d, v, z, { an = .008, lp = 0, bis = 0, zupf = 0, cent = 0, vib = 0 } = {}) {
+      const o = c.createOscillator(), g = c.createGain(), e = t + (zupf || d); typeof w === 'string' ? o.type = w : o.setPeriodicWave(w); o.frequency.value = f; o.detune.value = cent; if (vib) tiefe.connect(o.detune);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + an); if (zupf) g.gain.exponentialRampToValueAtTime(v * .001, e);
+      if (lp) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(lp, t); if (bis) q.frequency.exponentialRampToValueAtTime(bis, t + Math.min(d, .9)); o.connect(q).connect(g); } else o.connect(g); g.connect(z); o.start(t); o.stop(e);
     }
+    const r_ = (t, d, v, type, f, z, q = 1) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = rausch2; s.loop = true; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0006, t + d); s.connect(F(type, f, q, g)); g.connect(z); s.start(t, Math.random() * .5); s.stop(t + d); };
+    const fall = (t, a, b, d, v, z) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d * .5); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(z); o.start(t); o.stop(t + d); };
+    const saege = (f, t, d, v, z, cents, o) => { for (const cent of cents) t_('sawtooth', f, t, d, v, z, { ...o, cent }); };
+    const stimmen = (f, t, d, v, z, an) => { const m = G(1, F('lowpass', 520, .6, G(.5, z))); for (const [q, w, u] of [[560, 3.5, 1.5], [900, 5, 1.2], [2500, 6, .3]]) m.connect(F('bandpass', q, w, G(u, z))); saege(f, t, d, v, m, [-13, 0, 12], { an, vib: 1 }); };
+    return {
+      horn: (f, t, d, z) => { saege(f, t, d, .19, z, [-7, 6], { an: .045, lp: 700, bis: 1700 }); t_('triangle', f / 2, t, d, .14, z, { an: .04 }); }, geige: (f, t, d, z) => saege(f, t, d, .19, z, [-9, 8], { an: .07, lp: 2300, vib: 1 }),
+      chor: (f, t, d, z) => stimmen(f, t, d, .16, z, .08), orgel: (f, t, d, z) => { t_(orgel, f / 2, t, d, .19, z, { an: .015 }); t_(orgel, f, t, d, .17, z, { an: .015, cent: 5 }); },
+      glocke: (f, t, d, z) => { for (const [m, v, l] of [[.5, .15, 2.6], [1, .3, 2.1], [2.41, .12, 1.1], [3.9, .07, .6]]) t_('sine', f * m, t, d, v, z, { zupf: l }); }, spieluhr: (f, t, d, z) => { t_('sine', f * 2, t, d, .27, z, { zupf: 1.1 }); t_('sine', f * 8.02, t, d, .05, z, { zupf: .25 }); t_('triangle', f, t, d, .14, z, { zupf: .8 }); },
+      oboe: (f, t, d, z) => { t_('square', f, t, d, .14, z, { an: .03, lp: 1600, vib: 1 }); t_('sawtooth', f, t, d, .12, z, { an: .04, lp: 2100, cent: 7, vib: 1 }); }, cembalo: (f, t, d, z) => { t_(cemb, f, t, d, .22, z, { zupf: .7, lp: 3600 }); t_(cemb, f / 2, t, d, .16, z, { zupf: .8, lp: 2400 }); },
+      synth: (f, t, d, z) => { t_('square', f, t, d, .12, z, { lp: 3000, bis: 1000 }); t_('sawtooth', f / 2, t, d, .17, z, { lp: 2400, bis: 800, cent: 9 }); }, harfe: (f, t, d, z) => t_('triangle', f, t, d, .2, z, { zupf: .55 }),
+      bass: (f, t, d, z) => { t_('sawtooth', f, t, d, .17, z, { lp: 900, bis: 330 }); t_('square', f * 2.006, t, d, .06, z, { lp: 1100, bis: 420 }); t_('sine', f, t, d, .1, z); },
+      gitarre: (f, t, d, z) => { const w = c.createWaveShaper(); w.curve = KURVE; w.connect(F('highpass', 95, .5, F('lowpass', 2700, .7, G(.2, z)))); [[1, -6], [1.5, 4], [2, 7]].forEach(([m, cent]) => t_('sawtooth', f * m, t, d, .28, w, { an: .004, cent })); },
+      f_chor: (f, t, d, z) => stimmen(f, t, d, .075, z, .22), f_streich: (f, t, d, z) => saege(f, t, d, .07, z, [-9, 8], { an: .25, lp: 1050 }), f_orgel: (f, t, d, z) => t_(orgel, f, t, d, .08, z, { an: .05 }), f_drone: (f, t, d, z) => saege(f, t, d, .08, z, [-10, 9], { an: .4, lp: 520 }),
+      gross: (f, t, d, z) => { fall(t, 130, 38, .3, .5, z); r_(t, .03, .16, 'lowpass', 1600, z); }, pauke: (f, t, d, z) => { fall(t, 118, 58, .5, .42, z); r_(t, .12, .22, 'lowpass', 650, z); }, klein: (f, t, d, z) => { r_(t, .2, .42, 'bandpass', 1400, z, .6); fall(t, 220, 130, .13, .28, z); },
+      metall: (f, t, d, z) => { for (const [h, v] of [[317, .08], [523, .075], [871, .05]]) t_('square', h, t, .1, v, z, { zupf: .32, lp: 2800 }); r_(t, .06, .2, 'bandpass', 2600, z, 2); }, becken: (f, t, d, z) => r_(t, .05, .12, 'highpass', 6500, z), gong: (f, t, d, z) => { r_(t, 2.6, .22, 'bandpass', 900, z, .5); fall(t, 78, 36, 1.6, .36, z); }
+    };
   }
-  function musik(name) { song = name; step = 0; clearInterval(uhr); if (!name || !S.musik) return; try { ac(); next = AC.currentTime + .08; uhr = setInterval(takt, 70); } catch (e) {} }
+  const LANG = { glocke: 2.7, spieluhr: 1.2, cembalo: .9, harfe: .6, gitarre: .6, gross: .4, pauke: .55, klein: .25, metall: .4, becken: .08, gong: 2.7 }, ZUPF = new Set(['glocke', 'spieluhr', 'cembalo', 'harfe', 'gross', 'pauke', 'klein', 'metall', 'becken', 'gong']);
+  const dauer = k => LANG[k] || 4.1, probe = (k, m) => Math.round(m / 3) * 3;
+  // Ein Sechzehntel eines Stücks. spiel(Instrument, Tonhöhe, Beginn, Dauer, Lautstärke, Hall) nimmt die Töne entgegen
+  function schritt(s, step, t, spiel) {
+    const E = 60 / s.bpm / 4, q = step % s.n, i = Math.floor(step / s.n), b = i % s.takte, lauf = Math.floor(i / s.takte) % 4, st = s.stufe(b), leise = lauf === 2 && b < s.takte / 2, voll = lauf % 2 === 1, akk = m => s.ton(st + m), tief = akk(0) > 42 ? akk(0) - 12 : akk(0);
+    // Durchgang 1 nackt, 2 mit zweiter Stimme, 3 fällt in sich zusammen und baut sich wieder auf, 4 alles
+    for (const [p, n, l] of s.M[b]) if (p === q) { spiel(lauf === 2 ? s.l2 : s.l1, s.ton(n), t, l * E * .95, 1, .5); if (voll && l > 1) spiel(s.l2, s.ton(n - (l > 3 ? 2 : 7)), t, l * E * .95, .5, .7); }
+    const B = s.bass; if (B[q] !== '.' && !(leise && q)) { let l = 1; while (q + l < s.n && B[q + l] === '.') l++; if (leise) l = s.n; spiel('bass', tief + { 0: 0, 1: 1, 7: 7, o: 12 }[B[q]], t, l * E * .9, 1, .1); }
+    if (s.git && s.git[q] === 'x' && !leise) { let l = 1; while (q + l < s.n && s.git[q + l] === '.') l++; spiel('gitarre', tief + 12, t, Math.min(l * E * .8, .5), 1, .15); }
+    if (q === 0) { const d = s.n * E, f = 'f_' + s.flaeche; if (s.flaeche === 'drone') { spiel(f, s.ton(7), t, d, 1, .5); spiel(f, s.ton(11), t, d, .7, .5); if (voll || leise) spiel(f, akk(9), t, d, .8, .5); } else for (const m of [7, 9, 11]) spiel(f, akk(m), t, d, 1, .6); }
+    if (s.arp === 'harfe' && q % 2 === 0) spiel('harfe', akk([7, 11, 14, 16, 14, 11, 9, 11][q / 2 % 8]), t, E, .75, .9); if (s.arp === 'glocken' && (q === 0 || q === 6 && voll)) spiel('glocke', akk(q ? 11 : 7), t, 1, .45, .9);
+    const T = s.tr, an = (k, x) => T[k] && T[k][q] === 'x' && !(leise && x), wirbel = b === s.takte - 1 && q >= s.n - 4 && T.p;
+    if (an('k')) spiel('gross', 0, t, 0, 1, .1); if (an('p') || wirbel) spiel('pauke', 0, t, 0, an('p') ? 1 : .6, .4); if (an('s', 1)) spiel('klein', 0, t, 0, 1, .4); if (an('m', 1)) spiel('metall', 0, t, 0, 1, .5);
+    if (an('h', 1) && (voll || lauf === 3 || q % 4 === 0)) spiel('becken', 0, t, 0, 1, .1); if (step % (s.n * s.takte) === 0 && lauf !== 2) spiel('gong', 0, t, 0, 1, .8); // großer Gong am Anfang jedes Durchgangs
+  }
+  async function bereit(name) { // rechnet alle Klangproben aus, die ein Stück braucht und die noch fehlen
+    const s = LIEDER[name], neu = []; for (let i = 0; i < s.n * s.takte * 4; i++) schritt(s, i, 0, (k, m) => { const p = probe(k, m), id = k + p; if (!PROBEN[id]) { PROBEN[id] = {}; neu.push([id, k, p]); } });
+    if (neu.length) { let t = 0; const T = neu.map(([, k]) => { const a = t; t += dauer(k) + .05; return a; }), c = new OfflineAudioContext(1, Math.ceil(t * RATE), RATE), w = werkstatt(c); neu.forEach(([, k, p], i) => w[k](hz(p), T[i], dauer(k), c.destination));
+      const fertig = c.startRendering().then(B => neu.forEach(([id, k], i) => { const n = Math.floor(dauer(k) * RATE), x = PROBEN[id].x = new AudioBuffer({ length: n, sampleRate: RATE }); x.copyToChannel(B.getChannelData(0).subarray(Math.floor(T[i] * RATE), Math.floor(T[i] * RATE) + n), 0); })); for (const [id] of neu) PROBEN[id].fertig = fertig; }
+    const warte = new Set(); for (let i = 0; i < s.n * s.takte * 4; i++) schritt(s, i, 0, (k, m) => { const p = PROBEN[k + probe(k, m)]; if (!p.x) warte.add(p.fertig); }); await Promise.all(warte);
+  }
+  let hallBild;
+  function orchester(c, ziel) {
+    if (!hallBild || hallBild.sampleRate !== c.sampleRate) { const n = Math.floor(c.sampleRate * 2.4); hallBild = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = hallBild.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const q = i / n; y += (Math.random() * 2 - 1 - y) * (.5 - .42 * q); d[i] = y * (1 - q) ** 3.2; } } }
+    const G = (v, z) => { const g = c.createGain(); g.gain.value = v; g.connect(z); return g; }, aus = G(1, ziel), halle = c.createConvolver(); halle.buffer = hallBild; halle.connect(G(.8, aus)); const tief = c.createBiquadFilter(); tief.type = 'highpass'; tief.frequency.value = 140; tief.connect(halle);
+    const wege = {}, weg = n => wege[n] ||= (() => { const g = G(1, aus); g.connect(G(n, tief)); return g; })();
+    return { aus, spiel(k, m, t, d, v, n) {
+      const p = probe(k, m), B = PROBEN[k + p]?.x; if (!B) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = B; if (m !== p) s.playbackRate.value = 2 ** ((m - p) / 12); g.gain.setValueAtTime(v, t); s.connect(g).connect(weg(n)); s.start(t);
+      if (!ZUPF.has(k)) { const e = Math.min(t + d, t + B.duration / s.playbackRate.value - .3), ab = k === 'gitarre' || k === 'bass' ? .04 : k.startsWith('f_') ? .28 : .12; g.gain.setValueAtTime(v, e); g.gain.linearRampToValueAtTime(0, e + ab); s.stop(e + ab + .02); }
+    } };
+  }
+  let spielt = null;
+  function takt() { if (!song || !spielt) return; const s = LIEDER[song]; if (next < AC.currentTime) next = AC.currentTime + .05; while (next < AC.currentTime + .35) { schritt(s, step++, next, spielt.spiel); next += 60 / s.bpm / 4; } }
+  function musik(name) {
+    if (name === song && spielt && S.musik) return; song = name; step = 0; clearInterval(uhr); const alt = spielt; spielt = null;
+    if (alt) { const g = alt.aus.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .7); setTimeout(() => alt.aus.disconnect(), 1500); }
+    if (!name || !S.musik) return; try { ac(); } catch (e) { return; }
+    bereit(name).then(() => { if (song !== name || spielt || !S.musik) return; spielt = orchester(AC, mus); next = AC.currentTime + .1; takt(); uhr = setInterval(takt, 70); }).catch(() => {});
+  }
   const FX = {
     blatt: t => tone(980, t, .05, 'square', .04, 1240),
     lupe: t => { tone(1400, t, .5, 'triangle', .16, 220); noise(t, .35, .14, 5200); tone(1760, t + .04, .3, 'square', .05, 880); }, rang: t => [880, 1175, 1568].forEach((f, i) => tone(f, t + i * .05, .12, 'square', .07)),
@@ -114,6 +101,6 @@ const Ton = (() => {
     gut: t => [660, 880, 1320].forEach((f, i) => tone(f, t + i * .06, .1, 'square', .07)), schuss: t => tone(700, t, .16, 'square', .08, 180), ko: t => tone(300, t, .6, 'sawtooth', .15, 45),
     wandel: t => { [330, 415, 494, 659, 831, 988].forEach((f, i) => tone(f, t + i * .07, .35, 'sawtooth', .07)); noise(t, .7, .15, 4000); }, sieg: t => [523, 523, 523, 698, 659, 698, 880].forEach((f, i) => tone(f, t + [0, .12, .24, .36, .6, .72, .84][i], i === 6 ? .8 : .18, 'square', .1))
   };
-  return { S, musik, spiel(n) { if (!S.ton || !FX[n]) return; try { ac(); FX[n](AC.currentTime); } catch (e) {} },
+  return { S, musik, klaenge: Object.keys(FX), get lied() { return song; }, orchester, schritt, bereit, vor(...namen) { if (S.musik) namen.reduce((p, n) => p.then(() => bereit(n)), Promise.resolve()).catch(() => {}); }, spiel(n) { if (!S.ton || !FX[n]) return; try { ac(); FX[n](AC.currentTime); } catch (e) {} },
     schalte(k) { S[k] = !S[k]; merke('lg-' + k, S[k] ? '1' : '0'); if (k === 'musik') musik(song); }, halt(an) { if (AC) an ? AC.suspend() : AC.resume(); }, lies, merke };
 })();

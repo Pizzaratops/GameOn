@@ -67,6 +67,15 @@ body.szene .hud,body.szene .pad{visibility:hidden!important}
 .wahl [aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
 .go{background:var(--gold);color:#2b1b00;border:0;border-radius:.5cqw;padding:1.1cqw 2.4cqw;font-size:2.7cqw;font-weight:700;box-shadow:inset 0 -.45cqw 0 #0003}
 .go.alt{background:var(--panel);color:var(--ink);border:.3cqw solid var(--line);box-shadow:none}
+#panel:has(.dev){justify-content:flex-start;gap:1cqw;padding:1.4cqw 2cqw;background:#050b1ef0}
+#panel .devkopf{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}#panel .devkopf h2{font-size:max(15px,2.6cqw)}
+.devtabs{display:flex;flex-wrap:wrap;gap:6px;width:100%}.dev{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:max(8px,1.1cqw);padding:4px}.dev>*{flex:none}
+#panel .dev p,#panel .spieler p{font-size:max(14px,2cqw)}#panel .dev .sm,#panel .devtabs .sm,#panel .devkopf .sm{font-size:max(13px,1.75cqw);min-height:34px;padding:4px 10px}
+#panel .dev .sm[aria-pressed=true],#panel .devtabs .sm[aria-pressed=true],.karte[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#17306a;opacity:1;text-decoration:none}#panel .dev .sm[aria-pressed=false],#panel .devtabs .sm[aria-pressed=false]{opacity:1;color:var(--ink);text-decoration:none}
+.dev>.row{position:sticky;bottom:-4px;z-index:1;width:100%;background:#050b1e;padding:6px 0}#panel .dev>.row button{font-size:max(14px,2cqw);padding:6px 14px}
+.reihe{display:grid;grid-template-columns:max(84px,12cqw) 1fr;gap:8px;width:100%;text-align:left;align-items:baseline}.reihe b{font-size:max(13px,1.75cqw);color:var(--hell)}.reihe div{display:flex;flex-wrap:wrap;gap:6px}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;width:100%}.karten.gross{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.karte{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px;display:flex;flex-direction:column;align-items:center;font-size:max(13px,1.7cqw)}.karte canvas{width:92px;height:62px}
+.spieler{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;position:sticky;top:-4px;background:#050b1e;padding:6px 0;z-index:1}.buehne{height:min(248px,34cqw);width:auto;background:#0a1534;border:1px solid var(--line)}
 .teile{display:grid;grid-template-columns:repeat(5,14cqw);gap:1cqw}
 .teile div{border:.3cqw solid var(--line);height:9cqw;display:flex;align-items:center;justify-content:center;font:2.4cqw "Press Start 2P",monospace;color:var(--c);background:#0a1534;overflow:hidden}
 .teile .da{border-color:var(--gold)}
@@ -141,11 +150,13 @@ body.touch.menu .pad{display:none}
 <script src="level.js"></script>
 <script src="level2.js"></script>
 <script src="level3.js"></script>
+<script src="musik.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
 <script src="region2.js"></script>
 <script src="duell.js"></script>
 <script src="story.js"></script>
 <script src="region3.js"></script>
+<script src="labor.js"></script>
 </body>
 </html>
