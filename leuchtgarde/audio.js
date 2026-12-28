@@ -86,6 +86,7 @@ const Ton = (() => {
   }
   function musik(name) { song = name; step = 0; clearInterval(uhr); if (!name || !S.musik) return; try { ac(); next = AC.currentTime + .08; uhr = setInterval(takt, 70); } catch (e) {} }
   const FX = {
+    blatt: t => tone(980, t, .05, 'square', .04, 1240),
     lupe: t => { tone(1400, t, .5, 'triangle', .16, 220); noise(t, .35, .14, 5200); tone(1760, t + .04, .3, 'square', .05, 880); }, rang: t => [880, 1175, 1568].forEach((f, i) => tone(f, t + i * .05, .12, 'square', .07)),
     sprung: t => tone(230, t, .13, 'square', .08, 520), sprung2: t => { tone(420, t, .14, 'square', .08, 900); noise(t, .1, .1, 4000); }, feder: t => tone(180, t, .28, 'triangle', .3, 880), feuer: t => { tone(1100, t, .09, 'square', .05, 420); noise(t, .05, .08, 6000); }, schwung: t => noise(t, .11, .2, 2400, 'bandpass'), schwer: t => noise(t, .24, .34, 800, 'bandpass'),
     treffer: t => { noise(t, .08, .45, 1500, 'bandpass'); tone(210, t, .1, 'square', .15, 65); }, klirr: t => { tone(1900, t, .09, 'square', .07, 1300); noise(t, .06, .2, 5000); },

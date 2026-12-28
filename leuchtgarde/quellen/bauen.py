@@ -4,6 +4,7 @@ from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
 import heroes, posen, kolox, kulisse, wueste
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
+RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika'}; Z.update(rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 FOE=('idle','run','a','c','l','luft','hurt','ko')
 def fig(a):
     k,anim,i,p,mode=a; z=Z.get(k,1.35); m=heroes.hero(k,p); im=m.render(yaw=.62,pitch=.08,zoom=z); ox,Y1=im.info['o']; cam=rx(.08)@ry(-.62)
@@ -107,6 +108,12 @@ if __name__=='__main__':
         for k in ('kaya','ren','mika','bero','suri','fahl','stecher','brecher','schleuder','wirbler'):
             if not will(k): continue
             A=posen.ablauf(k,REF.get(k)); A={n:f for n,f in A.items() if k not in REF or n in FOE and (k=='wirbler' or n not in('l','luft'))}
+            jobs=[(k,n,i,p,m) for n,f in A.items() for i,(p,m) in enumerate(f)]; pos=sheet(k,list(ex.map(fig,jobs))); T[k]={}
+            for j,p in zip(jobs,pos): T[k].setdefault(j[1],[]).append(p)
+            sichern()
+        for k,ref in RANGER.items():
+            if not will(k): continue
+            A=posen.ablauf(k,ref); A={n:f for n,f in A.items() if n in(('idle','a','win') if k=='obsidian' else ('idle','run','a','b','c','l','luft','dash','hurt','win','knie'))}
             jobs=[(k,n,i,p,m) for n,f in A.items() for i,(p,m) in enumerate(f)]; pos=sheet(k,list(ex.map(fig,jobs))); T[k]={}
             for j,p in zip(jobs,pos): T[k].setdefault(j[1],[]).append(p)
             sichern()

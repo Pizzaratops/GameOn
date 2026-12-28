@@ -65,5 +65,9 @@ def ablauf(k,ref=None):
     out['hurt']=[(H,1),(blend(H,g,.35),1),(blend(H,g,.72),1)]
     KO={**g,'legs':[(.15,.2,.2),(.4,.3,.6)],'arms':[(2.2,.5,.3,.3),(.4,.6,.4,.3)],'lean':-.05,'roll':1.42,'cloth':(.05,.05)}
     out['ko']=[(blend(H,KO,t),2) for t in(.2,.5,.8,1.)]
+    if r!=k: # böse Ranger: geschlagen auf einem Knie
+        KN={**g,'legs':[(.95,.12,2.35),(1.35,.15,1.5)],'arms':[(.75,.3,.5,.1),(1.05,.3,.25,.1)],'lean':.42,'hp':-.42,'cloth':(.35,.12),'feet':(-1.2,0)}
+        if not isinstance(A['a'][0]['w'],list): KN['w']=(2.9,.1)
+        out['knie']=[(blend(H,KN,t),2) for t in(.4,.75)]+[({**KN,'lean':.42+.035*S(t),'hp':-.42-.03*S(t)},2) for t in np.arange(8)*np.pi/4]
     out['win']=[({**blend(A['c'][0],g,.12),'legs':[(-.2,.18,.05),(.25,.18,.1)],'lean':-.06+.015*S(t),'hp':0,'cloth':(1.0+.14*S(t),.25+.05*C(t))},1) for t in np.arange(8)*np.pi/4]
     return out

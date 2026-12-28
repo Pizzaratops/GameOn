@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--bg:#050b1e;--panel:#0e1c42;--line:#2f5a8c;--ink:#eafcff;--mute:#9dbdd6;--hell:#5affea;--gold:#ffc24a}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;font-variant-ligatures:none;background:var(--bg);color:var(--ink);font:17px/1.4 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar{display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-left));flex:none}
@@ -28,11 +28,20 @@ canvas{display:block;image-rendering:pixelated}
 #wer{left:9.6cqw;top:1.1cqw}
 #ruf{margin-left:1.2cqw;left:23cqw;top:10.6cqw;color:var(--gold);font-size:1.6cqw;animation:puls 1s steps(2) infinite}
 @keyframes puls{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){#ruf{margin-left:1.2cqw;animation:none}}
+@media(prefers-reduced-motion:reduce){#ruf,.fertig #szMehr{animation:none!important}}
 #gegner{right:2.2cqw;top:1.5cqw;text-align:right}
 #serie{right:2.4cqw;top:8cqw;text-align:right;color:var(--gold);font-size:2.2cqw}
 #serie b{display:block;font:400 6.4cqw/1.1 "Press Start 2P",monospace;margin-top:.6cqw}#serie small{font:600 2.3cqw/1 "Pixelify Sans",sans-serif}
 #tip{left:0;right:0;bottom:1.7cqw;text-align:center;font:600 2.6cqw/1.2 "Pixelify Sans",sans-serif}
+#szene{position:absolute;inset:0;font-variant-ligatures:none;--c:var(--hell)}#szene[hidden],body.menu #szene{display:none}
+#szBox{position:absolute;left:4cqw;right:4cqw;bottom:2.2cqw;min-height:12.4cqw;display:flex;gap:1.8cqw;align-items:center;background:#071029f2;border:.35cqw solid var(--c);border-radius:.8cqw;padding:1.3cqw 3.6cqw 1.3cqw 1.5cqw;cursor:pointer}
+#szBox div{flex:1;min-width:0}#szKopf{width:9.4cqw;height:9.4cqw;flex:none;border:.3cqw solid var(--c);background:#10204a}
+#szName{display:block;font:400 1.9cqw/1.4 "Press Start 2P",monospace}#szText{margin:.3cqw 0 0;font-size:2.7cqw;line-height:1.28}#szText i{visibility:hidden;font-style:normal}
+.erzaehlt #szKopf,.erzaehlt #szName{display:none}.erzaehlt #szBox{text-align:center;padding-left:3.6cqw}
+#szMehr{position:absolute;right:1.4cqw;bottom:.8cqw;color:var(--c);font-size:2cqw;visibility:hidden}.fertig #szMehr{visibility:visible;animation:puls 1s steps(2) infinite}
+#szAus{position:absolute;right:1.6cqw;top:1.4cqw;background:#071029e0;border:1px solid var(--line);border-radius:4px;padding:.7cqw 1.4cqw;font-size:max(13px,2cqw)}
+body.szene .hud,body.szene .pad{visibility:hidden!important}
+.szenen .sm{font-size:max(14px,2.1cqw);min-height:0;padding:.8cqw 1.5cqw}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:#050b1ec4;padding:2cqw;text-align:center}
 #panel:has(.lname){gap:1cqw;padding:1cqw}#panel:has(.lname) h1{font-size:4.6cqw}
 #panel:has(.lname) .row{gap:.9cqw;align-items:center}#panel:has(.lname) .helden canvas{height:15cqw}#panel:has(.lname) .wahl .sm{padding:.6cqw 1cqw;font-size:max(12px,1.9cqw)}
@@ -75,6 +84,7 @@ body.touch.menu .pad{display:none}
   body.menu .stage{aspect-ratio:auto;height:calc(100dvh - 60px)}
   body.menu #cv{position:absolute;inset:0;object-fit:cover}
   body.menu .hud{display:none}
+  body.szene .stage{overflow:visible}#szBox{top:calc(100% + 14px);bottom:auto;left:10px;right:10px;min-height:104px;gap:12px;padding:12px 28px 12px 12px;border-width:2px;border-radius:6px}#szKopf{width:72px;height:72px;border-width:2px}#szName{font-size:13px}#szText{font-size:19px}#szMehr{font-size:16px;right:9px;bottom:6px}
   body.menu #panel{gap:14px;padding:16px;overflow:auto;justify-content:safe center}
   body.menu #panel h1{font-size:8cqw}body.menu #panel h2{font-size:20px}
   body.menu #panel p{font-size:17px;max-width:none}
@@ -106,6 +116,10 @@ body.touch.menu .pad{display:none}
 <div class="wrap"><div class="stage">
   <canvas id="cv" width="480" height="270" aria-label="Spielfeld"></canvas>
   <div class="hud" id="wer"></div><div class="hud" id="gegner"></div><div class="hud" id="serie"></div><div class="hud" id="ruf"></div><div class="hud" id="msg" role="status"></div><div class="hud" id="tip"></div>
+  <div id="szene" hidden role="dialog" aria-label="Geschichte">
+    <button id="szAus" type="button">Überspringen</button>
+    <div id="szBox"><canvas id="szKopf" width="52" height="52" aria-hidden="true"></canvas><div><b id="szName"></b><p id="szText" aria-live="polite"></p></div><span id="szMehr" aria-hidden="true">▼</span></div>
+  </div>
   <div id="panel"><h2>Lädt …</h2></div>
 </div></div>
 <div class="pad" id="pad">
@@ -126,5 +140,6 @@ body.touch.menu .pad{display:none}
 <script src="game.js"></script>
 <script src="region2.js"></script>
 <script src="duell.js"></script>
+<script src="story.js"></script>
 </body>
 </html>
