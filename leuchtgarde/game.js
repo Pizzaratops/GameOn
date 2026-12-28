@@ -87,14 +87,14 @@ const BOGEN = { a: [8, -74, 186, 352, .36], b: [12, -68, -84, 64, 1], c: [12, -6
 function hieb(e, n, R, th, col) { const b = BOGEN[n]; G.fx.push({ k: 'spur', e, dx: b[0], dy: b[1], R, a0: b[2], a1: b[3], sy: b[4], th: n === 'a' ? th * 2.6 : th * 1.5, col, f: e.f, t: 0, T: 10 }); }
 
 /* ---------- Eingabe ---------- */
-const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyX: 'hit', KeyJ: 'hit', KeyC: 'spec', KeyK: 'spec', KeyV: 'alt', KeyL: 'alt', KeyB: 'ruf', KeyH: 'ruf' };
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyX: 'hit', KeyJ: 'hit', KeyC: 'spec', KeyK: 'spec', KeyV: 'alt', KeyL: 'alt', KeyB: 'ruf', KeyH: 'ruf', KeyN: 'panzer' };
 const EIN = [0, 1].map(() => ({ halt: {}, neu: {}, tipp: { k: '', t: 0 } })); // je Person: gehalten, frisch gedrückt (kurz gemerkt), Doppeltipp
-const KEYS2 = [{ KeyA: 'left', KeyD: 'right', KeyS: 'down', KeyW: 'jump', Space: 'jump', KeyF: 'hit', KeyG: 'spec', KeyR: 'alt', KeyT: 'ruf' },
-  { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', KeyK: 'hit', KeyL: 'spec', KeyO: 'alt', KeyI: 'ruf', Numpad1: 'hit', Numpad2: 'spec', Numpad3: 'alt', Numpad0: 'ruf' }];
+const KEYS2 = [{ KeyA: 'left', KeyD: 'right', KeyS: 'down', KeyW: 'jump', Space: 'jump', KeyF: 'hit', KeyG: 'spec', KeyR: 'alt', KeyT: 'ruf', KeyE: 'panzer' },
+  { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', KeyK: 'hit', KeyL: 'spec', KeyO: 'alt', KeyI: 'ruf', Numpad1: 'hit', Numpad2: 'spec', Numpad3: 'alt', Numpad0: 'ruf', KeyU: 'panzer', Numpad5: 'panzer' }];
 let halt = EIN[0].halt, neu = EIN[0].neu; // gehören immer zur Figur P
 // // zweimal schnell dieselbe Richtung: ausweichen
 const druck = (k, e = EIN[0]) => { const { halt, neu, tipp } = e; if (!halt[k]) { neu[k] = 9; if (k === 'left' || k === 'right') { const t = performance.now(); if (tipp.k === k && t - tipp.t < 270) { neu.dash = 9; tipp.k = ''; } else { tipp.k = k; tipp.t = t; } } } halt[k] = 1; }, los = (k, e = EIN[0]) => { e.halt[k] = 0; };
-const taste = c => { if (!G.koop) return [KEYS[c], EIN[0]]; const i = KEYS2[0][c] ? 0 : 1; return [KEYS2[i][c], EIN[G.duell ? 0 : i]]; }; // den Riesen steuern beide gemeinsam
+const taste = c => { if (!G.koop) return [KEYS[c], EIN[0]]; const i = KEYS2[0][c] ? 0 : 1; return [KEYS2[i][c], EIN[G.duell || G.mech ? 0 : i]]; }; // den Riesen steuern beide gemeinsam
 const frisch = k => { if (neu[k] > 0) { neu[k] = 0; return true; } return false; };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -133,7 +133,7 @@ const besetzt = k => TRUPP.some(p => p !== P && !p.raus && p.held === k);
 function start(k, ab = 0, mit = null) { const n = V.n; mitBildern(brauchtLevel(n), () => { const los_ = () => { ebene(n); los_geht(k, ab, mit); }; ab ? los_() : szene('l' + n, los_); }); }
 function los_geht(k, ab, mit) {
   const alt = ab && G.stand;
-  Object.assign(G, { menu: false, an: true, boe: 0, t: 0, zeit: alt ? alt.zeit : 0, stopp: 0, wackel: 0, fx: [], foes: [], shots: [], items: [], boss: null, lock: null, kampf: alt ? alt.kampf : 0, serie: 0, serieT: 0, besiegt: alt ? alt.besiegt : 0, ko: alt ? alt.ko : 0, msgT: 0, energie: alt ? alt.energie : mit ? mit.energie : 50, duell: null, cut: null, camx: 0, camy: 0, blitz: 0, blase: [], waffe: alt ? alt.waffe && { ...alt.waffe } : mit && mit.waffe, perle: null, feuer: 0 });
+  Object.assign(G, { menu: false, an: true, boe: 0, t: 0, zeit: alt ? alt.zeit : 0, stopp: 0, wackel: 0, fx: [], foes: [], shots: [], items: [], boss: null, lock: null, kampf: alt ? alt.kampf : 0, serie: 0, serieT: 0, besiegt: alt ? alt.besiegt : 0, ko: alt ? alt.ko : 0, msgT: 0, energie: alt ? alt.energie : mit ? mit.energie : 50, duell: null, mech: null, cut: null, camx: 0, camy: 0, blitz: 0, blase: [], waffe: alt ? alt.waffe && { ...alt.waffe } : mit && mit.waffe, perle: null, feuer: 0 });
   G.hp = Object.fromEntries(team().map(n => [n, 100])); G.held = k;
   const x = alt ? alt.x : 90;
   G.held2 = G.koop ? G.held2 && G.held2 !== k ? G.held2 : TEAM.find(n => n !== k) : null; TRUPP = (G.koop ? [k, G.held2] : [k]).map((held, i) => ({ i, held, x: x - i * 44, y: GY, vx: 0, vy: 0, f: 1, boden: true, st: 'frei', t: 0, inv: 0, dashCd: 0, wCd: 0, spruenge: 0, safe: x - i * 44, anim: i * 20, luft: 0, sprungP: 0 })); P = null; dran(TRUPP[0]);
@@ -142,6 +142,7 @@ function los_geht(k, ab, mit) {
   G.plat = PLAT.map(([px, y, k, m, achse]) => ({ x: px, x0: px, y, y0: y, k, w: k.endsWith('2') ? 34 : 48, m: m === 'b' || m === 'l' ? 0 : m || 0, morsch: m === 'b', licht: m === 'l' ? 1 + (achse || 0) : 0, last: 0, hoch: achse === 'y', dx: 0 })); G.feder = FEDER.map(x => ({ x, t: 0 })); G.gefahr = GEFAHR.map(([k, x, v]) => ({ k, x, v: v || 0, t: 0, y: 8, st: 0 }));
   if (!alt) G.stand = { x: 90, kampf: 0, zeit: 0, besiegt: 0, ko: 0, energie: G.energie, waffe: G.waffe && { ...G.waffe } };
   G.camx = klemm(x - 180, 0, LEN - W); schliess(); sag(''); serieZeig(); wer(); Ton.musik(V.musik); Ton.vor(...V.KAMPF.flatMap(k => k.w.flat()).map(z => z.split(' ')[0]).filter(k => ART[k].ranger).map(k => 'r_' + k), V.bossmusik);
+  kristallStart(!alt);
   if (!alt) { G.cut = { k: 'wandel', t: 0 }; Ton.spiel('wandel'); } else sag('Weiter geht es', 'Alle sind wieder dabei');
 }
 function sichern(x, welle = 0) { G.stand = { x, welle, kampf: G.kampf, zeit: G.zeit, besiegt: G.besiegt, ko: G.ko, energie: Math.max(50, G.energie), waffe: G.waffe && { ...G.waffe } }; }
@@ -150,8 +151,8 @@ const wer = () => { const k = TRUPP[0] ? TRUPP[0].held : G.held; $('wer').textCo
 // Kombo-Wertung: verschiedene Angriffe bringen Punkte, immer derselbe kaum noch. Der Rang gibt mehr Kraft je Treffer.
 const RANG = [[0, '', ''], [24, 'D', 'Gut'], [60, 'C', 'Stark'], [110, 'B', 'Wild'], [175, 'A', 'Glanzvoll'], [250, 'S', 'Leuchtend']], RANGF = ['', '#9fc4e8', '#6ae08a', '#ffc24a', '#ff8a4a', '#ff7ae0'];
 const rang = () => { let i = 5; while (G.stil < RANG[i][0]) i--; return i; }, stilStufe = d => RANG[klemm(rang() + d, 0, 5)][0];
-function stilPlus(art, p) { if (G.duell) return; const L = G.stilArt, n = L.filter(a => a === art).length; L.push(art); if (L.length > 6) L.shift(); const vor = rang(); G.stil = Math.min(300, G.stil + p * [1.3, .8, .4, .2, .1, .1, .1][n]); G.stilT = 110; const r = rang(); if (r > vor) { G.rangT = 24; if (r > 3) Ton.spiel('rang'); } G.bestRang = Math.max(G.bestRang, r); }
-const serieZeig = () => { const r = G.duell ? 0 : rang(), e = $('serie'); if (G.ruf) return; const k = (G.serie > 2 ? G.serie : '') + '|' + r; if (e.dataset.k === k && e.firstChild) return; e.dataset.k = k; e.textContent = G.serie > 2 ? G.serie + ' Treffer' : ''; if (r) { const b = document.createElement('b'), s = document.createElement('small'); b.textContent = RANG[r][1]; s.textContent = RANG[r][2]; b.style.color = s.style.color = RANGF[r]; e.append(b, s); } };
+function stilPlus(art, p) { if (G.duell || G.mech) return; const L = G.stilArt, n = L.filter(a => a === art).length; L.push(art); if (L.length > 6) L.shift(); const vor = rang(); G.stil = Math.min(300, G.stil + p * [1.3, .8, .4, .2, .1, .1, .1][n]); G.stilT = 110; const r = rang(); if (r > vor) { G.rangT = 24; if (r > 3) Ton.spiel('rang'); } G.bestRang = Math.max(G.bestRang, r); }
+const serieZeig = () => { const r = G.duell || G.mech ? 0 : rang(), e = $('serie'); if (G.ruf) return; const k = (G.serie > 2 ? G.serie : '') + '|' + r; if (e.dataset.k === k && e.firstChild) return; e.dataset.k = k; e.textContent = G.serie > 2 ? G.serie + ' Treffer' : ''; if (r) { const b = document.createElement('b'), s = document.createElement('small'); b.textContent = RANG[r][1]; s.textContent = RANG[r][2]; b.style.color = s.style.color = RANGF[r]; e.append(b, s); } };
 
 function funken(x, y, c, n = 8, v = 3) { for (let i = 0; i < n; i++) { const a = rnd(0, 2 * PI), s = rnd(.4, 1) * v; G.fx.push({ k: 'p', x, y, vx: cos(a) * s, vy: sin(a) * s - .5, c: i % 3 ? c : '#ffffff', t: 0, T: rnd(12, 26), g: .1, s: i % 4 ? 2 : 3 }); } }
 function stern(x, y, c, R = 15) { G.fx.push({ k: 'stern', x, y, c, R, t: 0, T: 9 }); }
@@ -182,7 +183,7 @@ function schlagTick() {
     feuern();
     if (G.held === 'mika' && n === 'a') for (let i = 0; i < 5; i++) G.fx.push({ k: 'strich', x: P.x + P.f * 26, y: P.y - 82 + i * 5, l: 96 - abs(i - 2) * 16, f: P.f, c: i % 2 ? h.g : '#ffffff', t: 0, T: 8 });
     else { hieb(P, n, h.R, h.dick, h.g); if (G.held === 'ren' || G.held === 'suri') G.fx.push({ k: 'spur', e: P, dx: 4, dy: -58, R: h.R - 22, a0: G.held === 'suri' ? 300 : -60, a1: G.held === 'suri' ? 170 : 88, sy: .8, th: 8, col: h.g, f: P.f, t: 0, T: 9 }); }
-    if (n === 'c' && hat('welle')) G.shots.push({ k: 'welle', von: 'gut', x: P.x + P.f * 60, y: Math.min(GY, P.y), vx: P.f * 5, vy: 0, t: 0, T: 26, dmg: 16, c: h.g, opfer: new Set() });
+    if (n === 'c' && (hat('welle') || gepanzert())) G.shots.push({ k: 'welle', von: 'gut', x: P.x + P.f * 60, y: Math.min(GY, P.y), vx: P.f * 5, vy: 0, t: 0, T: 26, dmg: 16, c: h.g, opfer: new Set() });
     if (P.boden) P.vx = P.f * (n === 'c' ? 3.4 : 2.2); if (n === 'c' && G.held === 'bero' && P.boden) { wackel(4); staub(P.x + P.f * 70, P.y, 8); Ton.spiel('wumms'); }
   }
   if (P.t >= b && P.t < c) {
@@ -197,7 +198,7 @@ function schlagTick() {
 }
 // Schaden an allem, was in der Fläche steht
 function treffe(b, dmg, o = {}) {
-  if (!o.fern && !G.duell) dmg *= 1 + .1 * hat('klingen'); let ja = 0; const op = o.opfer, drin = (x, y, w, h) => x + w > b[0] && x - w < b[2] && y > b[1] && y - h < b[3];
+  if (!o.fern && !G.duell) dmg *= 1 + .1 * hat('klingen'); if (gepanzert()) dmg *= 1.6; let ja = 0; const op = o.opfer, drin = (x, y, w, h) => x + w > b[0] && x - w < b[2] && y > b[1] && y - h < b[3];
   for (const e of G.foes) if (!op?.has(e) && e.st !== 'tot' && e.da && drin(e.x, e.flug ? e.y + 26 : e.y, 16, ART[e.k].h || (e.st === 'liegt' ? 26 : 88))) { op?.add(e); if (gegnerTreffer(e, dmg, o)) ja++; }
   const B = G.boss; if (B && B.hp > 0 && !B.unten && B.st !== 'auftritt' && !op?.has(B) && drin(B.x, B.y + 26, BOSSE[V.boss].w, 54)) { op?.add(B); bossTreffer(dmg, o); ja++; }
   for (const d of G.dinge) if (!d.weg && drin(d.x, d.y, 12, 30)) { d.weg = true; Ton.spiel('klirrtopf'); for (let i = 0; i < 7; i++) G.fx.push({ k: 'scherbe', x: d.x, y: d.y - 14, vx: rnd(-2.5, 2.5), vy: rnd(-4, -1), t: 0, T: 34, g: .2 }); const it = d.i || (Math.random() < .3 ? 'herz' : 'kern'); G.items.push({ k: it, gross: !!d.i && it[0] !== 'w', x: d.x, y: d.y - 16, vy: -3, t: 0 }); }
@@ -264,6 +265,7 @@ function aua(dmg, vonX, wucht = 2.6) {
   if (LAB.an && LAB.heil && P.st !== 'dash') return false;
   if (P.st === 'dash') perfekt();
   if (P.inv > 0 || P.st === 'ko' || P.st === 'dash' || P.st === 'team' || P.raus || G.cut || P.st === 'kraft') return false; dmg *= 1 - .1 * hat('panzer');
+  if (gepanzert()) { G.hp[G.held] = Math.max(1, G.hp[G.held] - dmg * .35); P.inv = 34; P.weiss = 4; Ton.spiel('klirr'); stern(P.x, P.y - 56, '#c8f4ff', 20); wackel(2); return true; } // die Rüstung steckt Treffer weg, ohne zu wanken
   G.hp[G.held] = Math.max(0, G.hp[G.held] - dmg); P.inv = 62; P.weiss = 5; const r = sign(P.x - vonX) || -P.f; P.vx = r * wucht; P.st = 'weh'; P.t = 0; P.f = -r; G.stopp = 5; wackel(3); G.serie = 0; G.stil = Math.max(0, stilStufe(-2)); serieZeig(); Ton.spiel('aua'); funken(P.x, P.y - 55, '#ff8a8a', 9);
   if (G.hp[G.held] <= 0 && G.anker) { G.anker = 0; G.hp[G.held] = 40; P.inv = 120; G.blitz = 10; sag('Rettungsanker!', HELD[G.held].name + ' steht wieder auf'); Ton.spiel('wandel'); }
   if (G.hp[G.held] <= 0) { P.st = 'ko'; P.t = 0; P.vy = -4; P.boden = false; P.vx = r * 3; G.ko++; if (G.waffe && !hat('meister') && --G.waffe.stufe < 1) { G.waffe = null; sag('Waffe verloren'); } G.stopp = 14; Ton.spiel('ko'); }
@@ -345,7 +347,7 @@ function heldTick() {
     else if (P.luft < 7 && !P.gesprungen && frisch('jump')) { P.vy = -8.7; P.boden = false; P.gesprungen = true; P.spruenge = 1; P.pf = null; Ton.spiel('sprung'); staub(P.x, P.y); }
     else doppelsprung();
     if (P.gesprungen && P.vy < -3 && !halt.jump) P.vy *= .8;
-    if (frisch('hit')) schlag(P.boden ? 'a' : 'l'); else if (frisch('ruf')) rufen(); else if (frisch('spec')) kraft(); else if (P.wCd <= 0 && frisch('alt')) wechsel();
+    if (frisch('hit')) schlag(P.boden ? 'a' : 'l'); else if (frisch('ruf')) rufen(); else if (frisch('panzer')) panzerAn(); else if (frisch('spec')) kraft(); else if (P.wCd <= 0 && frisch('alt')) wechsel();
   }
   if (P.dashCd <= 0 && P.st !== 'dash' && P.st !== 'weh' && P.st !== 'kraft' && P.st !== 'team' && !(P.st === 'schlag' && P.t < P.z[0] + P.z[1]) && !P.luftDash && frisch('dash')) { if (!P.boden) P.luftDash = true; P.salto = 0; P.st = 'dash'; P.t = 0; P.perf = false; P.df = l || P.f; P.f = P.df; Ton.spiel('husch'); staub(P.x, P.y); }
   P.x += P.vx; if (P.st !== 'dash') falle(P, durch); else { if (!grund(P.x) && !P.pf && P.y >= GY) { P.boden = false; } }
@@ -620,20 +622,20 @@ function tick() {
   if (G.szene) return szeneTick(); if (LAB.an) labTick();
   if (G.stopp > 0) { G.stopp--; return; }
   for (const e of EIN) for (const k in e.neu) if (e.neu[k] > 0) e.neu[k]--;
-  if (G.duell) return duellTick();
+  if (G.duell) return duellTick(); if (G.mech) return mechTick();
   if (G.cut) return schnitt();
   if (!lupeRuht()) G.zeit++; if (G.pfeil > 0) G.pfeil--; if (G.serieT > 0 && --G.serieT === 0) { G.serie = 0; serieZeig(); } if (G.stilT > 0) G.stilT--; else if (G.stil > 0) { G.stil = Math.max(0, G.stil - .55); serieZeig(); } if (G.teamCd > 0) G.teamCd--;
   if (!lupeRuht()) for (const p of G.plat) if (p.m) { const v = sin(G.zeit * .018) * p.m; if (p.hoch) p.y = p.y0 + v; else { p.dx = p.x0 + v - p.x; p.x = p.x0 + v; } }
   fuerAlle(heldTick); if (G.menu || G.cut) return; const ruht = lupeRuht(); if (G.lupe > 0) { G.lupe--; G.lupeN = ruht ? G.lupeN + 1 : 0; }
   if (ruht) { const F = G.shots; G.shots = F.filter(s => s.von === 'gut'); geschosse(); G.shots = [...F.filter(s => s.von !== 'gut'), ...G.shots]; return kamera(); } // Zeitlupe: nur jeder dritte Schritt zählt für die anderen
-  gefahrTick(); kampfTick(); for (const e of G.foes) { naechster(e.x); gegnerTick(e); } G.foes = G.foes.filter(e => !(e.st === 'tot' && (e.t > 74 || e.weg)) && !(e.los && e.x < G.camx - 200)); if (G.boss) { naechster(G.boss.x); bossTick(); if (G.boss) bossPose(G.boss); } if (!G.cut) geschosse(); kamera();
+  gefahrTick(); kampfTick(); kristallTick(); for (const e of G.foes) { naechster(e.x); gegnerTick(e); } G.foes = G.foes.filter(e => !(e.st === 'tot' && (e.t > 74 || e.weg)) && !(e.los && e.x < G.camx - 200)); if (G.boss) { naechster(G.boss.x); bossTick(); if (G.boss) bossPose(G.boss); } if (!G.cut) geschosse(); kamera();
 }
 function kamera() {
   const T = TRUPP.filter(p => !p.raus), a = G.lock ? G.lock[0] : 0, b = (G.lock ? G.lock[1] : LEN) - W, m = f => T.reduce((q, p) => q + f(p), 0) / T.length;
   G.camx += (klemm(m(p => p.x) - W / 2 + (T.length > 1 ? 0 : T[0].f * 36), a, b) - G.camx) * .09; G.camy += (klemm((m(p => p.y) - 172) * .8, -64, 0) - G.camy) * .07; dran(T[0]);
 }
 function schnitt() {
-  const c = G.cut; c.t++; if (c.k === 'ranger') return rangerSchnitt(c);
+  const c = G.cut; c.t++; if (c.k === 'ranger') return rangerSchnitt(c); if (c.k === 'panzer') return panzerSchnitt(c);
   if (c.k === 'ruf') { if (c.t === 62) { rufTreffer(); if (G.cut !== c) { P.sieg = 0; return; } } for (const e of G.foes) if (e.st === 'tot') { e.x += e.vx || 0; e.y += e.vy || 0; e.vy = Math.min(4, (e.vy || 0) + .2); if (e.y > GY && !e.flug) e.y = GY; } if (c.t > 112) { G.cut = null; P.sieg = 0; P.inv = Math.max(P.inv, 60); vergessen(); } return; }
   if (c.k === 'wandel') { if (c.t > 24 && ['hit', 'jump', 'spec'].some(k => frisch(k))) c.t = Math.max(c.t, 196); if (c.t === 100) Ton.spiel('kraft'); if (c.t === 60) sag('LIGHT FORCE', 'Bereit!'); if (c.t > 210) { G.cut = null; TRUPP.forEach((p, i) => { p.x = 90 + i * 46; }); sag(V.name, `Region ${region(V.n)}, Level ${V.n}`); } }
   if (c.k === 'frei') {
@@ -669,7 +671,7 @@ function welt(cx, cy) {
 }
 function warnung(x, y, w, h) { if (Math.floor(G.t / 5) % 2) return; C.fillStyle = '#ff3a5a55'; C.fillRect(Math.round(x), Math.round(y), Math.round(w), h); C.fillStyle = '#ff8a9a'; C.fillRect(Math.round(x), Math.round(y), Math.round(w), 1); C.fillRect(Math.round(x), Math.round(y + h), Math.round(w), 1); }
 function heldBild() {
-  const B = BILDER[G.held]; if (P.sieg) return zyk(B.win, G.t, 56); if (P.st === 'ko') return hin(B.ko, P.t, 26); if (P.st === 'weh') return hin(B.hurt, P.t, 18); if (P.st === 'dash') return B.dash[P.t < 2 ? 0 : P.t > 14 ? 3 : 1 + (P.t >> 2) % 2];
+  const B = BILDER[blattHeld()]; if (P.sieg) return zyk(B.win, G.t, 56); if (P.st === 'ko') return hin(B.ko, P.t, 26); if (P.st === 'weh') return hin(B.hurt, P.t, 18); if (P.st === 'dash') return B.dash[P.t < 2 ? 0 : P.t > 14 ? 3 : 1 + (P.t >> 2) % 2];
   if (P.st === 'kraft' && P.bildK) { const z = 3 + P.bildK[1] * 3, n = P.bildK[0]; if (P.t < 2 || P.kN !== n) { P.kI = P.t < 2 ? 0 : 3; P.kN = n; } if (P.kT !== P.t) { P.kT = P.t; P.kI += klemm(z - P.kI, -2, z > 3 ? 2 : .5); } return B[n][Math.round(P.kI)]; }
   if (P.st === 'team') return SF(B.l, P.t < 6 ? P.t / 6 - 1 : Math.min(3, (P.t - 5) * .5)); if (P.st === 'schlag') { const [a, b, c, d] = P.z, t = P.t, n = P.n; return SF(B[n], t < a ? t / a - 1 : t < a + b ? (t - a + 1) / b * 1.6 : t < a + b + c ? 2 : 2 + (t - a - b - c) / Math.max(4, d) * 2); }
   if (!P.boden) return B.luft[P.vy < -6 ? 0 : P.vy < -3.6 ? 1 : P.vy < -1.2 ? 2 : P.vy < 1 ? 3 : P.vy < 3.2 ? 4 : 5 + (G.t >> 2) % 2]; return abs(P.vx) > .5 ? zyk(B.run, P.anim, 104 / HELD[G.held].v) : zyk(B.idle, P.anim, 54);
@@ -714,9 +716,10 @@ function balken(x, y, w, h, v, a, b) { C.fillStyle = '#050b1e'; C.fillRect(x - 2
 function kraftBalken(x, y, b) { // drei Balken, je 100 Kraft; ab der Hälfte reicht es für die eigene Kraft
   const voll = G.energie >= 300 && G.t % 30 < 15, leer = G.leer > 0 && G.leer % 8 < 4;
   for (let i = 0; i < 3; i++) { const e = klemm(G.energie / 100 - i, 0, 1); balken(x + i * (b + 2), y, b, 5, e, leer ? '#ffffff' : voll ? '#ffffff' : e >= .5 || G.energie >= 50 ? '#ffc24a' : '#8a6a3a', '#fff0b0'); }
-  const n = G.energie >= 300 && !G.cut && !G.duell ? rufbar() : 0, t = n ? (touch ? '' : 'B: ') + BOSSE[LEVEL[n].boss].name + ' rufen' : G.duell && G.energie >= 300 ? (touch ? '' : 'B: ') + DU[G.duell.r].sturm : ''; if ($('ruf').textContent !== t) { $('ruf').textContent = t; $('ruf').style.left = 23 + Math.max(0, Object.keys(G.hp || {}).length - 5) * 4.75 + 'cqw'; document.body.classList.toggle('bereit', !!t); }
+  const n = G.energie >= 300 && !G.cut && !G.duell && !G.mech ? rufbar() : 0, t = n ? (touch ? '' : 'B: ') + BOSSE[LEVEL[n].boss].name + ' rufen' : G.duell && G.energie >= 300 ? (touch ? '' : 'B: ') + DU[G.duell.r].sturm : G.mech && G.energie >= 300 ? (touch ? '' : 'B: ') + 'Tiergestalt' : ''; if ($('ruf').textContent !== t) { $('ruf').textContent = t; $('ruf').style.left = 23 + Math.max(0, Object.keys(G.hp || {}).length - 5) * 4.75 + 'cqw'; document.body.classList.toggle('bereit', !!t); }
 }
 function anzeige() {
+  kristallAnzeige();
   const [p1, p2] = TRUPP, HP = k => G.hp[k] / 100; portrait(p1.held, 8, 8, 32, p1.raus); balken(47, 18, 112, 8, HP(p1.held), '#ff4a5e', '#ffb0b0'); kraftBalken(47, 31, 36);
   let x = 8; if (p2) { portrait(p2.held, 8, 48, 22, p2.raus); balken(37, 52, 90, 7, HP(p2.held), '#ff4a5e', '#ffb0b0'); C.fillStyle = HELD[p2.held].c; C.fillRect(35, 63, 94, 1); x = 138; }
   for (const k in G.hp) if (!TRUPP.some(p => p.held === k)) { portrait(k, x, 48, 16, G.hp[k] <= 0); C.fillStyle = '#050b1e'; C.fillRect(x - 2, 67, 20, 4); C.fillStyle = G.hp[k] > 30 ? '#6ae08a' : '#ff8a4a'; C.fillRect(x - 1, 68, Math.ceil(18 * G.hp[k] / 100), 2); x += 23; }
@@ -729,12 +732,12 @@ function anzeige() {
 function blasen() { if (G.blase.length < 26 && Math.random() < .12) G.blase.push({ x: rnd(0, W), y: H + 5, s: wahl([1, 2, 2, 3]), p: rnd(0, 6), z: rnd(.5, 1.1) }); for (const b of G.blase) { b.y -= .35 * b.z + b.s * .08; const x = (((b.x - G.camx * b.z * .6 + sin(G.t * .03 + b.p) * 4) % W) + W) % W; C.fillStyle = '#9df4ff66'; if (b.s < 3) C.fillRect(x | 0, b.y | 0, b.s, b.s); else { C.fillRect((x | 0) + 1, b.y | 0, 3, 1); C.fillRect((x | 0) + 1, (b.y | 0) + 4, 3, 1); C.fillRect(x | 0, (b.y | 0) + 1, 1, 3); C.fillRect((x | 0) + 4, (b.y | 0) + 1, 1, 3); } } G.blase = G.blase.filter(b => b.y > -6); }
 function licht() { C.globalAlpha = .05; C.fillStyle = '#c8ffff'; for (let i = 0; i < 4; i++) { const x = ((i * 170 - G.camx * .25 + sin(G.t * .006 + i * 2) * 24) % 680 + 680) % 680 - 100; C.beginPath(); C.moveTo(x, 0); C.lineTo(x + 34, 0); C.lineTo(x - 50, H); C.lineTo(x - 130, H); C.fill(); } C.globalAlpha = 1; }
 function figurBild() {
-  if (P.st !== 'ko') schatten(P.x, P.y, 26); if (!(P.inv > 0 && P.inv % 6 < 2 && !G.cut && P.st !== 'kraft')) { const r = heldBild(), dreh = P.salto > 0 && P.st === 'frei'; if (dreh) { C.save(); C.translate(R(P.x), R(P.y - 56)); C.rotate(P.f * (1 - P.salto / 22) * 2 * PI); C.translate(-R(P.x), -R(P.y - 56)); } const sink = P.sinkt > 0 ? Math.min(40, P.sinkt * .42) : 0; if (sink) { C.save(); C.beginPath(); C.rect(P.x - 120, GY - 200, 240, 203); C.clip(); } bild(G.held, r, P.x, P.y + sink, P.f); if (sink) C.restore(); if (P.weiss > 0) bild(G.held, r, P.x, P.y, P.f, .8, '#ffffff'); if (dreh) C.restore(); }
+  if (P.st !== 'ko') schatten(P.x, P.y, 26); if (!(P.inv > 0 && P.inv % 6 < 2 && !G.cut && P.st !== 'kraft')) { const r = heldBild(), dreh = P.salto > 0 && P.st === 'frei'; if (dreh) { C.save(); C.translate(R(P.x), R(P.y - 56)); C.rotate(P.f * (1 - P.salto / 22) * 2 * PI); C.translate(-R(P.x), -R(P.y - 56)); } const sink = P.sinkt > 0 ? Math.min(40, P.sinkt * .42) : 0; if (sink) { C.save(); C.beginPath(); C.rect(P.x - 120, GY - 200, 240, 203); C.clip(); } bild(blattHeld(), r, P.x, P.y + sink, P.f); if (sink) C.restore(); if (P.weiss > 0) bild(blattHeld(), r, P.x, P.y, P.f, .8, '#ffffff'); if (dreh) C.restore(); }
   if (TRUPP.length > 1) { const x = R(P.x), y = R(P.y - 122 + sin(G.t * .1) * 2); C.fillStyle = '#050b1e'; C.fillRect(x - 7, y - 2, 14, 11); C.fillStyle = HELD[G.held].c; for (let i = 0; i < 5; i++) C.fillRect(x - 5 + i, y + 8 + i, 10 - 2 * i, 1); C.fillRect(x - 6, y - 1, 12, 9); C.fillStyle = '#050b1e'; if (P.i) { C.fillRect(x - 2, y, 5, 1.5); C.fillRect(x + 1.5, y, 1.5, 4); C.fillRect(x - 2, y + 3, 5, 1.5); C.fillRect(x - 2, y + 3, 1.5, 4); C.fillRect(x - 2, y + 5.5, 5, 1.5); } else { C.fillRect(x - .5, y, 2, 7); C.fillRect(x - 2, y + 1, 2, 1.5); } }
 }
 function male() {
   if (G.szene?.buehne) return szeneMale();
-  if (G.duell) return duellMale();
+  if (G.duell) return duellMale(); if (G.mech) return mechMale();
   let cx = R(G.camx || 0), cy = R(G.camy || 0); if (G.wackel) { cx += Math.round(rnd(-1, 1) * G.wackel); cy += Math.round(rnd(-1, 1) * G.wackel * .6); }
   welt(cx, cy); if (!P) { V.n > 5 ? luft(cx) : licht(); return; }
   C.save(); C.translate(-cx, -cy);
@@ -755,12 +758,12 @@ function male() {
     if (loch) { if (!A.grab || e.hoch || e.st === 'holt') teil(A.grab ? 'duese' : 'loch', e.x, e.y + 4); if (!e.hoch) continue; y = e.y + 112 * (1 - e.hoch); C.save(); C.beginPath(); C.rect(e.x - 90, e.y - 200, 180, 197); C.clip(); } else if (um) { C.save(); C.translate(0, 2 * Math.round(e.y) - 34); C.scale(1, -1); }
     bild(n, r, e.x, y, e.f, a); if (A.dunkel) bild(n, r, e.x, y, e.f, .5, '#241a5a'); if (e.weiss > 0) bild(n, r, e.x, y, e.f, .8, '#ffffff'); else if (rot) bild(n, r, e.x, y, e.f, .55, '#ff2a4a'); else if (e.st === 'konter' && e.t % 12 < 8) bild(n, r, e.x, y, e.f, .5, '#5ac8ff'); if (loch || um) C.restore(); if (e.offen > 0) stern(e.x + rnd(-14, 14), e.y - 122, '#ffd24a', 5);
   }
-  if (B && V.n > 10) boss3Vorn(B);
+  if (B && V.n > 10) boss3Vorn(B); kristalleBild();
   for (const i of G.items) if (i.t < (i.k[0] === 'w' ? 1360 : 760) || i.t % 8 < 4) teil(i.k, i.x, i.y + sin(i.t * .1) * 2, 1);
   if (G.cut?.k === 'ruf') rufBild();
   if (G.cut?.k === 'wandel') wandel(); else {
     const hinten = G.fx.filter(f => f.k === 'geist' || f.k === 'saeule' || f.k === 'strahl'); hinten.forEach(effekt);
-    fuerAlle(figurBild); dran(TRUPP[0]);
+    if (G.cut?.k === 'panzer') { panzerBild(G.cut); const p = P; for (const q of TRUPP) if (q !== p && !q.raus) { dran(q); figurBild(); } dran(p); } else { fuerAlle(figurBild); dran(TRUPP[0]); }
     if (G.perle && G.waffe) { const q = G.perle; bild('tiere', zyk(BILDER.tiere['perle_' + G.waffe.f], q.t, 20), q.x, q.y, P.f); if (q.blitz > 0) bild('tiere', BILDER.tiere['perle_' + G.waffe.f][0], q.x, q.y, P.f, .7, '#ffffff'); }
   }
   G.shots.forEach(geschossBild); for (const f of G.fx) if (!['geist', 'saeule', 'strahl', 'ruf'].includes(f.k)) effekt(f);
@@ -785,15 +788,16 @@ function schliess() { G.menu = false; document.body.classList.remove('menu'); $(
 const knopf = (t, f, alt) => el('button', { className: 'go' + (alt ? ' alt' : ''), textContent: t, onclick: f });
 const klein = (b, h, f) => { const c = el('canvas', { width: b * HD, height: h * HD }), x = c.getContext('2d'); x.scale(HD, HD); x.imageSmoothingEnabled = false; f(x); return c; };
 function figurKnopf(k, f) { const h = HELD[k], r = BILDER[k].idle[0], c = klein(124, 112, x => bild(k, r, 62 + (r[4] - r[2] / 2), 110, 1, 1, null, x)); const b = el('button', { className: 'held', onclick: f }, c, el('b', { textContent: h.name[0] + h.name.slice(1).toLowerCase() }), el('span', { textContent: h.waffe.replace('schw', '\u00adschw') + '. ' + h.art + '.' })); b.style.setProperty('--c', h.c); return b; }
-function titel() { grau(0); if (G.szene) szeneZu(); G.an = false; G.boss = null; P = null; TRUPP = []; G.lupe = 0; halt = EIN[0].halt; neu = EIN[0].neu; $('msg').textContent = $('tip').textContent = $('wer').textContent = $('gegner').textContent = $('serie').textContent = $('ruf').textContent = ''; G.duell = null; document.body.classList.remove('bereit'); Ton.musik('titel'); if (LAB.an) return labor();
+function titel() { grau(0); if (G.szene) szeneZu(); G.an = false; G.boss = null; P = null; TRUPP = []; G.lupe = 0; halt = EIN[0].halt; neu = EIN[0].neu; $('msg').textContent = $('tip').textContent = $('wer').textContent = $('gegner').textContent = $('serie').textContent = $('ruf').textContent = ''; G.duell = G.mech = G.panzer = G.mit = null; document.body.classList.remove('bereit', 'panzerbar'); Ton.musik('titel'); if (LAB.an) return labor();
   ebene(G.wahl); const name = el('p', { className: 'lname', textContent: `Level ${G.wahl}: ${V.name}` }), lv = el('div', { className: 'row wahl' }, ...LEVEL.slice(1).map(L => { const b = el('button', { className: 'sm' + (istFrei(L.n) ? ' ok' : ''), textContent: L.n, title: L.name + (istFrei(L.n) ? ' (geschafft)' : ''), onclick: () => { G.wahl = L.n; ebene(L.n); name.textContent = `Level ${L.n}: ${L.name}`; lv.querySelectorAll('[role=radio]').forEach((q, i) => q.setAttribute('aria-checked', i + 1 === L.n)); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `Level ${L.n}: ${L.name}`); b.setAttribute('aria-checked', L.n === G.wahl); return b; })); lv.setAttribute('role', 'radiogroup');
-  for (const i of [1, 2, 3]) if (alleFrei(i)) lv.append(el('button', { className: 'sm riese', textContent: 'Duell: ' + DU[i].kurz, onclick: () => duellStart(false, i) }));
+  if (istFrei(1)) lv.append(el('button', { className: 'sm riese', textContent: 'Mechs', onclick: mechMenue }));
+  for (const i of [1, 2, 3]) if (duellFrei(i)) lv.append(el('button', { className: 'sm riese', textContent: 'Duell: ' + DU[i].kurz, onclick: () => duellStart(false, i) }));
   if (Object.keys(SZENEN).some(k => gelesen[k])) lv.append(el('button', { className: 'sm riese', textContent: 'Geschichte', onclick: geschichte })); { const b = el('button', { className: 'sm riese', textContent: 'Dev', title: 'Entwickler-Optionen', onclick: labAn }); b.setAttribute('aria-label', 'Entwickler-Optionen'); lv.append(b); }
   const alle = team(); let wahl1 = null; const frage = el('p', { className: 'klein' }), text = () => { frage.textContent = !G.koop ? 'Wer geht voran? Im Spiel wechselst du jederzeit zwischen allen.' : wahl1 ? `${HELD[wahl1].name[0] + HELD[wahl1].name.slice(1).toLowerCase()} ist dabei. Wen nimmt Person 2?` : 'Wen nimmt Person 1?'; }, waehle = k => { if (!G.koop) return start(k); if (!wahl1) { wahl1 = k; knoepfe[alle.indexOf(k)].disabled = true; return text(); } G.held2 = k; start(wahl1); }, knoepfe = alle.map(k => figurKnopf(k, () => waehle(k)));
   const zwei = touch ? [] : [el('div', { className: 'row zahl' }, name, ...['Allein', 'Zu zweit'].map((t, i) => { const b = el('button', { className: 'sm', textContent: t, onclick: () => { G.koop = !!i; wahl1 = null; knoepfe.forEach(k => { k.disabled = false; }); b.parentNode.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-checked', j === i)); text(); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', !!G.koop === !!i); return b; }))]; if (touch) G.koop = false; text();
   tafel(el('h1', { textContent: 'LIGHT FORCE' }), lv, ...(touch ? [name] : zwei), frage, el('div', { className: 'helden' + (alle.length > 5 ? ' viele' : '') }, ...knoepfe)); }
-const TASTEN = () => G.koop ? 'Person 1: A und D laufen, W springt, F schlägt, G Kraft, R wechselt, T ruft den Kolox, S lässt dich fallen.\nPerson 2: Pfeiltasten laufen und springen, K schlägt, L Kraft, O wechselt, I ruft den Kolox. Auch der Ziffernblock geht: 1, 2, 3 und 0.\nZweimal schnell zur Seite tippen weicht aus.' : touch ? 'Schlag dreimal für die Schlagfolge. Zweimal Sprung für den Doppelsprung. Zweimal schnell ◀ oder ▶ weicht aus. Mit drei vollen Balken erscheint die Taste Kolox. ▼ lässt dich von Plattformen fallen.' : '← → laufen, zweimal schnell tippen weicht aus. Leertaste springt, noch einmal für den Doppelsprung. X schlagen, C Kraft, V wechselt mit Team-Angriff, B ruft mit drei vollen Balken einen Kolox, ↓ von Plattformen fallen.';
-function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); if (LAB.an && LAB.art === 'uebung') return uebungTafel(); tafel(el('h2', { textContent: 'Pause' }), ...TASTEN().split('\n').map(t => el('p', { textContent: t })), ...besitz(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf(RAUS(), () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
+const TASTEN = () => G.koop ? 'Person 1: A und D laufen, W springt, F schlägt, G Kraft, R wechselt, T ruft den Kolox, E legt die Rüstung an, S lässt dich fallen.\nPerson 2: Pfeiltasten laufen und springen, K schlägt, L Kraft, O wechselt, I ruft den Kolox, U legt die Rüstung an. Auch der Ziffernblock geht: 1, 2, 3, 0 und 5.\nZweimal schnell zur Seite tippen weicht aus.' : touch ? 'Schlag dreimal für die Schlagfolge. Zweimal Sprung für den Doppelsprung. Zweimal schnell ◀ oder ▶ weicht aus. Mit drei vollen Balken erscheint die Taste Kolox, mit drei Light Crystals die Taste Rüstung. ▼ lässt dich von Plattformen fallen.' : '← → laufen, zweimal schnell tippen weicht aus. Leertaste springt, noch einmal für den Doppelsprung. X schlagen, C Kraft, V wechselt mit Team-Angriff, B ruft mit drei vollen Balken einen Kolox, N legt für drei Light Crystals die Rüstung an, ↓ von Plattformen fallen.';
+function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); if (LAB.an && LAB.art === 'uebung') return uebungTafel(); tafel(el('h2', { textContent: 'Pause' }), ...(G.mech ? MECHTASTEN() : TASTEN()).split('\n').map(t => el('p', { textContent: t })), ...besitz(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf(RAUS(), () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
 function weiter() { G.pausiert = false; Ton.halt(false); schliess(); }
 function verloren() { dran(TRUPP[0]); if (LAB.an && LAB.art === 'uebung') return uebung(LAB.nurRuf); G.an = false; Ton.musik(null); tafel(el('h2', { textContent: 'Das Team ist erschöpft' }), el('p', { textContent: 'Am letzten Zwischenstand geht es mit allen weiter.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => start(G.held, 1)), knopf(RAUS(), titel, 1))); }
 const RAUS = () => LAB.an ? 'Zum Dev-Menü' : 'Zum Titel';
@@ -806,8 +810,8 @@ function geschafft(n) {
   ebene(n); const reg = region(n), ab = reg * 5 - 5, s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-zeit' + n, 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-zeit' + n, best); Ton.musik('sieg'); $('msg').textContent = '';
   const frei = i => LEVEL[i] && istFrei(i); let zahl = 0;
   const T = TEAM.map((k, i) => { let c = '?'; if (frei(ab + i + 1)) { zahl++; const b = LEVEL[ab + i + 1].boss, r = BILDER[b].frei[1]; c = klein(230, 130, x => bild(b, r, 115 + r[4] - r[2] / 2, 65 + r[5] - r[3] / 2, 1, 1, null, x)); } const d = el('div', { className: frei(ab + i + 1) ? 'da' : '' }, c); d.style.setProperty('--c', HELD[k].c); return d; });
-  const riese = n % 5 === 0 && alleFrei(reg), weiter_ = LEVEL[n + 1] && !riese ? [knopf('Weiter zu Level ' + (n + 1), () => { verbessere(() => { ebene(G.wahl = n + 1); start(G.held, 0, { waffe: G.waffe && { ...G.waffe }, energie: G.energie }); }); })] : riese ? [knopf(DU[reg].kurz + ' zusammenbauen', () => verbessere(() => duellStart(false, reg)))] : [];
-  tafel(el('h2', { textContent: BOSSE[V.boss].kurz + ' ist frei' }), el('p', { textContent: `Zeit ${z(s)}, Bestzeit ${z(best)}. ${G.besiegt} Gegner besiegt, ${G.ko} Mal ging jemand zu Boden.${G.bestRang ? ` Bester Rang: ${RANG[G.bestRang][1]}, ${RANG[G.bestRang][2]}.` : ''}` }), el('div', { className: 'teile' }, ...T), el('p', { textContent: zahl > 4 ? 'Alle fünf Kolox sind frei. Jetzt können sie sich verbinden.' : `${zahl} von 5 Kolox für ${DU[reg].kurz} gefunden.` }), el('div', { className: 'row' }, ...weiter_, knopf(RAUS(), () => verbessere(titel), weiter_.length)));
+  const riese = n % 5 === 0 && duellFrei(reg), extra = n <= 5 && !mechFrei(n) ? n : n === 5 && !riese ? [1, 2, 3, 4].find(i => istFrei(i) && !mechFrei(i)) : 0, weiter_ = LEVEL[n + 1] && !riese && n !== 5 ? [knopf('Weiter zu Level ' + (n + 1), () => { verbessere(() => { ebene(G.wahl = n + 1); start(G.held, 0, { waffe: G.waffe && { ...G.waffe }, energie: G.energie }); }); })] : riese ? [knopf(DU[reg].kurz + ' zusammenbauen', () => verbessere(() => duellStart(false, reg)))] : [];
+  tafel(el('h2', { textContent: BOSSE[V.boss].kurz + ' ist frei' }), el('p', { textContent: `Zeit ${z(s)}, Bestzeit ${z(best)}. ${G.besiegt} Gegner besiegt, ${G.ko} Mal ging jemand zu Boden.${G.bestRang ? ` Bester Rang: ${RANG[G.bestRang][1]}, ${RANG[G.bestRang][2]}.` : ''}` }), el('div', { className: 'teile' }, ...T), el('p', { textContent: extra ? `In ${BOSSE[LEVEL[extra].boss].kurz} steckt noch mehr. Das Extra-Level zeigt, was er kann.` : zahl > 4 ? 'Alle fünf Kolox sind frei. Jetzt können sie sich verbinden.' : `${zahl} von 5 Kolox für ${DU[reg].kurz} gefunden.` }), el('div', { className: 'row' }, ...(extra ? [knopf('Extra-Level: ' + BOSSE[LEVEL[extra].boss].kurz, () => { G.mit = { waffe: G.waffe && { ...G.waffe }, energie: G.energie }; mechStart(extra); })] : []), ...weiter_.map(b => { if (extra) b.className = 'go alt'; return b; }), knopf(RAUS(), () => verbessere(titel), weiter_.length || extra)));
 }
 for (const [id, k] of [['bMusik', 'musik'], ['bTon', 'ton']]) { const b = $(id), z = () => b.setAttribute('aria-pressed', Ton.S[k]); z(); b.onclick = () => { Ton.schalte(k); z(); b.blur(); }; }
 $('bPause').onclick = () => pause();
@@ -832,7 +836,7 @@ function verbessere(danach) {
 /* ---------- Los ---------- */
 // Das Spiel rechnet fest 60 Schritte je Sekunde. Gezeichnet wird so oft, wie der Bildschirm es kann, und zwischen zwei Schritten weich gemischt.
 const SCHRITT = 1000 / 60; let zuletzt = 0, rest = 0, traege = 0, KMAX = 4;
-const schnell = () => [...G.duell ? [] : TRUPP, G.perle, G.duell?.A, ...G.fx, ...(G.shots || []).filter(s => s.von === 'gut')].filter(Boolean), traeg = () => [G.boss, G.duell?.B, ...G.foes || [], ...(G.shots || []).filter(s => s.von !== 'gut'), ...G.items || [], ...G.plat || [], ...G.gefahr || []].filter(Boolean); // träge: läuft in der Zeitlupe nur jeden dritten Schritt
+const schnell = () => [...G.duell ? [] : TRUPP, G.perle, G.duell?.A, G.mech?.A, ...G.fx, ...(G.shots || []).filter(s => s.von === 'gut')].filter(Boolean), traeg = () => [G.boss, G.duell?.B, ...G.mech?.E || [], ...G.foes || [], ...(G.shots || []).filter(s => s.von !== 'gut'), ...G.items || [], ...G.plat || [], ...G.gefahr || []].filter(Boolean); // träge: läuft in der Zeitlupe nur jeden dritten Schritt
 function merken() { for (const o of lupeRuht() && !G.stopp ? schnell() : [...schnell(), ...traeg()]) { o._x = o.x; o._y = o.y; } G._cx = G.camx; G._cy = G.camy; }
 function zeichne(a) {
   const L = [], b = G.lupe > 0 ? Math.min(1, (G.lupeN + a) / 3) : a; for (const [M, a_] of [[schnell(), a], [traeg(), b]]) for (const o of M) { if (o._x === undefined) continue; const dx = o.x - o._x, dy = o.y - o._y; if ((dx || dy) && abs(dx) + abs(dy) < 60) { L.push(o, o.x, o.y); o.x -= dx * (1 - a_); o.y -= dy * (1 - a_); } }
@@ -848,8 +852,8 @@ new ResizeObserver(() => { groesse(KMAX); if (G.menu && LEVEL && IMG.teile) male
 G.blase = []; G.wahl = LEVEL.slice(1).map(l => l.n).find(n => !istFrei(n)) || 1; ebene(G.wahl);
 // Welche Bilder ein Level braucht; der Rest lädt im Hintergrund nach
 const IMMER = [...TEAM, 'teile', 'teile2', 'teile3', 'tiere', 'tiere2', 'tiere3'];
-function brauchtLevel(n) { const L = LEVEL[n], k = new Set([...IMMER, ...team(), L.boss, BOSSE[L.boss].hilfe, L.bild.himmel, L.bild.fern, L.bild.mitte, L.bild.boden, ...(L.decke ? [L.decke === true ? 'decke' : L.decke] : [])]); for (const [, e] of L.LOSE) k.add(e); for (const w of L.KAMPF) for (const z of w.w) for (const e of z) k.add(e.split(' ')[0]); for (const e of [...k]) if (ART[e]) { if (ART[e].tier) k.delete(e); else if (ART[e].ranger) { if (!BILDER[e]) k.delete(e); if (ART[e].sheet) k.add(ART[e].sheet); } else if (n > 5 && !ART[e].flug) { k.delete(e); k.add(e + (n > 10 ? '_p' : '_s')); } } for (let i = 1; i < LEVEL.length; i++) if (istFrei(i)) k.add(LEVEL[i].boss); return [...k]; }
-const brauchtDuell = r => [...(r > 1 ? ['obsidian'] : []), ...(r > 2 ? Object.keys(VERB) : []), 'mitte' + r * 5, 'teile2', 'teile3', DU[r].a, DU[r].b, DU[r].stadt, ...DU[r].bau.map(b => b[0]), ...['himmel', 'fern', 'boden'].map(b => LEVEL[r * 5].bild[b]), ...TEAM, 'teile'];
+function brauchtLevel(n) { const L = LEVEL[n], k = new Set([...IMMER, ...team(), L.boss, BOSSE[L.boss].hilfe, L.bild.himmel, L.bild.fern, L.bild.mitte, L.bild.boden, ...(L.decke ? [L.decke === true ? 'decke' : L.decke] : [])]); for (const [, e] of L.LOSE) k.add(e); for (const w of L.KAMPF) for (const z of w.w) for (const e of z) k.add(e.split(' ')[0]); for (const e of [...k]) if (ART[e]) { if (ART[e].tier) k.delete(e); else if (ART[e].ranger) { if (!BILDER[e]) k.delete(e); if (ART[e].sheet) k.add(ART[e].sheet); } else if (n > 5 && !ART[e].flug) { k.delete(e); k.add(e + (n > 10 ? '_p' : '_s')); } } for (let i = 1; i < LEVEL.length; i++) if (istFrei(i)) { k.add(LEVEL[i].boss); if (i <= 5) k.add(TEAM[i - 1] + '_r'); } return [...k]; }
+const brauchtDuell = r => [...(r > 1 ? ['obsidian'] : []), ...(r > 2 ? Object.keys(VERB) : []), 'mitte' + r * 5, 'teile2', 'teile3', DU[r].a, DU[r].b, DU[r].stadt, ...DU[r].bau.map(b => (r < 2 ? 'm_' : '') + b[0]), ...['himmel', 'fern', 'boden'].map(b => LEVEL[r * 5].bild[b]), ...TEAM, 'teile'];
 function mitBildern(L, f) { // startet sofort, wenn alles da ist, sonst nach kurzer Ladeanzeige
   const los_ = () => { for (const n of L) zb(C, IMG[n], 0, 0, 1, 1, -9, -9, 1, 1); f(); }; if (L.every(n => IMG[n])) return los_();
   tafel(el('h2', { textContent: 'Gleich geht es los' })); Promise.all(L.map(n => lade(n).then(i => i.decode().catch(() => 0)))).then(los_).catch(ladeFehler);
@@ -857,5 +861,5 @@ function mitBildern(L, f) { // startet sofort, wenn alles da ist, sonst nach kur
 const ladeFehler = () => tafel(el('h2', { textContent: 'Die Bilder konnten nicht geladen werden. Bitte die Seite neu laden.' }));
 window.LG = { G, EIN, get TRUPP() { return TRUPP; }, hat, PLUS, verbessere, get P() { return P; }, tick, male, zeichne, merken, start, ebene, nimmWaffe, titel, rufen, befreit, halt, neu, druck, los };
 addEventListener('load', () => Promise.all([...team(), ...['himmel', 'fern', 'mitte', 'boden'].map(b => V.bild[b]), 'teile', 'teile2', 'teile3'].map(lade)).then(async () => {
-  titel(); requestAnimationFrame(schleife); for (let n = G.wahl, i = 0; i < LEVEL.length - 1; i++, n = n % (LEVEL.length - 1) + 1) await Promise.all(brauchtLevel(n).map(lade)); for (const r of [1, 2, 3]) await Promise.all(brauchtDuell(r).map(lade)); LG.alles = true;
+  titel(); requestAnimationFrame(schleife); for (let n = G.wahl, i = 0; i < LEVEL.length - 1; i++, n = n % (LEVEL.length - 1) + 1) await Promise.all(brauchtLevel(n).map(lade)); for (const r of [1, 2, 3]) await Promise.all(brauchtDuell(r).map(lade)); for (const n of [1, 2, 3, 4, 5]) if (istFrei(n)) await Promise.all(brauchtMech(n).map(lade)); LG.alles = true;
 }).catch(ladeFehler));

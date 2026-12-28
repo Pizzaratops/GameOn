@@ -2,7 +2,7 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste, prisma
+import heroes, posen, kolox, kulisse, wueste, prisma, mechs
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
 RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika'}; Z.update(rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
@@ -95,6 +95,13 @@ def riese(a):
     if n=='jump': y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
+MECH=('hai','fang','narwal','krabbe','rochen') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
+def mechbild(a):
+    k,sch,n,w,kw=a; o=max(0,1-w*1.2); im=mechs.mech(k,w,sch,**kw).render(yaw=.55,pitch=.05+o*(.5 if k=='rochen' else .2),zoom=.7); ox,oy=im.info['o']; y=im.getbbox()[3]-1
+    if n=='jump': y=oy+84*.7*HD
+    if n=='ko': y-=2*HD
+    return trim(im,ox,y)
+def mechbilder(k,sch): return [(k,sch,n,1,kw) for n,kw in riesen()]+[(k,sch,'wandel',float(w),{}) for w in (np.linspace(0,1,16) if not sch else np.linspace(.62,1,6))]
 def sheet(name,fr):
     """Bilder in Zeilen packen, auf 255 Farben bringen. Die Tabelle rechnet in Spielpunkten."""
     W=2048; x=y=h=0; pos=[]
@@ -114,9 +121,15 @@ if __name__=='__main__':
             J=riesen(); T[k]={}
             for j,p in zip(J,sheet(k,list(ex.map(riese,[(n,k,kw) for n,kw in J])))): T[k].setdefault(j[0],[]).append(p)
             sichern()
-        for k in ('kaya','ren','mika','bero','suri','fahl','stecher','brecher','schleuder','wirbler'):
+        for k in MECH:
+            for vor,sch in(('m_',False),('s_',True)):
+                if not will(vor+k): continue
+                J=mechbilder(k,sch); T[vor+k]={}
+                for j,p in zip(J,sheet(vor+k,list(ex.map(mechbild,J)))): T[vor+k].setdefault(j[2],[]).append(p)
+                sichern()
+        for k in ('kaya','ren','mika','bero','suri','kaya_r','ren_r','mika_r','bero_r','suri_r','fahl','stecher','brecher','schleuder','wirbler'):
             if not will(k): continue
-            A=posen.ablauf(k,REF.get(k)); A={n:f for n,f in A.items() if k not in REF or n in FOE and (k=='wirbler' or n not in('l','luft'))}
+            A=posen.ablauf(k.replace('_r',''),REF.get(k)); A={n:f for n,f in A.items() if k not in REF or n in FOE and (k=='wirbler' or n not in('l','luft'))}
             jobs=[(k,n,i,p,m) for n,f in A.items() for i,(p,m) in enumerate(f)]; pos=sheet(k,list(ex.map(fig,jobs))); T[k]={}
             for j,p in zip(jobs,pos): T[k].setdefault(j[1],[]).append(p)
             sichern()

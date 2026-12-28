@@ -1,10 +1,10 @@
 /* Light Force – Entwickler-Optionen: alles frei wählbar zum Ausprobieren. Nichts davon ändert den Spielstand. */
 'use strict';
 { const merke = Ton.merke; Ton.merke = (k, v) => { if (!LAB.an) merke(k, v); }; } // solange die Optionen offen sind, wird nichts gespeichert
-Object.assign(LAB, { figur: 'kaya', kolox: 1, level: 1, tab: 'uebung', puppe: true, heil: true, voll: true, ruhig: false, langsam: false, gegner: {}, waffe: '' });
+Object.assign(LAB, { figur: 'kaya', kolox: 1, level: 1, tab: 'uebung', puppe: true, heil: true, voll: true, ruhig: false, langsam: false, ruest: false, mech: 'hai', gegen: 'hai', gegner: {}, waffe: '' });
 const gross1 = s => s[0] + s.slice(1).toLowerCase();
-const LAB_TABS = { uebung: 'Übung', kolox: 'Kolox', riesen: 'Riesen', level: 'Level', musik: 'Musik', klang: 'Geräusche', szenen: 'Szenen', bilder: 'Animationen' };
-const LAB_SCHALTER = { heil: 'Unverwundbar', voll: 'Kraft immer voll', ruhig: 'Gegner stehen still', langsam: 'Zeitlupe' };
+const LAB_TABS = { uebung: 'Übung', kolox: 'Kolox', mechs: 'Mechs', riesen: 'Riesen', level: 'Level', musik: 'Musik', klang: 'Geräusche', szenen: 'Szenen', bilder: 'Animationen' };
+const LAB_SCHALTER = { heil: 'Unverwundbar', voll: 'Kraft immer voll', ruhig: 'Gegner stehen still', langsam: 'Zeitlupe', ruest: 'Rüstung hält ewig' };
 
 function labAn() { // merkt sich den Spielstand, damit er danach unverändert ist
   LAB.alt = { befreit: { ...befreit }, plus: { ...plus }, gelesen: { ...gelesen }, wahl: G.wahl, koop: G.koop, held: G.held }; LAB.an = true; G.koop = false; labor();
@@ -25,7 +25,7 @@ function labKarte(n, name, r, an, f) { const c = klein(92, 62, () => {}), b = el
 /* ---------- Menü ---------- */
 function labor(tab = LAB.tab) {
   LAB.tab = tab; LAB.art = null; LAB.ruf = 0; const neu = () => labor(), rolle = $('panel').querySelector('.dev')?.scrollTop || 0, gleich = LAB.zuletzt === tab; LAB.zuletzt = tab;
-  const inhalt = { uebung: labUebung, kolox: labKolox, riesen: labRiesen, level: labLevel, musik: labMusik, klang: labKlang, szenen: labSzenen, bilder: labBilder }[tab](neu);
+  const inhalt = { uebung: labUebung, kolox: labKolox, mechs: labMechs, riesen: labRiesen, level: labLevel, musik: labMusik, klang: labKlang, szenen: labSzenen, bilder: labBilder }[tab](neu);
   tafel(el('div', { className: 'devkopf' }, el('h2', { textContent: 'Entwickler-Optionen' }), labKnopf('Zum Titel', labAus)), el('div', { className: 'devtabs' }, ...Object.entries(LAB_TABS).map(([k, t]) => labKnopf(t, () => labor(k), k === tab))), el('div', { className: 'dev' }, ...inhalt)); if (gleich) $('panel').querySelector('.dev').scrollTop = rolle;
 }
 const labUebung = neu => [labFiguren(neu), labWahl('Schauplatz', LEVEL.slice(1).map(L => [L.n, L.n]), LAB.level, n => { LAB.level = n; neu(); }), el('p', { className: 'klein', textContent: LEVEL[LAB.level].name }), ...labGegner(neu), labSchalter(neu), el('p', { className: 'klein', textContent: 'In der Übung öffnet Pause diese Auswahl wieder.' }), el('div', { className: 'row' }, knopf('Übung starten', () => uebung()))];
@@ -36,6 +36,8 @@ function labGegner(neu) {
 }
 const labKolox = neu => [el('div', { className: 'karten' }, ...LEVEL.slice(1).map(L => labKarte(L.boss, BOSSE[L.boss].kurz, BILDER[L.boss].frei[1], LAB.kolox === L.n, () => { LAB.kolox = L.n; neu(); }))), labFiguren(neu), labSchalter(neu),
   el('div', { className: 'row' }, knopf(BOSSE[LEVEL[LAB.kolox].boss].kurz + ' rufen', () => { LAB.ruf = LAB.kolox; uebung(true); }), knopf('Als Boss bekämpfen', () => labStart(LAB.kolox, KAMPF_BOSS), 1))];
+const labMechs = neu => { const n = MECHKOLOX.indexOf(LAB.mech) + 1, name = k => BOSSE[k].kurz; return [el('div', { className: 'karten' }, ...MECHKOLOX.map(k => labKarte('m_' + k, name(k), BILDER['m_' + k].win[1], LAB.mech === k, () => { LAB.mech = k; neu(); }))), el('p', { className: 'klein', textContent: `${MECH[LAB.mech].art}: ${MECH[LAB.mech].wort}. Kraft: ${MECH[LAB.mech].kraft}.` }),
+  labWahl('Gegen', MECHKOLOX.map(k => [k, 'Schatten-' + name(k)]), LAB.gegen, k => { LAB.gegen = k; neu(); }), labSchalter(neu), el('div', { className: 'row' }, knopf('Extra-Level ' + n, () => { LAB.art = 'mech'; mechStart(n); }), knopf('Duell gegen Schatten-' + name(LAB.gegen), () => { LAB.art = 'mech'; mechStart(n, true, { gegen: LAB.gegen }); }, 1))]; };
 const labRiesen = neu => [labSchalter(neu, ['heil', 'voll', 'langsam']), el('div', { className: 'karten gross' }, ...[1, 2, 3].flatMap(r => [labKarte(DU[r].a, DU[r].kurz + ': Zusammenbau und Duell', BILDER[DU[r].a].idle[0], false, () => labDuell(r, false)), labKarte(DU[r].b, 'Direkt gegen ' + gross1(DU[r].feind), BILDER[DU[r].b].idle[0], false, () => labDuell(r, true))]))];
 const labLevel = neu => { const L = LEVEL[LAB.level]; return [labWahl('Level', LEVEL.slice(1).map(L => [L.n, L.n]), LAB.level, n => { LAB.level = n; neu(); }), el('p', { textContent: `Level ${L.n}: ${L.name}` }), labFiguren(neu), labSchalter(neu), el('div', { className: 'row' }, knopf('Von Anfang an', () => labStart(L.n, -1)), ...L.KAMPF.map((_, i) => knopf('Kampf ' + (i + 1), () => labStart(L.n, i), 1)), knopf('Boss ' + BOSSE[L.boss].kurz, () => labStart(L.n, KAMPF_BOSS), 1))]; };
 
@@ -50,7 +52,7 @@ const labSzenen = () => [1, 2, 3].map(r => labReihe('Region ' + r, ...Object.key
 
 /* ---------- Animationen ---------- */
 function labBilder(neu) {
-  const L = [['Figuren', team()], ['Ranger', ['obsidian']], ['Kolox', LEVEL.slice(1).map(l => l.boss)], ['Riesen', [1, 2, 3].flatMap(r => [DU[r].a, DU[r].b])], ['Gegner', ['fahl', 'stecher', 'schleuder', 'wirbler', 'brecher', 'qualle', 'tiere', 'tiere2', 'tiere3']]], name = k => HELD[k] ? gross1(HELD[k].name) : BOSSE[k] ? BOSSE[k].kurz : ART[k] ? (ART[k].ranger ? gross1(ART[k].name) : ART[k].name) : { tiere: 'Tiere der Tiefsee', tiere2: 'Tiere der Wüste', tiere3: 'Tiere des Prismas' }[k] || gross1(k === 'grimm' ? DU[1].feind : k === 'duerr' ? DU[2].feind : k);
+  const L = [['Figuren', team()], ['Ranger', ['obsidian']], ['Kolox', LEVEL.slice(1).map(l => l.boss)], ['Rüstung', TEAM.map(k => k + '_r')], ['Mechs', MECHKOLOX.map(k => 'm_' + k)], ['Schatten', MECHKOLOX.map(k => 's_' + k)], ['Riesen', [1, 2, 3].flatMap(r => [DU[r].a, DU[r].b])], ['Gegner', ['fahl', 'stecher', 'schleuder', 'wirbler', 'brecher', 'qualle', 'tiere', 'tiere2', 'tiere3']]], name = k => /^[ms]_/.test(k) ? BOSSE[k.slice(2)].kurz : k.endsWith('_r') ? gross1(HELD[k.slice(0, -2)].name) : HELD[k] ? gross1(HELD[k].name) : BOSSE[k] ? BOSSE[k].kurz : ART[k] ? (ART[k].ranger ? gross1(ART[k].name) : ART[k].name) : { tiere: 'Tiere der Tiefsee', tiere2: 'Tiere der Wüste', tiere3: 'Tiere des Prismas' }[k] || gross1(k === 'grimm' ? DU[1].feind : k === 'duerr' ? DU[2].feind : k);
   const k = LAB.blatt ||= 'kaya', B = BILDER[k], P_ = LAB.pose = B[LAB.pose] ? LAB.pose : Object.keys(B)[0], F = Array.isArray(B[P_][0]) ? B[P_] : [B[P_]], c = klein(230, 190, () => {}), x = c.getContext('2d'), tempo = LAB.tempo ||= 10; let i = 0; c.className = 'buehne';
   lade(k).then(() => { const mal = () => { const r = F[i++ % F.length], z = Math.min(1.5, 220 / Math.max(...F.map(r => r[2])), 180 / Math.max(...F.map(r => r[3]))); x.setTransform(HD, 0, 0, HD, 0, 0); x.clearRect(0, 0, 230, 190); x.translate(115, 5 + z * Math.max(...F.map(r => r[5]))); x.scale(z, z); zb(x, IMG[k], r[0], r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); }; mal(); const u = setInterval(() => c.isConnected ? mal() : clearInterval(u), 1000 / tempo); });
   return [c, el('p', { className: 'klein', textContent: `${name(k)}, ${P_}: ${F.length} ${F.length === 1 ? 'Bild' : 'Bilder'}` }), labWahl('Bewegung', Object.keys(B).map(p => [p, p]), P_, p => { LAB.pose = p; neu(); }), labWahl('Tempo', [[4, 'langsam'], [10, 'normal'], [20, 'schnell']], tempo, t => { LAB.tempo = t; neu(); }), ...L.map(([n, K]) => labWahl(n, K.map(q => [q, name(q)]), k, q => { LAB.blatt = q; neu(); }))];
@@ -63,7 +65,7 @@ function labStart(n, kampf) { // Level ab Anfang, ab einem Kampf oder direkt bei
 }
 function labDuell(r, direkt) { LAB.art = 'duell'; duellStart(direkt, r); }
 function uebung(nurRuf) { // ein leerer Kampfplatz ohne Wellen, Fallen und Endgegner
-  const n = nurRuf ? LAB.kolox : LAB.level; labLaden([...brauchtLevel(n), ...(LAB.ruf ? [LEVEL[LAB.ruf].boss] : []), ...labGegnerBilder()], () => {
+  const n = nurRuf ? LAB.kolox : LAB.level; labLaden([...brauchtLevel(n), ...(LAB.ruf ? [LEVEL[LAB.ruf].boss] : []), ...TEAM.map(k => k + '_r'), ...labGegnerBilder()], () => {
     ebene(n); LAB.art = 'uebung'; LAB.nurRuf = nurRuf; los_geht(LAB.figur, 0, { energie: LAB.voll || LAB.ruf ? 300 : 50, waffe: null }); const x = KAMPF[0].x; Object.assign(G, { cut: null, lock: [x, x + W], kampf: KAMPF_BOSS, lose: [], dinge: [], gefahr: [], feder: [], camx: x }); G.plat = G.plat.filter(p => !p.licht && !p.morsch && !p.m); P.x = P.safe = x + 130;
     if (nurRuf) for (const [k, dx] of [['fahl', 250], ['stecher', 330], ['fahl', 400]]) labNeu(k, x + dx).ruhig = true; else labAufstellen(); sag('Übung', nurRuf ? (touch ? 'Die Taste Kolox ruft ihn' : 'B ruft den Kolox') : 'Pause öffnet die Einstellungen');
   });
@@ -80,7 +82,7 @@ function uebungTafel() { // Pause in der Übung
   tafel(el('div', { className: 'devkopf' }, el('h2', { textContent: 'Übung' }), labKnopf('Zum Menü', () => { G.pausiert = false; Ton.halt(false); titel(); })), el('div', { className: 'dev' }, labFiguren(neu), ...(LAB.nurRuf ? [] : labGegner(neu)), labSchalter(neu)), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf('Neu aufstellen', los_, 1))); $('panel').querySelector('.dev').scrollTop = rolle;
 }
 function labTick() { // läuft bei offenen Optionen in jedem Schritt mit
-  if (LAB.voll || LAB.ruf) G.energie = 300; if (G.duell) { if (LAB.heil && D.ph === 'kampf') D.A.hp = D.A.max; return; }
+  if (LAB.voll || LAB.ruf) G.energie = 300; if (LAB.ruest && G.panzer) G.panzer.t = PANZERZEIT; if (G.mech) return; if (G.duell) { if (LAB.heil && D.ph === 'kampf') D.A.hp = D.A.max; return; }
   if (LAB.heil) for (const k in G.hp) if (G.hp[k] > 0) G.hp[k] = 100; if (LAB.art !== 'uebung' || G.cut) return;
   if (LAB.nurRuf && !G.foes.some(e => e.st !== 'tot') && --LAB.pauseT < 0) { LAB.pauseT = 60; for (const dx of [250, 330, 400]) labNeu(dx === 330 ? 'stecher' : 'fahl', G.lock[0] + dx).ruhig = true; }
   const e = G.foes.find(e => e.puppe); if (!e) return; const v = e.max - e.hp; if (v > .5) { LAB.letzter = v; LAB.summe = (LAB.pauseT > 0 ? LAB.summe : 0) + v; LAB.pauseT = 100; e.hp = e.max; } else if (LAB.pauseT > 0) LAB.pauseT--;

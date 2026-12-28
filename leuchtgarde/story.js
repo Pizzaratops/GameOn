@@ -21,7 +21,7 @@ const SZENEN = {
   l3: { titel: 'Ein falsches Lied', level: 3, z: [['mika', 'Hört ihr das? Narvox singt. Früher klang das schön.'], ['ren', 'Jetzt klingt es nach Schmerzen. Beeilen wir uns.']] },
   l4: { titel: 'Frischer Rost', level: 4, z: [['bero', 'So viele Wracks. In den Laderäumen liegen leere Kristallkisten.'], ['kaya', 'Und an den Kisten klebt Rost. Ganz frischer.'], ['bero', 'Hier verdient jemand an den Splittern.']] },
   l5: { titel: 'Der letzte der Tiefsee', level: 5, z: [['suri', 'Mantaris ist der fünfte. Danach können sich die Kolox verbinden.'], ['kaya', 'Und dann zeigt sich, wer die Fahle Flut geschickt hat.']] },
-  duell1: { titel: 'Etwas Großes', level: 5, z: [['mika', 'Da unten bewegt sich etwas. Etwas sehr Großes.'], ['kaya', 'Dann werden wir auch groß. Kolox, verbindet euch!']] },
+  duell1: { titel: 'Etwas Großes', level: 5, z: [['mika', 'Da unten bewegt sich etwas. Etwas sehr Großes.'], ['kaya', 'Dann werden wir auch groß. Mechs, verbindet euch!']] },
   sieg1: { titel: 'Der schwarze Splitter', level: 5, z: [['ren', 'In Grimmschlund steckte ein Kristall. Schwarz. Er schluckt das Licht, statt zu leuchten.'], ['suri', 'Und an seinem Rand klebt Sand. Heißer Sand.'], ['kaya', 'Dann geht es in die Glutwüste.']] },
   l6: { titel: 'Spuren im Sand', level: 6, z: [['suri', 'Spuren von gepanzerten Stiefeln. Hier waren andere Ranger.'], ['bero', 'Dann sind wir nicht allein.'], ['kaya', 'Nicht allein heißt noch nicht unter Freunden.']] },
   l7: { titel: 'Leere Fassungen', level: 7, z: [['ren', 'Der Tempel ist geplündert. In keiner Fassung steckt mehr ein Kristall.'], ['bero', 'Und an den Wänden wieder dieser Rost.']] },
