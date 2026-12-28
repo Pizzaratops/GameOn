@@ -34,7 +34,7 @@ const SZENEN = {
   l10: { titel: 'Vor der Festung', level: 10, z: [['kaya', 'Er ist da oben. Er hat mir alles beigebracht, was ich kann.'], ['mika', 'Alles? Von uns hast du auch etwas gelernt.'], ['kaya', 'Stimmt. Gehen wir.']] },
   blut_vor: { titel: 'Blutrot, Kayas Lehrer', level: 10, gegner: 'blut', z: [['blut', 'Kaya. Deine Deckung ist immer noch offen.'], ['kaya', 'Du hast mir beigebracht, andere zu schützen. Warum dienst du Obsidian?'], ['blut', 'Ich habe zu viele Schüler verloren. Wenn alles Licht eins ist, verliert niemand mehr jemanden.']] },
   blut_nach: { titel: 'Die letzte Lektion', level: 10, gegner: 'blut', z: [['blut', 'Diesen letzten Schlag habe ich dir nie gezeigt.'], ['kaya', 'Den habe ich von meinem Team.'], ['blut', 'Dann hör gut zu. Wenn Obsidian das Licht vereint, erlischt jeder Ranger. Halte ihn auf.']] },
-  duell2: { titel: 'Obsidian', level: 10, gegner: 'obsidian', z: [['obsidian', 'Zehn Kolox, alle hellwach. Ich danke euch für die Arbeit.'], ['ren', 'Wir haben sie befreit!'], ['obsidian', 'Frei oder nicht, sie leuchten. Dürrmahr, bring mir ihr Licht.']] },
+  duell2: { titel: 'Obsidian', level: 10, gegner: 'obsidian', z: [['obsidian', 'Zehn Kolox, zehn Mechs, alle hellwach. Ich danke euch für die Arbeit.'], ['ren', 'Wir haben sie befreit!'], ['obsidian', 'Frei oder nicht, sie leuchten. Dürrmahr, bring mir ihr Licht.']] },
   sieg2: { titel: 'Das Prisma', level: 10, gegner: 'obsidian', z: [
     ['obsidian', 'Behaltet die Wüste. Das Prisma steht schon offen.', 'prisma'],
     ['', 'Das Prisma ist der Ort, an dem der Urkristall zerbrach.', 'prisma'],

@@ -35,7 +35,7 @@ function duellTick() { duellSchritt(); if (D && G.duell) { posiere(D.A); posiere
 function duellSchritt() {
   const { A, B } = D; D.t++; A.anim++; B.anim++; for (const e of [A, B]) { if (e.weiss > 0) e.weiss--; if (e.inv > 0) e.inv--; } if (G.leer > 0) G.leer--;
   if (D.ph === 'bau') {
-    const t = D.t; if (t === 20) sag(D.r === 1 ? 'Mechs, verbindet euch!' : 'Kolox, verbindet euch!'); if (t === 40 || t === 80 || t === 120) Ton.spiel('husch'); if (t === 170) Ton.spiel('wandel');
+    const t = D.t; if (t === 20) sag(D.r <= MECHREG ? 'Mechs, verbindet euch!' : 'Kolox, verbindet euch!'); if (t === 40 || t === 80 || t === 120) Ton.spiel('husch'); if (t === 170) Ton.spiel('wandel');
     if (t > 170 && t < 226 && t % 5 === 0) { funken(240 + rnd(-60, 60), 120 + rnd(-70, 70), wahl(TEAM.map(k => HELD[k].g)), 6, 4); }
     if (t === 226) { G.blitz = 26; wackel(12); Ton.spiel('wumms'); Ton.spiel('sieg'); G.fx.push({ k: 'ring', x: 240, y: 120, c: '#5ae8ff', R: 210, t: 0, T: 26 }); } if (t === 262) sag(U.name, U.art);
     if (t > 60 && t < 220 && ['hit', 'jump'].some(k => frisch(k))) { D.t = 225; } if (t > 372) { D.ph = 'auftritt'; D.t = 0; A.x = 240; B.y = -240; Ton.musik(RIESENLIED()); } return;
@@ -130,8 +130,8 @@ function duellMale() {
 }
 function bauBild() {
   const t = D.t, X = 240; U.bau.forEach(([n, dx, dy], i) => {
-    let y0_ = 0;    if (D.r === 1) { n = 'm_' + n; dy += 62; } const S = BILDER[n].frei || (t < 150 ? BILDER[n].idle : [BILDER[n].win[2]]), r = zyk(S, t, 34), an = i * 22, k = klemm((t - 20 - an) / 60, 0, 1), e = 1 - (1 - k) ** 3, a = i * 2 * PI / 5 + t * .012, kx = X + cos(a) * 150, ky = 116 + sin(a) * 62, z = klemm((t - 180) / 44, 0, 1), f = cos(a + PI / 2) >= 0 ? 1 : -1;
-    const x0 = i % 2 ? W + 160 : -160, x = (x0 + (kx - x0) * e) * (1 - z * z) + (X + dx) * z * z, y = ky * (1 - z * z) + (GY + dy) * z * z; if (t < 228 && k > 0) { const s = (1 - z * .55) * (D.r === 1 ? .8 : 1); if (D.r === 1 && z < 1) y0_ = 50; C.save(); C.translate(Math.round(x), Math.round(y + y0_ * (1 - z))); C.scale(f * s, s); zb(C, z > .15 ? farbe(n, r, z > .6 ? '#ffffff' : HELD[TEAM[i]].g) : IMG[n], z > .15 ? 0 : r[0], z > .15 ? 0 : r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); C.restore(); }
+    let y0_ = 0;    if (D.r <= MECHREG) { n = 'm_' + n; dy += 62; } const S = BILDER[n].frei || (t < 150 ? BILDER[n].idle : [BILDER[n].win[2]]), r = zyk(S, t, 34), an = i * 22, k = klemm((t - 20 - an) / 60, 0, 1), e = 1 - (1 - k) ** 3, a = i * 2 * PI / 5 + t * .012, kx = X + cos(a) * 150, ky = 116 + sin(a) * 62, z = klemm((t - 180) / 44, 0, 1), f = cos(a + PI / 2) >= 0 ? 1 : -1;
+    const x0 = i % 2 ? W + 160 : -160, x = (x0 + (kx - x0) * e) * (1 - z * z) + (X + dx) * z * z, y = ky * (1 - z * z) + (GY + dy) * z * z; if (t < 228 && k > 0) { const s = (1 - z * .55) * (D.r <= MECHREG ? .8 : 1); if (D.r <= MECHREG && z < 1) y0_ = 50; C.save(); C.translate(Math.round(x), Math.round(y + y0_ * (1 - z))); C.scale(f * s, s); zb(C, z > .15 ? farbe(n, r, z > .6 ? '#ffffff' : HELD[TEAM[i]].g) : IMG[n], z > .15 ? 0 : r[0], z > .15 ? 0 : r[1], r[2], r[3], -r[4], -r[5], r[2], r[3]); C.restore(); }
   });
   if (t > 180 && t < 228) { C.globalAlpha = .5; for (let i = 0; i < 5; i++) { C.fillStyle = HELD[TEAM[i]].g; C.fillRect(X - 30 + i * 13, 0, 5, GY); } C.globalAlpha = 1; }
   if (t >= 226) { const p = klemm((t - 236) / 60, 0, 1), r = BILDER[U.a].win[2]; C.fillStyle = '#0a020680'; C.fillRect(X - 60, GY + 2, 120, 5); bild(U.a, r, X, GY + 5, 1); if (p < 1) { C.save(); C.beginPath(); C.rect(0, 0, W, GY + 10 - 240 * p); C.clip(); bild(U.a, r, X, GY + 5, 1, 1, '#eaffff'); C.restore(); C.fillStyle = '#5ae8ff'; C.fillRect(X - 90, Math.round(GY + 8 - 240 * p), 180, 3); } }
