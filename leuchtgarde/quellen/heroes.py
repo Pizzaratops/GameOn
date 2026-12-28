@@ -30,7 +30,8 @@ def falte(q,L,R):
         for a,b in zip(K[:-2],K[1:-1]): e=b-a; w=p-a; h=np.clip((w@e)/(e@e+1e-9),0,1); t|=((w-h[...,None]*e)**2).sum(-1)<.09
     return t
 def hero(k,p):
-    h=H[k]; big=GROSS.get(k,1.)
+    pz=k.endswith('_r'); k=k[:-2] if pz else k # _r: mit angelegter Kolox-Rüstung
+    h=H[k]; big=GROSS.get(k,1.)*(1.1 if pz else 1)
     m=Model({'c':(h['c'],.55),'c2':(h['c2'],.4),'u':(UNDER,.35),'m':(h.get('m',STEEL),1),'dm':('#5c6784',.8),'g':(h['g'],-1),'vis':('#1a2038',1.2),'w':('#d6e2f2',1.2),'grip':('#5a3440',.2),'cloth':(h['c2'],0),'falte':(dunkel(h['c2']),0)})
     m.feet=[]
     m.push((0,0,0),ry(p.get('turn',0))@rz(p.get('roll',0)))
@@ -50,12 +51,14 @@ def hero(k,p):
         m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-17,0),3.2*big,2.6*big,'u'); m.ell((-1.2,-6,0),(3.6*big,6.4,3.3*big),'c2')
         m.push((1.6,-8,0),ry(pi/2)); m.poly([(-3.6,5),(0,8),(3.6,5),(3,-8),(0,-10),(-3,-8)],1.6,2.6,'m',bev=2.6,pat=lambda q:(np.abs(q[...,0])<.5)&(q[...,1]<3)&(q[...,1]>-7),mat2='g'); m.pop()
         m.push((2.8,.4,0),ry(pi/2)); m.poly([(-3,-1),(-2,3),(0,4.6),(2,3),(3,-1),(0,-4)],.8,2,'c',bev=2); m.pop()
-        m.box((0,-16.5,0),(3.6*big,2.2,3.4*big),'c',r=1.4); m.pop()
+        m.box((0,-16.5,0),(3.6*big,2.2,3.4*big),'c',r=1.4);
+        if pz: m.box((0,-9,0),(4.6*big,6.4,4.4*big),'c',r=2); m.push((3.6,-9,0),ry(pi/2)); m.poly([(-3.4,6),(0,9),(3.4,6),(2.6,-6),(0,-9),(-2.6,-6)],1,2.4,'m',bev=2.4); m.poly([(-.8,4),(.8,4),(0,-5)],2.8,1.2,'g',bev=.8); m.pop(); m.poly([(-3.6,3),(-3.4,-8),(-8,-2),(-12,7),(-7,5)],0,1.2,'m' if k in('mika','bero') else 'c',bev=1.8)
+        m.pop()
         ft=p.get('feet',(0,0))[i]; m.push(E,rz(ft)); m.feet+=[m.world((8,-4.8,0)),m.world((-3,-4.8,0))]; m.ell((0,-1,0),(3.2,3,3),'c2'); m.poly([(-3.4,1.4),(1.5,2),(8.6,-1.4),(9.4,-4),(-3.8,-4)],0,3.1*big,'c',bev=1.6); m.box((2.8,-3.9,0),(6.4,.9,3.1*big),'dm',r=.6); m.pop()
     # Rumpf
     m.push((0,3,0),C); m.cap((0,0,0),(.2,8,0),4.2*big,5.2*big,'u'); 
     for y in (2.2,5): m.box((3.2,y,0),(1.6,1.1,3*big),'dm',r=.8)
-    m.ell((0,12.6,0),(6*big,6.6,8.6*big),'c'); beiwerk(m,k,big); m.cap((0,17.2,-5),(0,17.2,5),2.6,2.6,'c2')
+    m.ell((0,12.6,0),(6*big,6.6,8.6*big),'c'); beiwerk(m,k,big); pz and panzer(m,k,big); m.cap((0,17.2,-5),(0,17.2,5),2.6,2.6,'c2')
     m.push((3.4*big,12.5,0),ry(pi/2)) # Brustpanzer, schräg und einseitig
     m.poly([(-8*big,5),(-3,6.6),(0,4.6),(3,6.6),(8*big,5),(7,-1),(3.4,-5),(0,-8),(-3.4,-5),(-7,-1)],0,4.6,'c',bev=3.4)
     m.poly([(-7.4*big,4.4),(-2.2,5.6),(1.6,-1),(-.6,-6.4),(-3.4,-4.2),(-6.4,-.8)],2.4,3.1,'m',bev=2); m.poly([(1.4,2.6),(3.4,.6),(1.8,-2.6),(-.4,-.4)],4.2,2.4,'g',bev=1.6); m.pop()
@@ -69,7 +72,7 @@ def hero(k,p):
         m.push((0,0,s*2.6)); m.poly(L+Rr[::-1],0,.9,'cloth',bev=1.2,pat=lambda q,L=np.array(L),Rr=np.array(Rr):falte(q,L,Rr),mat2='falte'); m.pop()
     m.cap((0,18,0),(1,21,0),2.6,2.6,'u')
     # Helm
-    m.push((1.2,24.4,0),ry(p.get('hy',0))@rz(p.get('hp',0)+lean*.7)); helm(m,h['helm']); m.pop()
+    m.push((1.2,24.4,0),ry(p.get('hy',0))@rz(p.get('hp',0)+lean*.7)); helm(m,h['helm']); pz and panzerhelm(m,k); m.pop()
     m.pop()
     # Arme
     hands=[]
@@ -80,8 +83,36 @@ def hero(k,p):
         if s==-1 or k in('bero','brecher','rost','obsidian'): m.push((0,1.6,s*2),rx(-s*.5)); m.poly([(-6,-4.6),(-6.4,1),(-2,5),(4,4.6),(7,0),(5,-5)],0,3.4*big,'m',bev=3); m.poly([(-3.4,-2),(-2,2.8),(3,2.4),(3.8,-2)],s*2.6,1.6,'c',bev=1.4); m.pop()
         else: m.push((0,1.8,s*1.6),rx(-s*.6)); m.poly([(-5,-3.6),(-5.4,2),(0,4.2),(5.6,2),(5,-3.4),(0,-5.4)],0,2.8,'c',bev=2.4,pat=lambda q:np.abs(q[...,1]-np.abs(q[...,0])*.4+1.2)<.5,mat2='g'); m.pop()
         m.pop()
-        m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-10,0),2.5*big,2.3*big,'u'); m.cap((0,-3,0),(0,-9.4,0),3.4*big,3*big,'c2'); m.push((-.4,-6,s*2.4)); m.poly([(-2.6,4.6),(2.4,5.4),(3.2,-2),(1.4,-4.6),(-2.4,-4)],0,1.9,'m',bev=1.6,pat=lambda q:np.abs(q[...,0]-.2)<.45,mat2='g'); m.pop(); m.ell((0,-12.6,0),(2.7*big,2.9*big,2.7*big),'u'); m.pop(); hands.append(E+unit(E-B)*.8)
+        m.push(B,frame(B,E,fB)); m.cap((0,0,0),(0,-10,0),2.5*big,2.3*big,'u'); m.cap((0,-3,0),(0,-9.4,0),3.4*big,3*big,'c2'); m.push((-.4,-6,s*2.4)); m.poly([(-2.6,4.6),(2.4,5.4),(3.2,-2),(1.4,-4.6),(-2.4,-4)],0,1.9,'m',bev=1.6,pat=lambda q:np.abs(q[...,0]-.2)<.45,mat2='g'); m.pop(); pz and panzerarm(m,k,s,big); m.ell((0,-12.6,0),(2.7*big,2.9*big,2.7*big),'u'); m.pop(); hands.append(E+unit(E-B)*.8)
     weapon(m,h['wep'],p,hands); m.pop(); return m
+def panzer(m,k,big):
+    """Kolox als Rüstung: Rücken und Schultern, im Rahmen des Rumpfs"""
+    m.push((5.6*big,12,0),ry(pi/2)); m.poly([(-6,4),(0,7),(6,4),(4.6,-4),(0,-8),(-4.6,-4)],0,3.4,'m',bev=3); m.poly([(-2.6,2),(0,4),(2.6,2),(0,-4.4)],2.6,2,'g',bev=1.6); m.pop()
+    for s in(1,-1): m.cap((-5.6,9,s*3.4),(-8.4,6,s*3.8),2.2,2.6,'dm'); m.ell((-9,5.4,s*3.9),(1.8,1.8,1.8),'g')
+    if k=='kaya': # Hammerhai: Rückenflosse und Flossen an den Schultern
+        m.poly([(-3,8),(-4,20),(-9,26),(-17,31),(-20,30),(-16,21),(-11,12)],0,1.4,'c',bev=2.4,pat=lambda q:np.abs(q[...,0]*.8+q[...,1]*.5-2)<.6,mat2='g')
+        for s in(1,-1): m.push((-.6,18.4,s*10.4*big),rx(s*.45)); m.poly([(6.4,-4),(6,3),(0,6),(-9,12),(-14,12),(-9,3),(-6,-4)],0,3,'c',bev=3); m.poly([(3,-1),(1,2.6),(-6,7),(-4,0)],0,3.5,'m',bev=1.4); m.pop()
+        for n in range(-2,3): m.cap((8.4*big-abs(n)*.6,6.4,n*2),(8.8*big-abs(n)*.6,3.4,n*2),1.1,.15,'w')
+    elif k=='ren': # Fangschreckenkrebs: geschichtete Schultern, Laufbeine als Dornen
+        for s in(1,-1):
+            for n in range(3): m.push((0,21-n*3,s*(8.6+n*2.2)*big),rx(s*(.1+n*.26))); m.poly([(6,-2),(4,2.6),(-4,4),(-10,3),(-7,-2.4)],0,2.8,'c' if n%2==0 else 'c2',bev=2.4,pat=lambda q:np.abs(q[...,1]-.4)<.4,mat2='g'); m.pop()
+            for n in range(3): m.cap((-5,16-n*4,s*4),(-11,19-n*3.4,s*8),1.2,1,'dm'); m.cap((-11,19-n*3.4,s*8),(-19,30-n*5,s*11),1.1,.2,'c')
+    elif k=='mika': # Narwal: helle Schultern, Fluke am Rücken
+        for s in(1,-1): m.ell((0,19,s*10*big),(6,5,5),'c'); m.push((-.4,21,s*10.6*big),rx(s*.4)); m.poly([(6,-3),(5,2),(0,4.6),(-9,10),(-13,9),(-8,1),(-5,-4)],0,2.6,'w',bev=2.4); m.pop(); m.push((-7,14,s*2),ry(-s*.5)@rz(.5)); m.poly([(2,-3),(0,6),(-8,15),(-14,16),(-10,5),(-5,-3)],0,1.2,'c',bev=2.2,pat=lambda q:np.abs(q[...,0]+q[...,1]*.8-1)<.6,mat2='g'); m.pop()
+    elif k=='bero': # Panzerkrabbe: Rückenschild und Dornen
+        m.push((-6,14,0),rz(.08)@ry(-pi/2)); m.poly([(-13,3),(-10,10),(-4,14),(4,14),(10,10),(13,3),(10,-7),(4,-11),(-4,-11),(-10,-7)],2,3.6,'c',bev=5,pat=lambda q:np.abs(np.hypot(q[...,0]*.8,q[...,1])-7)<.6,mat2='g'); m.pop()
+        for s in(1,-1): m.ell((0,19.6,s*11*big),(6.6,5.6,5.6),'c'); [m.cap((x,22,s*12.4*big),(x*1.4,28,s*15.6*big),1.6,.2,'w') for x in(-3.4,.4,4.2)]
+    elif k=='suri': # Rochen: zwei Schwingen
+        for s in(1,-1):
+            ax=unit((-.72,.36,s*.62)); x_=unit(v(0,1,0)-ax*float(ax[1])); m.push((-5,17,s*3),np.stack([x_,ax,np.cross(x_,ax)],1).astype(F)); m.poly([(6,0),(7,6),(4,14),(-2,24),(-8,30),(-7,21),(-10,14),(-9,6),(-8,0)],0,1.2,'c',bev=3,pat=lambda q:(np.mod(q[...,0]+q[...,1]*.6,6)<1)&(q[...,1]>4),mat2='g'); m.pop()
+            m.push((0,20,s*9.6*big),rx(s*.35)); m.poly([(6,-3),(5,2),(0,4),(-9,8),(-12,8),(-7,0),(-5,-3)],0,2.2,'c',bev=2.2); m.pop()
+def panzerhelm(m,k):
+    if k=='bero':
+        for s in(1,-1): m.cap((1,5,s*3),(2.4,9,s*4.4),1,.9,'dm'); m.ell((2.8,10,s*4.6),(1.8,1.8,1.8),'g')
+    else: m.poly([(1,4),(3,6),(-3,10.6),(-10,12.6),(-6,5)],0,1.3,'c' if k!='mika' else 'w',bev=1.4,pat=lambda q:np.abs(q[...,1]-6.4+q[...,0]*.4)<.45,mat2='g')
+def panzerarm(m,k,s,big):
+    m.cap((0,-2.6,0),(0,-9.6,0),3.9*big,3.9*big,'c',pat=lambda q:np.mod(q[...,1],2.6)<.6,mat2='c2' if k!='kaya' else 'g')
+    if k!='bero': m.poly([(-2,2),(-2.6,-8),(-6,-3),(-10.6,4),(-5,3)],0,1.2,'m' if k=='ren' else 'c',bev=1.8)
 LANG={'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
 def beiwerk(m,k,big):
     if k=='rost': # Auspuffrohre am Rücken, Kristalle zum Verkauf am Gurt
