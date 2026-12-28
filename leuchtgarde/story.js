@@ -138,7 +138,7 @@ Object.assign(ART, {
 });
 const blatt = e => e.sheet || ART[e.k].sheet || (BILDER[e.k] ? e.k : 'ren'); // Bilderblatt eines Rangers
 function rangerKommt(e) { if (e.k === 'spiegel') { const n = G.spiegelN = (G.spiegelN || 0) + 1; e.sheet = n % 2 && TEAM.includes(TRUPP[0].held) ? TRUPP[0].held : wahl(TEAM.filter(k => k !== TRUPP[0].held)); } // landet in einer Lichtsäule; ab hier geht es nach einer Niederlage weiter
-  Object.assign(e, { x: G.lock[1] - 86, y: -70, st: 'auftritt', t: 0, da: true, vy: 3, boden: false, max: e.hp, halt: ART[e.k].halt, anim: 0, beute: 0, frei: 0 }); sichern(G.lock[0] + 60, G.welle); Ton.musik(e.k === 'obsidian' ? 'dunkel' : ART[e.k].konter ? 'kampf2' : V.bossmusik); G.fx.push({ k: 'saeule', x: e.x, y: GY, c: ART[e.k].g, t: 0, T: 30 });
+  Object.assign(e, { x: G.lock[1] - 86, y: -70, st: 'auftritt', t: 0, da: true, vy: 3, boden: false, max: e.hp, halt: ART[e.k].halt, anim: 0, beute: 0, frei: 0 }); sichern(G.lock[0] + 60, G.welle); Ton.musik('r_' + e.k); G.fx.push({ k: 'saeule', x: e.x, y: GY, c: ART[e.k].g, t: 0, T: 30 });
 }
 function rangerTreffer(e, dmg, o, hx, hy, c) {
   const A = ART[e.k], r = sign(e.x - P.x) || P.f; if (e.st === 'auftritt' || e.st === 'weich') return false;

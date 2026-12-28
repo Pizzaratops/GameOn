@@ -3,7 +3,7 @@
    kampf: linker Rand, Breite, Wellen (Gegner, Seite) · lose: x, Gegner, y (0 = Standard), Ladung · feder: Sprungmuscheln
    gefahr: zapfen (fällt), pendel (Anker), geysir (x, Versatz) · plat mit 'b' bröckelt · glatt: Eisboden */
 const LEVEL = [null, {
-  n: 1, name: 'Versunkene Stadt', LEN: 4560, BOSSX: 4060, boss: 'hai', musik: 'stadt', bossmusik: 'kampf',
+  n: 1, name: 'Versunkene Stadt', LEN: 4560, BOSSX: 4060, boss: 'hai', musik: 'stadt', bossmusik: 'k_hammrak',
   bild: { himmel: 'himmel', fern: 'fern', mitte: 'mitte', boden: 'boden', fy: 40, my: 34 }, ton: { h1: '#1a5f8a38', unten: '#0c2a52', h2: '#0d3a6a48', h3: '#0b1c4030', tief: ['#0f3f6c', '#0c325c', '#0a274b', '#081d3b', '#06142c', '#050d20'], kante: '#060d24', sockel: '#0a1230' },
   SEG: [[-60, 1130], [1262, 1420], [1560, 2540], [2660, 2790], [2950, 4620]],
   PLAT: [[860, 160, 'platte'], [1196, 190, 'platte2'], [1490, 176, 'platte2'], [1880, 158, 'platte'], [2040, 158, 'platte2'], [2330, 168, 'platte2'], [2440, 122, 'platte2'], [2600, 172, 'platte2'], [2870, 178, 'platte2', 34], [3250, 160, 'platte'], [4180, 162, 'platte2'], [4460, 162, 'platte2']],
@@ -24,7 +24,7 @@ const LEVEL = [null, {
     [1290, 1410, 'C löst die Kraft aus, V wechselt die Figur. Wer Pause macht, erholt sich.', 'Kraft und Wechsel ausprobieren. Wer Pause macht, erholt sich.', 'G und L lösen die Kraft aus, R und O wechseln die Figur.'],
     [3560, 3900, 'Gleich wartet Hammrak. Hol dir noch, was in den Kisten steckt.', 'Gleich wartet Hammrak. Öffne vorher die Kisten.']]
 }, {
-  n: 2, name: 'Korallenwald', LEN: 4880, BOSSX: 4380, boss: 'fang', musik: 'wald', bossmusik: 'kampf2',
+  n: 2, name: 'Korallenwald', LEN: 4880, BOSSX: 4380, boss: 'fang', musik: 'wald', bossmusik: 'k_fangor',
   bild: { himmel: 'himmel2', fern: 'fern2', mitte: 'mitte2', boden: 'boden2', fy: 26, my: 24 }, ton: { h1: '#8a3a7a40', unten: '#5a2458', h2: '#3a1a5a58', h3: '#2a104028', tief: ['#5a2a6a', '#4a2060', '#3a1852', '#2a1042', '#1c0a32', '#120622'], kante: '#1a0a2a', sockel: '#1c1232' },
   SEG: [[-60, 900], [1030, 1500], [1700, 2420], [2620, 2760], [2900, 3640], [3780, 4940]],
   PLAT: [[560, 160, 'regal'], [965, 182, 'regal2'], [1200, 88, 'regal2'], [1330, 150, 'regal'], [1560, 178, 'regal2'], [1645, 140, 'regal2', 30, 'y'], [2060, 158, 'regal'], [2200, 110, 'regal2'], [2520, 170, 'regal2', 44], [2830, 176, 'regal2'], [3200, 160, 'regal'], [3380, 160, 'regal2'], [3710, 172, 'regal2', 34, 'y'], [4500, 160, 'regal2'], [4780, 160, 'regal2']],
@@ -40,7 +40,7 @@ const LEVEL = [null, {
   LOSE: [[320, 'manta', 0, 'wblau'], [960, 'qualle'], [1330, 'schnecke', 150], [1420, 'muraene'], [1600, 'igel'], [1690, 'qualle'], [2440, 'manta', 0, 'wrot'], [2530, 'igel'], [2620, 'igel'], [2820, 'qualle'], [3700, 'igel'], [3880, 'muraene'], [3990, 'krebs'], [4080, 'schnecke'], [4170, 'manta', 0, 'wgelb']],
   TIPP: [[0, 230, 'Der Korallenwald. Fangor ist irgendwo dort hinten.', 'Der Korallenwald. Fangor ist irgendwo dort hinten.'], [1040, 1180, 'Sprungmuscheln schleudern dich weit nach oben.', 'Sprungmuscheln schleudern dich weit nach oben.'], [4200, 4400, 'Gleich wartet Fangor. Seine Schläge sind schnell, danach ist er müde.', 'Gleich wartet Fangor. Nach seinen Schlägen ist er müde.']]
 }, {
-  n: 3, name: 'Eisgraben', LEN: 5000, BOSSX: 4500, boss: 'narwal', musik: 'eis', bossmusik: 'kampf', glatt: true, decke: true,
+  n: 3, name: 'Eisgraben', LEN: 5000, BOSSX: 4500, boss: 'narwal', musik: 'eis', bossmusik: 'k_narvox', glatt: true, decke: true,
   bild: { himmel: 'himmel3', fern: 'fern3', mitte: 'mitte3', boden: 'boden3', fy: 38, my: 24 }, ton: { h1: '#2a6aa838', unten: '#143c70', h2: '#123e7a58', h3: '#0a2a5a28', tief: ['#2a78b0', '#1e629c', '#164c84', '#0f386a', '#0a2650', '#061838'], kante: '#0a2348', sockel: '#0e2850' },
   SEG: [[-60, 1000], [1140, 1700], [1900, 2700], [2860, 3060], [3240, 5060]],
   PLAT: [[640, 158, 'eisplatte'], [1070, 180, 'eisplatte2'], [1350, 150, 'eisplatte'], [1500, 96, 'eisplatte2'], [1800, 176, 'eisplatte2', 40], [2200, 158, 'eisplatte'], [2400, 158, 'eisplatte2'], [2780, 178, 'eisplatte2'], [3150, 172, 'eisplatte2', 34, 'y'], [3600, 160, 'eisplatte'], [4620, 160, 'eisplatte2'], [4880, 160, 'eisplatte2']],
@@ -55,7 +55,7 @@ const LEVEL = [null, {
   LOSE: [[340, 'manta', 0, 'wgelb'], [1070, 'qualle'], [1400, 'stern'], [1600, 'stern'], [1800, 'igel'], [2640, 'schnecke'], [2780, 'igel'], [2940, 'manta', 0, 'wrot'], [3150, 'qualle'], [3300, 'muraene'], [4000, 'stern'], [4070, 'krebs'], [4230, 'manta', 0, 'wblau'], [4300, 'stern']],
   TIPP: [[0, 260, 'Vorsicht, Eis ist glatt. Und schau nach oben.', 'Vorsicht, Eis ist glatt. Und schau nach oben.'], [4320, 4500, 'Gleich wartet Narvox. Er greift auch von unten an.', 'Gleich wartet Narvox. Er greift auch von unten an.']]
 }, {
-  n: 4, name: 'Wrackfriedhof', LEN: 5200, BOSSX: 4700, boss: 'krabbe', musik: 'wrack', bossmusik: 'kampf2',
+  n: 4, name: 'Wrackfriedhof', LEN: 5200, BOSSX: 4700, boss: 'krabbe', musik: 'wrack', bossmusik: 'k_krabrok',
   bild: { himmel: 'himmel4', fern: 'fern4', mitte: 'mitte4', boden: 'boden4', fy: 38, my: 24 }, ton: { h1: '#1e403038', unten: '#12281e', h2: '#0a201c58', h3: '#06141428', tief: ['#2c4a34', '#20382c', '#172a24', '#101e1c', '#0a1414', '#060c0e'], kante: '#1a100c', sockel: '#141218' },
   SEG: [[-60, 820], [1000, 1560], [1800, 2640], [2820, 3040], [3260, 5260]],
   PLAT: [[500, 160, 'planke'], [870, 182, 'planke2', 'b'], [950, 166, 'planke2', 'b'], [1250, 150, 'planke'], [1420, 100, 'planke2'], [1620, 178, 'planke2', 'b'], [1690, 156, 'planke2', 'b'], [1755, 178, 'planke2', 'b'], [2100, 158, 'planke'], [2320, 158, 'planke2'], [2730, 176, 'planke2', 34], [3095, 178, 'planke2', 'b'], [3155, 152, 'planke2'], [3215, 178, 'planke2', 'b'], [3700, 160, 'planke'], [4820, 160, 'planke2'], [5080, 160, 'planke2']],
@@ -70,7 +70,7 @@ const LEVEL = [null, {
   LOSE: [[905, 'mine', 96], [1060, 'manta', 0, 'wgruen'], [1310, 'fass'], [1400, 'mine', 150], [1690, 'mine', 70], [2560, 'fass'], [2700, 'igel'], [2860, 'manta', 0, 'wrot'], [3000, 'mine', 110], [3155, 'mine', 60], [3340, 'fass'], [4150, 'muraene'], [4290, 'fass'], [4330, 'manta', 0, 'wblau'], [4490, 'mine', 130], [4580, 'krebs']],
   TIPP: [[0, 210, 'Morsche Planken halten nicht lange. Bleib in Bewegung.', 'Morsche Planken halten nicht lange. Bleib in Bewegung.'], [1000, 1110, 'Die Anker schwingen. Warte den richtigen Moment ab.', 'Die Anker schwingen. Warte den richtigen Moment ab.'], [4540, 4700, 'Gleich wartet Krabrok. Nach einem Lauf gegen die Wand ist er wehrlos.', 'Gleich wartet Krabrok. Nach einem Lauf gegen die Wand ist er wehrlos.']]
 }, {
-  n: 5, name: 'Tiefseevulkan', LEN: 5300, BOSSX: 4800, boss: 'rochen', musik: 'vulkan', bossmusik: 'kampf', glut: true,
+  n: 5, name: 'Tiefseevulkan', LEN: 5300, BOSSX: 4800, boss: 'rochen', musik: 'vulkan', bossmusik: 'k_mantaris', glut: true,
   bild: { himmel: 'himmel5', fern: 'fern5', mitte: 'mitte5', boden: 'boden5', fy: 38, my: 24 }, ton: { h1: '#5a141838', unten: '#34101a', h2: '#2a081858', h3: '#18040c28', tief: ['#ffb040', '#ff7a20', '#e04a14', '#b02c10', '#7a1a10', '#4a0e10'], kante: '#160810', sockel: '#1c0c14' },
   SEG: [[-60, 900], [1050, 1400], [1560, 1800], [1990, 2720], [2900, 3100], [3300, 5360]],
   PLAT: [[520, 160, 'lavaplatte'], [975, 178, 'lavaplatte2'], [1230, 150, 'lavaplatte'], [1480, 176, 'lavaplatte2'], [1700, 98, 'lavaplatte2'], [1895, 174, 'lavaplatte2', 36], [2300, 158, 'lavaplatte'], [2500, 158, 'lavaplatte2'], [2810, 176, 'lavaplatte2'], [3200, 170, 'lavaplatte2', 32, 'y'], [3700, 160, 'lavaplatte'], [4920, 162, 'lavaplatte2'], [5180, 162, 'lavaplatte2']],

@@ -4,7 +4,7 @@
    leicht: halbe Schwerkraft */
 'use strict';
 LEVEL.push({
-  n: 11, name: 'Scherbenhain', LEN: 5400, BOSSX: 4900, boss: 'hirsch', musik: 'prisma', bossmusik: 'pkampf',
+  n: 11, name: 'Scherbenhain', LEN: 5400, BOSSX: 4900, boss: 'hirsch', musik: 'scherben', bossmusik: 'k_cervox',
   bild: { himmel: 'himmel11', fern: 'fern11', mitte: 'mitte11', boden: 'boden11', fy: 38, my: 24 }, ton: { h1: '#8a5ac018', unten: '#3a2860', h2: '#1a104030', h3: '#ffd0ff0c', tief: ['#5a3a8a', '#6a4aa0', '#4a3080', '#342260', '#221644', '#140c2c'], kante: '#1c1238', sockel: '#2c2054' },
   SEG: [[-60, 940], [1090, 1680], [1840, 2700], [2850, 3260], [3420, 5460]],
   PLAT: [[560, 160, 'splitterplatte'], [1015, 178, 'splitterplatte2'], [1330, 154, 'splitterplatte'], [1500, 100, 'splitterplatte2'], [1760, 176, 'splitterplatte2', 34], [2240, 158, 'splitterplatte'], [2460, 158, 'splitterplatte2'], [2775, 176, 'splitterplatte2', 'b'], [3050, 152, 'splitterplatte'], [3340, 172, 'splitterplatte2', 30, 'y'], [3800, 160, 'splitterplatte'], [5020, 158, 'splitterplatte2'], [5280, 158, 'splitterplatte2']],
@@ -19,7 +19,7 @@ LEVEL.push({
   LOSE: [[350, 'manta', 0, 'wblau'], [1190, 'wolf'], [1330, 'spinne', 154], [1560, 'falter'], [1880, 'spinne'], [2640, 'wolf'], [2880, 'manta', 0, 'wgelb'], [2990, 'golem'], [3180, 'falter'], [3470, 'wolf'], [4240, 'spinne'], [4340, 'manta', 0, 'wrot'], [4500, 'wolf'], [4680, 'falter']],
   TIPP: [[0, 260, 'Im Prisma. Hier wächst Licht wie anderswo Holz.', 'Im Prisma. Hier wächst Licht wie anderswo Holz.'], [1100, 1300, 'Glitzert der Boden, wachsen gleich Kristalle heraus.', 'Glitzert der Boden, wachsen gleich Kristalle heraus.'], [4720, 4900, 'Gleich wartet Cervox. Lass sein Geweih in die Wand krachen.', 'Gleich wartet Cervox. Lass sein Geweih in die Wand krachen.']]
 }, {
-  n: 12, name: 'Himmelsbrücken', LEN: 5600, BOSSX: 5100, boss: 'libelle', musik: 'prisma', bossmusik: 'pkampf',
+  n: 12, name: 'Himmelsbrücken', LEN: 5600, BOSSX: 5100, boss: 'libelle', musik: 'bruecken', bossmusik: 'k_libellor',
   bild: { himmel: 'himmel12', fern: 'fern12', mitte: 'mitte12', boden: 'boden12', fy: 38, my: 24 }, ton: { h1: '#ffffff18', unten: '#d8c0e8', h2: '#4a78c020', h3: '#ffffff08', tief: ['#b8d0f8', '#c8d8fa', '#d8e0fc', '#e6e8fe', '#f0f0ff', '#f8f8ff'], kante: '#5a78b8', sockel: '#7a90cc' },
   SEG: [[-60, 860], [1160, 1520], [1840, 2660], [2980, 3260], [3580, 5660]],
   PLAT: [[540, 158, 'lichtplatte'], [935, 176, 'lichtplatte2', 'l', 0], [1010, 150, 'lichtplatte2'], [1090, 176, 'lichtplatte2', 'l', 0], [1340, 152, 'lichtplatte'], [1600, 176, 'lichtplatte2', 'l', 90], [1680, 150, 'lichtplatte2'], [1765, 176, 'lichtplatte2', 'l', 90], [1680, 84, 'lichtplatte2', 'l', 0], [2220, 158, 'lichtplatte'], [2440, 158, 'lichtplatte2'], [2740, 178, 'lichtplatte2', 'l', 40], [2820, 154, 'lichtplatte2'], [2900, 178, 'lichtplatte2', 'l', 40], [3120, 152, 'lichtplatte'], [3340, 176, 'lichtplatte2', 'l', 130], [3420, 150, 'lichtplatte2', 26, 'y'], [3505, 176, 'lichtplatte2', 'l', 130], [3900, 160, 'lichtplatte'], [4500, 150, 'lichtplatte', 'l', 0], [5220, 150, 'lichtplatte2'], [5480, 150, 'lichtplatte2']],
@@ -34,7 +34,7 @@ LEVEL.push({
   LOSE: [[320, 'manta', 0, 'wrot'], [1240, 'wolf'], [1340, 'spinne', 152], [1450, 'falter'], [1880, 'wolf'], [2600, 'linse', 90], [3020, 'manta', 0, 'wblau'], [3090, 'spinne'], [3220, 'falter'], [3610, 'wolf'], [4360, 'linse', 80], [4470, 'manta', 0, 'wgelb'], [4660, 'golem'], [4840, 'spinne'], [4980, 'falter']],
   TIPP: [[720, 880, 'Brücken aus Licht verlöschen. Warte, bis sie wieder leuchten, oder lass dich vom Aufwind tragen.', 'Brücken aus Licht verlöschen. Warte, bis sie wieder leuchten, oder lass dich vom Aufwind tragen.'], [4920, 5100, 'Gleich wartet Libellor. Eine der drei Libellen ist echt.', 'Gleich wartet Libellor. Eine der drei Libellen ist echt.']]
 }, {
-  n: 13, name: 'Spiegelsaal', LEN: 5500, BOSSX: 5000, boss: 'chamaeleon', musik: 'spiegel', bossmusik: 'pkampf',
+  n: 13, name: 'Spiegelsaal', LEN: 5500, BOSSX: 5000, boss: 'chamaeleon', musik: 'spiegel', bossmusik: 'k_chamyx',
   bild: { himmel: 'himmel13', fern: 'fern13', mitte: 'mitte13', boden: 'boden13', fy: 38, my: 24 }, ton: { h1: '#5a60c018', unten: '#141634', h2: '#0a0c2838', h3: '#8aa0ff08', tief: ['#3a3e78', '#2e3066', '#242452', '#1a1a40', '#10102c', '#08081a'], kante: '#0e0e28', sockel: '#1e1e44' },
   SEG: [[-60, 900], [1050, 1620], [1780, 2640], [2800, 3240], [3400, 5560]],
   PLAT: [[540, 158, 'spiegelplatte'], [975, 178, 'spiegelplatte2'], [1240, 152, 'spiegelplatte'], [1430, 98, 'spiegelplatte2'], [1700, 176, 'spiegelplatte2', 'b'], [2180, 158, 'spiegelplatte'], [2400, 158, 'spiegelplatte2'], [2720, 176, 'spiegelplatte2', 32], [3020, 150, 'spiegelplatte'], [3320, 172, 'spiegelplatte2', 'l', 60], [3780, 160, 'spiegelplatte'], [4480, 152, 'spiegelplatte'], [5120, 160, 'spiegelplatte2'], [5380, 160, 'spiegelplatte2']],
@@ -49,7 +49,7 @@ LEVEL.push({
   LOSE: [[340, 'manta', 0, 'wgelb'], [1160, 'spinne'], [1280, 'linse', 80], [1500, 'wolf'], [1820, 'falter'], [2580, 'linse', 90], [2830, 'manta', 0, 'wgruen'], [2950, 'spinne'], [3150, 'wolf'], [3440, 'falter'], [4170, 'golem'], [4300, 'manta', 0, 'wblau'], [4440, 'linse', 80], [4640, 'spinne'], [4820, 'wolf']],
   TIPP: [[1060, 1240, 'Der Strahl pendelt. Weiche durch ihn hindurch oder warte, bis er erlischt.', 'Der Strahl pendelt. Weiche durch ihn hindurch oder warte, bis er erlischt.'], [4820, 5000, 'Gleich wartet Chamyx. Achte auf das Flimmern in der Luft.', 'Gleich wartet Chamyx. Achte auf das Flimmern in der Luft.']]
 }, {
-  n: 14, name: 'Farbensturm', LEN: 5600, BOSSX: 5100, boss: 'baer', musik: 'sturm', bossmusik: 'pkampf', leicht: true,
+  n: 14, name: 'Farbensturm', LEN: 5600, BOSSX: 5100, boss: 'baer', musik: 'sturm', bossmusik: 'k_ursaro', leicht: true,
   bild: { himmel: 'himmel14', fern: 'fern14', mitte: 'mitte14', boden: 'boden14', fy: 38, my: 24 }, ton: { h1: '#c04a9018', unten: '#5a1e4a', h2: '#1c0a3038', h3: '#ff8ae00a', tief: ['#7a2e6a', '#8c3a70', '#6a2860', '#4a1c4a', '#301236', '#1c0a22'], kante: '#1a0c28', sockel: '#2a1840' },
   SEG: [[-60, 860], [1180, 1500], [1860, 2680], [3020, 3280], [3640, 5660]],
   PLAT: [[540, 150, 'splitterplatte'], [960, 160, 'splitterplatte2', 30, 'y'], [1080, 140, 'splitterplatte2'], [1340, 130, 'splitterplatte'], [1600, 170, 'splitterplatte2', 26, 'y'], [1740, 130, 'splitterplatte2'], [1670, 40, 'splitterplatte2'], [2240, 150, 'splitterplatte'], [2460, 110, 'splitterplatte2'], [2780, 165, 'splitterplatte2', 40], [2920, 130, 'splitterplatte2'], [3150, 130, 'splitterplatte'], [3390, 165, 'splitterplatte2', 'b'], [3520, 130, 'splitterplatte2', 30], [3960, 150, 'splitterplatte'], [4480, 120, 'splitterplatte'], [5230, 140, 'splitterplatte2'], [5470, 140, 'splitterplatte2']],
@@ -64,7 +64,7 @@ LEVEL.push({
   LOSE: [[330, 'manta', 0, 'wgruen'], [1250, 'golem'], [1420, 'falter'], [1900, 'wolf'], [2620, 'linse', 70], [3050, 'manta', 0, 'wrot'], [3170, 'spinne'], [3690, 'wolf'], [4400, 'golem'], [4500, 'manta', 0, 'wblau'], [4620, 'falter'], [4800, 'spinne'], [4960, 'wolf']],
   TIPP: [[0, 250, 'Hier ist alles leicht. Sprünge tragen viel weiter als sonst.', 'Hier ist alles leicht. Sprünge tragen viel weiter als sonst.'], [1190, 1330, 'Der Blitz sucht dich. Geh weiter, sobald der Boden flackert.', 'Der Blitz sucht dich. Geh weiter, sobald der Boden flackert.'], [4930, 5100, 'Gleich wartet Ursaro. Seine Brocken zerspringen am Boden.', 'Gleich wartet Ursaro. Seine Brocken zerspringen am Boden.']]
 }, {
-  n: 15, name: 'Herz des Prismas', LEN: 5900, BOSSX: 5400, boss: 'eule', musik: 'herz', bossmusik: 'pkampf',
+  n: 15, name: 'Herz des Prismas', LEN: 5900, BOSSX: 5400, boss: 'eule', musik: 'herz', bossmusik: 'k_strigara',
   bild: { himmel: 'himmel15', fern: 'fern15', mitte: 'mitte15', boden: 'boden15', fy: 38, my: 24 }, ton: { h1: '#ffffff20', unten: '#8a6ac8', h2: '#3a206038', h3: '#ffffff0a', tief: ['#c8b0f8', '#a88ae8', '#8a6ad0', '#6a4eb0', '#4c3690', '#322070'], kante: '#4a3488', sockel: '#5e48a0' },
   SEG: [[-60, 900], [1060, 1460], [1640, 1920], [2100, 2900], [3080, 3420], [3620, 5960]],
   PLAT: [[540, 158, 'herzplatte'], [980, 178, 'herzplatte2'], [1260, 150, 'herzplatte'], [1550, 176, 'herzplatte2', 34], [1780, 100, 'herzplatte2'], [2010, 174, 'herzplatte2', 'l', 0], [2420, 158, 'herzplatte'], [2640, 158, 'herzplatte2'], [2990, 176, 'herzplatte2', 'b'], [3250, 148, 'herzplatte'], [3480, 178, 'herzplatte2', 'l', 40], [3560, 156, 'herzplatte2', 'l', 40], [4060, 160, 'herzplatte'], [4760, 150, 'herzplatte'], [5520, 160, 'herzplatte2'], [5780, 160, 'herzplatte2']],

@@ -11,7 +11,7 @@ const DU = { // die beiden Duelle: Riese, Gegner und Schauplatz
   2: { a: 'solkaron', b: 'duerr', kurz: 'Solkaron', name: 'SOLKARON', art: 'Giga-Kolox der Glutwüste', feind: 'DÜRRMAHR', feindArt: 'Der Riese der Fahlen Dürre', wut: 'Dürrmahr bricht auf!', strahl: 'Strahl', sturm: 'SONNENSTURM', hp: 4500, c: '#ffc040', stadt: 'mitte7', stadtH: 205, sieg: 'REGION 2 IST FREI', siegArt: 'Über der Wüste fällt der erste Regen', ende: 'Die Glutwüste ist frei', text: 'Solkaron hat Dürrmahr besiegt.', aus: 'Das Prisma steht offen, und Obsidian wartet dort.', nie: 'Solkaron geht in die Knie', h: ['#a8604050', '#5a284040'], bau: [['skorpion', 0, -110], ['kobra', -36, -92], ['geier', 4, -150], ['kaefer', 40, -96], ['guertel', 0, -34]] },
   3: { a: 'luminar', b: 'umbragor', kurz: 'Luminar', name: 'LUMINAR', art: 'Giga-Kolox des Prismas', feind: 'UMBRAGOR', feindArt: 'Der Riese ohne Licht', wut: 'Umbragor frisst die Farben!', strahl: 'Regenbogenlanze', sturm: 'ALLE FARBEN', hp: 5800, kopf: 44, c: '#ffd0ff', stadt: 'mitte12', stadtH: 205, sieg: 'DAS LICHT IST FREI', siegArt: 'Alle Farben kehren zurück', ende: 'Das Licht ist frei', text: 'Luminar hat Umbragor besiegt.', aus: 'Fünfzehn Kolox, drei Riesen und acht Ranger. Danke, dass du mit ihnen gekämpft hast!', nie: 'Luminar geht in die Knie', h: ['#a88ae060', '#6a4eb050'], bau: [['hirsch', 0, -104], ['libelle', 4, -140], ['chamaeleon', -38, -92], ['baer', 0, -34], ['eule', 38, -100]] }
 };
-let D, U = DU[1]; const RIESENLIED = () => D.r === 3 ? 'dunkel' : 'riese', BUNT = () => D.r === 3 ? FARBEN : TEAM.map(k => HELD[k].g);
+let D, U = DU[1]; const RIESENLIED = () => ['', 'g_grimm', 'g_duerr', 'g_umbra'][D.r], BUNT = () => D.r === 3 ? FARBEN : TEAM.map(k => HELD[k].g);
 function duellStart(ohneBau, r = 1) { mitBildern(brauchtDuell(r), () => ohneBau ? duellLos(ohneBau, r) : szene('duell' + r, () => duellLos(ohneBau, r))); }
 function duellLos(ohneBau, r) {
   grau(0);
@@ -19,7 +19,7 @@ function duellLos(ohneBau, r) {
   Object.assign(G, { an: true, t: 0, zeit: 0, stopp: 0, wackel: 0, fx: [], foes: [], shots: [], items: [], boss: null, lock: null, cut: null, camx: 0, camy: 0, blitz: 0, serie: 0, serieT: 0, msgT: 0, energie: 50, leer: 0, ruf: 0, waffe: null, plat: [], feder: [], gefahr: [] });
   ebene(r * 5); TRUPP = []; halt = EIN[0].halt; neu = EIN[0].neu; P = { i: 0, x: 140, y: GY, f: 1, st: 'frei', t: 0, vx: 0 }; G.lupe = 0; G.stil = 0;
   D = G.duell = { r, t: 0, ph: ohneBau ? 'auftritt' : 'bau', A: { x: 140, y: GY, vx: 0, vy: 0, f: 1, hp: 1150, max: 1150, st: 'frei', t: 0, inv: 0, anim: 0, weiss: 0, bild: ['idle', 0] }, B: { x: 372, y: ohneBau ? -240 : -400, vx: 0, vy: 0, f: -1, hp: U.hp, max: U.hp, st: 'geht', t: 0, warte: 60, anim: 0, weiss: 0, bild: ['idle', 0] } };
-  $('gegner').textContent = $('serie').textContent = $('tip').textContent = $('wer').textContent = ''; $('wer').style.color = U.c; schliess(); sag(''); Ton.musik(ohneBau ? RIESENLIED() : 'halle');
+  $('gegner').textContent = $('serie').textContent = $('tip').textContent = $('wer').textContent = ''; $('wer').style.color = U.c; schliess(); sag(''); Ton.musik(ohneBau ? RIESENLIED() : 'bau');
 }
 const SCHWUNG = { a: 1, b: 1, c: 1 };
 function posiere(e) { // die Riesen gehen fließend von Pose zu Pose; Schläge laufen Stand, ausgeholt (2), getroffen (5), zurück (8)
@@ -137,7 +137,7 @@ function bauBild() {
   if (t >= 226) { const p = klemm((t - 236) / 60, 0, 1), r = BILDER[U.a].win[2]; C.fillStyle = '#0a020680'; C.fillRect(X - 60, GY + 2, 120, 5); bild(U.a, r, X, GY + 5, 1); if (p < 1) { C.save(); C.beginPath(); C.rect(0, 0, W, GY + 10 - 240 * p); C.clip(); bild(U.a, r, X, GY + 5, 1, 1, '#eaffff'); C.restore(); C.fillStyle = '#5ae8ff'; C.fillRect(X - 90, Math.round(GY + 8 - 240 * p), 180, 3); } }
 }
 function duellGewonnen() {
-  grau(0);  G.an = false; const s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-duell' + D.r, 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-duell' + D.r, best); Ton.musik('halle'); $('msg').textContent = '';
+  grau(0);  G.an = false; const s = Math.round(G.zeit / 60), z = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'), alt = +Ton.lies('lg-duell' + D.r, 0), best = alt ? Math.min(alt, s) : s; Ton.merke('lg-duell' + D.r, best); Ton.musik(D.r === 3 ? 'ende' : 'titel'); $('msg').textContent = '';
   szene('sieg' + D.r, () => { G.duell = D; ebene(D.r * 5); tafel(el('h2', { textContent: U.ende }), el('p', { textContent: `${U.text} Zeit ${z(s)}, Bestzeit ${z(best)}.` }), el('p', { textContent: U.aus }), el('div', { className: 'row' }, ...(D.r < 3 ? [knopf('Weiter zu Level ' + (D.r * 5 + 1), () => { const n = D.r * 5 + 1; G.duell = null; ebene(G.wahl = n); start(G.held || 'kaya', 0); })] : []), knopf('Zum Titel', titel, D.r < 3), knopf('Noch ein Duell', () => duellStart(true, D.r), 1))); });
 }
 function duellVerloren() { grau(0); G.an = false; tafel(el('h2', { textContent: U.nie }), el('p', { textContent: 'Halte ↓, um normale Schläge zu blocken. Weiche aus, wenn der Gegner orange leuchtet.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => duellStart(true, D.r)), knopf('Zum Titel', titel, 1))); }

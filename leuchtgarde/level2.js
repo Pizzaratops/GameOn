@@ -3,7 +3,7 @@
    brocken (Steinschlag, Versatz) · lore (Versatz) · laser (Sonnenstrahl, Versatz) · sturm: Böen gegen die Laufrichtung */
 'use strict';
 LEVEL.push({
-  n: 6, name: 'Dünenmeer', LEN: 5200, BOSSX: 4700, boss: 'skorpion', musik: 'wueste', bossmusik: 'wkampf', sturm: true,
+  n: 6, name: 'Dünenmeer', LEN: 5200, BOSSX: 4700, boss: 'skorpion', musik: 'wueste', bossmusik: 'k_skorvax', sturm: true,
   bild: { himmel: 'himmel6', fern: 'fern6', mitte: 'mitte6', boden: 'boden6', fy: 38, my: 24 }, ton: { h1: '#ffe0a020', unten: '#a86a40', h2: '#5a2c3830', h3: '#ffe8b010', tief: ['#8a5434', '#74442e', '#5e3428', '#482622', '#341a1c', '#221016'], kante: '#4a2820', sockel: '#5e3628' },
   SEG: [[-60, 960], [1120, 1700], [1880, 2700], [2880, 3240], [3420, 5260]],
   PLAT: [[600, 160, 'sandplatte'], [1040, 180, 'sandplatte2'], [1380, 154, 'sandplatte'], [1540, 100, 'sandplatte2'], [1790, 176, 'sandplatte2', 38], [2260, 158, 'sandplatte'], [2470, 158, 'sandplatte2'], [2790, 176, 'sandplatte2'], [3330, 172, 'sandplatte2', 32, 'y'], [3760, 160, 'sandplatte'], [4820, 160, 'sandplatte2'], [5080, 160, 'sandplatte2']],
@@ -18,7 +18,7 @@ LEVEL.push({
   LOSE: [[320, 'manta', 0, 'wgelb'], [1200, 'kaktus'], [1380, 'skara', 154], [1480, 'wurm'], [1650, 'echse'], [1980, 'kaktus'], [2650, 'wespe'], [2930, 'echse'], [3070, 'manta', 0, 'wblau'], [3225, 'kaktus'], [3470, 'skara'], [4180, 'kaktus'], [4360, 'wurm'], [4420, 'manta', 0, 'wgruen'], [4560, 'echse']],
   TIPP: [[0, 260, 'Willkommen in der Glutwüste. Gegen den Sturm hilft nur Weiterlaufen.', 'Willkommen in der Glutwüste. Gegen den Sturm hilft nur Weiterlaufen.'], [1180, 1420, 'Treibsand! Wer springt, sinkt nicht ein.', 'Treibsand! Wer springt, sinkt nicht ein.'], [4540, 4700, 'Gleich wartet Skorvax. Achte auf die Markierung unter seinem Stachel.', 'Gleich wartet Skorvax. Achte auf die Markierung unter seinem Stachel.']]
 }, {
-  n: 7, name: 'Tempelruinen', LEN: 5300, BOSSX: 4800, boss: 'kobra', musik: 'wueste', bossmusik: 'wkampf',
+  n: 7, name: 'Tempelruinen', LEN: 5300, BOSSX: 4800, boss: 'kobra', musik: 'tempel', bossmusik: 'k_kobrion',
   bild: { himmel: 'himmel7', fern: 'fern7', mitte: 'mitte7', boden: 'boden7', fy: 38, my: 24 }, ton: { h1: '#ff906028', unten: '#5a2838', h2: '#38122c48', h3: '#2a0c2418', tief: ['#4a2434', '#3a1a2c', '#2c1224', '#200c1c', '#160814', '#0e040c'], kante: '#2c1420', sockel: '#3a1e26' },
   SEG: [[-60, 880], [1060, 1620], [1820, 2660], [2840, 3180], [3380, 5360]],
   PLAT: [[520, 158, 'tempelplatte'], [970, 176, 'tempelplatte2'], [1240, 150, 'tempelplatte'], [1400, 98, 'tempelplatte2'], [1680, 178, 'tempelplatte2', 'b'], [1755, 160, 'tempelplatte2', 'b'], [2200, 158, 'tempelplatte'], [2420, 158, 'tempelplatte2'], [2750, 176, 'tempelplatte2', 36], [3235, 178, 'tempelplatte2', 'b'], [3310, 158, 'tempelplatte2', 'b'], [3760, 160, 'tempelplatte'], [4920, 160, 'tempelplatte2'], [5180, 160, 'tempelplatte2']],
@@ -33,7 +33,7 @@ LEVEL.push({
   LOSE: [[330, 'manta', 0, 'wrot'], [1180, 'echse'], [1290, 'skara', 150], [1560, 'kaktus'], [1870, 'wurm'], [2600, 'wespe'], [2860, 'manta', 0, 'wgelb'], [3060, 'skara'], [3160, 'kaktus'], [3440, 'echse'], [4200, 'wurm'], [4290, 'manta', 0, 'wblau'], [4500, 'wespe'], [4580, 'skara']],
   TIPP: [[1080, 1300, 'Die Blöcke zittern, bevor sie fallen.', 'Die Blöcke zittern, bevor sie fallen.'], [4600, 4800, 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.', 'Gleich wartet Kobrion. Nach einem Biss ins Leere ist die Kobra offen.']]
 }, {
-  n: 8, name: 'Felsenschlucht', LEN: 5400, BOSSX: 4900, boss: 'geier', musik: 'schlucht', bossmusik: 'wkampf',
+  n: 8, name: 'Felsenschlucht', LEN: 5400, BOSSX: 4900, boss: 'geier', musik: 'schlucht', bossmusik: 'k_geyrax',
   bild: { himmel: 'himmel8', fern: 'fern8', mitte: 'mitte8', boden: 'boden8', fy: 38, my: 24 }, ton: { h1: '#a0d0f018', unten: '#8a4840', h2: '#48203838', h3: '#38142810', tief: ['#7a5a78', '#8a7090', '#9c88a8', '#aca0bc', '#bcb4cc', '#ccc8dc'], kante: '#481c24', sockel: '#5a2a2a' },
   SEG: [[-60, 860], [1180, 1560], [1920, 2700], [3000, 3260], [3560, 5460]],
   PLAT: [[540, 158, 'felsplatte'], [1020, 110, 'felsplatte2'], [1360, 154, 'felsplatte'], [1740, 100, 'felsplatte'], [2240, 158, 'felsplatte'], [2460, 158, 'felsplatte2'], [2850, 120, 'felsplatte2'], [3410, 104, 'felsplatte2'], [3900, 160, 'felsplatte'], [5020, 150, 'felsplatte2'], [5280, 150, 'felsplatte2']],
@@ -48,7 +48,7 @@ LEVEL.push({
   LOSE: [[320, 'manta', 0, 'wblau'], [1260, 'skara'], [1360, 'kaktus', 154], [1540, 'echse'], [1960, 'kaktus'], [2660, 'skara'], [3040, 'manta', 0, 'wrot'], [3180, 'echse'], [3620, 'wurm'], [4360, 'kaktus'], [4430, 'wespe'], [4520, 'manta', 0, 'wgelb'], [4640, 'echse'], [4800, 'skara']],
   TIPP: [[720, 900, 'Der Aufwind trägt dich. Lenk in der Luft hinüber.', 'Der Aufwind trägt dich. Lenk in der Luft hinüber.'], [4720, 4900, 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.', 'Gleich wartet Geyrax. Seine Klauen bleiben im Boden stecken.']]
 }, {
-  n: 9, name: 'Obsidianmine', LEN: 5400, BOSSX: 4900, boss: 'kaefer', musik: 'mine', bossmusik: 'wkampf', decke: 'decke9',
+  n: 9, name: 'Obsidianmine', LEN: 5400, BOSSX: 4900, boss: 'kaefer', musik: 'mine', bossmusik: 'k_skarabor', decke: 'decke9',
   bild: { himmel: 'himmel9', fern: 'fern9', mitte: 'mitte9', boden: 'boden9', fy: 38, my: 24 }, ton: { h1: '#50208018', unten: '#140a20', h2: '#0a061438', h3: '#0a061420', tief: ['#c050ff', '#8a30c8', '#602090', '#401464', '#280c40', '#180828'], kante: '#0c0616', sockel: '#160e22' },
   SEG: [[-60, 920], [1080, 1640], [1820, 2660], [2840, 3260], [3440, 5460]],
   PLAT: [[560, 158, 'obsplatte'], [1000, 178, 'obsplatte2'], [1260, 152, 'obsplatte'], [1430, 98, 'obsplatte2'], [1730, 176, 'obsplatte2', 36], [2200, 158, 'obsplatte'], [2420, 158, 'obsplatte2'], [2750, 178, 'obsplatte2', 'b'], [3050, 150, 'obsplatte'], [3350, 172, 'obsplatte2', 32, 'y'], [3800, 160, 'obsplatte'], [4460, 150, 'obsplatte'], [5020, 160, 'obsplatte2'], [5280, 160, 'obsplatte2']],
@@ -63,7 +63,7 @@ LEVEL.push({
   LOSE: [[360, 'manta', 0, 'wgruen'], [1170, 'skara'], [1330, 'mine', 100], [1500, 'fass'], [1860, 'wurm'], [2620, 'mine', 130], [2870, 'manta', 0, 'wrot'], [2980, 'echse'], [3140, 'fass'], [3500, 'wurm'], [4210, 'mine', 110], [4330, 'fass'], [4400, 'manta', 0, 'wblau'], [4530, 'mine', 90], [4700, 'echse']],
   TIPP: [[1080, 1300, 'Es rumpelt? Dann kommt eine Lore. Spring drüber.', 'Es rumpelt? Dann kommt eine Lore. Spring drüber.'], [4720, 4900, 'Gleich wartet Skarabor. Lass ihn gegen die Wand rennen.', 'Gleich wartet Skarabor. Lass ihn gegen die Wand rennen.']]
 }, {
-  n: 10, name: 'Sonnenfestung', LEN: 5700, BOSSX: 5200, boss: 'guertel', musik: 'sonne', bossmusik: 'wkampf',
+  n: 10, name: 'Sonnenfestung', LEN: 5700, BOSSX: 5200, boss: 'guertel', musik: 'festung', bossmusik: 'k_panzorr',
   bild: { himmel: 'himmel10', fern: 'fern10', mitte: 'mitte10', boden: 'boden10', fy: 38, my: 24 }, ton: { h1: '#ffc88018', unten: '#6a5478', h2: '#2a184838', h3: '#2a184810', tief: ['#fff0b0', '#ffd888', '#f4b478', '#d89080', '#a87090', '#785a90'], kante: '#4a3a58', sockel: '#5a4a62' },
   SEG: [[-60, 880], [1060, 1420], [1600, 1880], [2060, 2860], [3040, 3380], [3580, 5760]],
   PLAT: [[540, 158, 'sonnplatte'], [970, 178, 'sonnplatte2'], [1240, 150, 'sonnplatte'], [1510, 176, 'sonnplatte2', 36], [1740, 100, 'sonnplatte2'], [1970, 172, 'sonnplatte2', 32, 'y'], [2400, 158, 'sonnplatte'], [2620, 158, 'sonnplatte2'], [2950, 178, 'sonnplatte2', 'b'], [3440, 178, 'sonnplatte2', 'b'], [3515, 156, 'sonnplatte2', 'b'], [4000, 160, 'sonnplatte'], [5320, 160, 'sonnplatte2'], [5580, 160, 'sonnplatte2']],
