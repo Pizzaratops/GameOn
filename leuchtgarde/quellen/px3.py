@@ -2,6 +2,8 @@
 import numpy as np
 from PIL import Image
 F=np.float32
+HD=2 # Bildpunkte je Spielpunkt
+STUFEN=2 # Zwischentöne je Farbstufe
 def v(*a): return np.array(a,dtype=F)
 def unit(a): a=np.asarray(a,F); return a/max(1e-6,np.linalg.norm(a))
 def rx(a): c,s=np.cos(a),np.sin(a); return np.array([[1,0,0],[0,c,-s],[0,s,c]],F)
@@ -54,6 +56,7 @@ class Model:
         s.add(f,(float(c[0]),float(c[1]),z),r,mat,**k)
     # --- Zeichnen
     def render(s,yaw=0,pitch=0,w=None,h=None,origin=None,ss=2,pad=6,zoom=1.,light=(-.55,.75,.62),dither=.0):
+        zoom=zoom*HD; pad=pad*HD
         C=rx(pitch)@ry(-yaw); S=[(lambda q,f=f:f(q/zoom)*zoom,C@R,C@t*zoom,c*zoom,r*zoom,m,(lambda q,p=p:p(q/zoom)) if p else None,m2) for f,R,t,c,r,m,p,m2 in s.p]
         X0=min(t[0]-r for _,_,t,_,r,*_ in S); X1=max(t[0]+r for _,_,t,_,r,*_ in S); Y0=min(t[1]-r for _,_,t,_,r,*_ in S); Y1=max(t[1]+r for _,_,t,_,r,*_ in S)
         X0=int(np.floor(X0))-pad; Y1=int(np.ceil(Y1))+pad; W=int(np.ceil(X1))+pad-X0; H=Y1-int(np.floor(Y0))+pad
@@ -79,10 +82,15 @@ class Model:
         L=unit(light); n=N; diff=np.clip(n@L,-.4,1); hv=unit(L+v(0,0,1)); spec=np.clip(n@hv,0,1)**26; rim=np.clip(1-n[...,2],0,1)**2.2*np.clip(n@unit((.85,.05,-.3)),0,1)
         # Schlagschatten aus der Tiefe
         occ=np.zeros_like(Z)
-        for k in range(1,8):
-            dx,dy=k*ss*3//4,k*ss; q=np.full_like(Z,-1e9); q[dy:,dx:]=Z[:-dy,:-dx]; occ=np.maximum(occ,((q-Z>k*.9+.8)&(q>-1e8))*(1-k/10))
+        for k in np.arange(1,8,1/HD):
+            dx,dy=int(k*HD*ss*3//4),int(k*HD*ss); q=np.full_like(Z,-1e9); q[dy:,dx:]=Z[:-dy,:-dx]; occ=np.maximum(occ,((q-Z>(k*.9+.8)*HD)&(q>-1e8))*(1-k/10))
         gl=np.array([s.mats[a][1] for a in s.names]+[0],F)[M]
         T=1.1+3.5*np.clip(diff,0,1)+.9*np.clip(diff+.4,0,.4)+rim*2.6+spec*gl*3.2-occ*1.7
+        # Kanten der Platten glänzen, Fugen werden dunkel (Krümmung aus den Normalen)
+        g=ss; kr=np.zeros_like(Z)
+        for ax,ko,vz in((1,0,1),(0,1,-1)):
+            a,b=np.roll(n,-g,ax),np.roll(n,g,ax); za,zb=np.roll(Z,-g,ax),np.roll(Z,g,ax); ok=(np.abs(za-Z)<1.6*HD)&(np.abs(zb-Z)<1.6*HD)&(Z>-1e8); kr+=np.where(ok,(a[...,ko]-b[...,ko])*vz,0)
+        T+=np.clip(kr-.34,0,.8)*2.1-np.clip(-kr-.2,0,.8)*2.2
         # auf Pixelgröße verdichten
         out=np.zeros((H,W,4),np.uint8); bl=lambda a:a.reshape(H,ss,W,ss).transpose(0,2,1,3).reshape(H,W,ss*ss)
         Mb,Tb,Zb=bl(M),bl(T),bl(Z); nm=len(s.names); cnt=np.stack([(Mb==i).sum(-1) for i in range(nm)],-1).astype(F); cov=cnt.sum(-1)
@@ -91,18 +99,19 @@ class Model:
         by=np.array([[0,2],[3,1]],F)/4-.375; tone+=np.tile(by,(H//2+1,W//2+1))[:H,:W]*dither
         D=np.where(full,dep,-1e9); edge=np.zeros((H,W),bool)
         for dy,dx in ((0,1),(0,-1),(1,0),(-1,0)): 
-            q=np.roll(D,(dy,dx),(0,1)); edge|=(q-D>2.3)&(q>-1e8)
-        tone=np.where(edge,np.minimum(tone-2.4,1.2),tone); ti=np.clip(np.round(tone),0,6).astype(int)
+            q=np.roll(D,(dy,dx),(0,1)); edge|=(q-D>2.3*HD)&(q>-1e8)
+        tone=np.where(edge,np.minimum(tone-2.4,1.2),tone); ti=np.clip(np.round(tone*STUFEN),0,6*STUFEN).astype(int)
         R_=np.stack([ramp(s.mats[a][0],s.mats[a][1]>0) for a in s.names])
         for i,a in enumerate(s.names):
             if s.mats[a][1]<0: c=rgb(s.mats[a][0]); R_[i]=np.stack([c*.75,c*.85,c,c+(255-c)*.3,c+(255-c)*.5,c+(255-c)*.7,c+(255-c)*.85])
+        R7=R_; g=np.arange(6*STUFEN+1)/STUFEN; lo=np.minimum(g.astype(int),5); R_=R7[:,lo]+(R7[:,lo+1]-R7[:,lo])*(g-lo)[None,:,None]
         col=R_[idx,ti]; eg=emi[idx]&full
         # Leuchten färbt die Nachbarn
         gw=np.zeros((H,W),F); gc=np.zeros((H,W,3),F)
-        for dy in (-2,-1,0,1,2):
-            for dx in (-2,-1,0,1,2):
-                k=.34/(1+dx*dx+dy*dy)
-                if dy or dx: e2=np.roll(eg,(dy,dx),(0,1)); c2=np.roll(np.where(eg[...,None],R_[idx,2],0),(dy,dx),(0,1)); up=e2&(k>gw); gw=np.where(up,k,gw); gc=np.where(up[...,None],c2,gc)
+        for dy in range(-2*HD,2*HD+1):
+            for dx in range(-2*HD,2*HD+1):
+                k=.34/(1+(dx*dx+dy*dy)/HD**2)
+                if dy or dx: e2=np.roll(eg,(dy,dx),(0,1)); c2=np.roll(np.where(eg[...,None],R_[idx,2*STUFEN],0),(dy,dx),(0,1)); up=e2&(k>gw); gw=np.where(up,k,gw); gc=np.where(up[...,None],c2,gc)
         gq=gw[...,None]*(~eg)[...,None]; col=col*(1-gq)+gc*gq
         out[...,:3]=np.clip(col,0,255); out[...,3]=full*255
         ol=np.zeros((H,W),bool); oc=np.zeros((H,W,3),F)
@@ -110,6 +119,9 @@ class Model:
             q=np.roll(full,(dy,dx),(0,1))&~full; oc=np.where((q&~ol)[...,None],np.roll(R_[idx,0]*.55,(dy,dx),(0,1)),oc); ol|=q
         out[ol,:3]=oc[ol]; out[ol,3]=255
         im=Image.fromarray(out,'RGBA'); im.info['o']=(-X0,Y1); return im
+def stufe(x,a,b,c,d=0,schlaff=0):
+    """Pose zwischen ausgeholt (-1), Ruhe (0) und zugeschlagen (1); schlaff mischt zur betäubten Haltung d"""
+    return float(np.interp(x,(-1,0,1),(a,b,c)))*(1-schlaff)+d*schlaff
 def frame(A,B,fwd):
     """Knochenrahmen: Ursprung A, -y zeigt nach B, x nach vorn"""
     A,B=np.asarray(A,F),np.asarray(B,F); y=unit(A-B); x=np.asarray(fwd,F); x=unit(x-y*(x@y)); z=np.cross(x,y); return np.stack([x,y,z],1)

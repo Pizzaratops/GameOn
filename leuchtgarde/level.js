@@ -1,4 +1,4 @@
-/* Leuchtgarde – Aufbau der Level. Boden liegt bei y = 228, alle Maße in Spielpixeln.
+/* Light Force – Aufbau der Level. Boden liegt bei y = 228, alle Maße in Spielpixeln.
    seg: Straßenstücke von/bis · plat: Mitte, y, Art, Bewegung, Achse · deko: x, Bauteil · dinge: x, y (0 = Boden), Behälter, Inhalt
    kampf: linker Rand, Breite, Wellen (Gegner, Seite) · lose: x, Gegner, y (0 = Standard), Ladung · feder: Sprungmuscheln
    gefahr: zapfen (fällt), pendel (Anker), geysir (x, Versatz) · plat mit 'b' bröckelt · glatt: Eisboden */
@@ -18,10 +18,10 @@ const LEVEL = [null, {
     { x: 3000, b: 540, w: [['krebs l', 'schleuder r'], ['brecher r'], ['wirbler l', 'stecher r', 'igel r']] }],
   LOSE: [[500, 'manta', 0, 'wrot'], [1200, 'qualle'], [1330, 'krebs'], [1500, 'igel'], [2300, 'manta', 0, 'wblau'], [2500, 'igel'], [2744, 'muraene'], [2870, 'igel'], [3640, 'manta', 0, 'wgruen'], [3680, 'fahl'], [3760, 'schleuder']],
   TIPP: [
-    [0, 130, '← → laufen, Leertaste springt', '◀ ▶ laufen, Sprung springt'], [130, 250, 'In der Luft noch einmal Leertaste: Doppelsprung', 'In der Luft noch einmal Sprung: Doppelsprung'],
-    [250, 430, 'X schlägt, dreimal hintereinander wird es eine Schlagfolge. In der Kiste steckt eine Waffe.', 'Schlag dreimal: Schlagfolge. In der Kiste steckt eine Waffe.'],
-    [560, 760, 'Zweimal schnell ← oder → tippen weicht aus. Rotes Leuchten heißt: gleich kommt ein Schlag.', 'Zweimal schnell ◀ oder ▶ tippen weicht aus. Rot heißt: gleich kommt ein Schlag.'],
-    [1290, 1410, 'C löst die Kraft aus, V wechselt die Figur. Wer Pause macht, erholt sich.', 'Kraft und Wechsel ausprobieren. Wer Pause macht, erholt sich.'],
+    [0, 130, '← → laufen, Leertaste springt', '◀ ▶ laufen, Sprung springt', 'Person 1: A und D laufen, W springt. Person 2: Pfeiltasten'], [130, 250, 'In der Luft noch einmal Leertaste: Doppelsprung', 'In der Luft noch einmal Sprung: Doppelsprung', 'In der Luft noch einmal springen: Doppelsprung'],
+    [250, 430, 'X schlägt, dreimal hintereinander wird es eine Schlagfolge. In der Kiste steckt eine Waffe.', 'Schlag dreimal: Schlagfolge. In der Kiste steckt eine Waffe.', 'F und K schlagen, dreimal hintereinander wird es eine Schlagfolge.'],
+    [560, 760, 'Zweimal schnell ← oder → tippen weicht aus. Rotes Leuchten heißt: gleich kommt ein Schlag.', 'Zweimal schnell ◀ oder ▶ tippen weicht aus. Rot heißt: gleich kommt ein Schlag.', 'Zweimal schnell zur Seite tippen weicht aus. Rotes Leuchten heißt: gleich kommt ein Schlag.'],
+    [1290, 1410, 'C löst die Kraft aus, V wechselt die Figur. Wer Pause macht, erholt sich.', 'Kraft und Wechsel ausprobieren. Wer Pause macht, erholt sich.', 'G und L lösen die Kraft aus, R und O wechseln die Figur.'],
     [3560, 3900, 'Gleich wartet Hammrak. Hol dir noch, was in den Kisten steckt.', 'Gleich wartet Hammrak. Öffne vorher die Kisten.']]
 }, {
   n: 2, name: 'Korallenwald', LEN: 4880, BOSSX: 4380, boss: 'fang', musik: 'wald', bossmusik: 'kampf2',

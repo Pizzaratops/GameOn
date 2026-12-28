@@ -1,4 +1,4 @@
-/* Leuchtgarde – Region 2, Glutwüste: Level 6 bis 10. Aufbau wie in level.js.
+/* Light Force – Region 2, Glutwüste: Level 6 bis 10. Aufbau wie in level.js.
    gefahr: treib (Treibsand, halbe Breite) · pfeil (Wächter, Versatz) · stampf (Felsblock, Versatz) · wind (Aufwind, halbe Breite)
    brocken (Steinschlag, Versatz) · lore (Versatz) · laser (Sonnenstrahl, Versatz) · sturm: Böen gegen die Laufrichtung */
 'use strict';

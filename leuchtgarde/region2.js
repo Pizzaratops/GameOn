@@ -1,4 +1,4 @@
-/* Leuchtgarde – Region 2, Glutwüste: Gegner, Gefahren, Geschosse und die fünf Kolox der Wüste */
+/* Light Force – Region 2, Glutwüste: Gegner, Gefahren, Geschosse und die fünf Kolox der Wüste */
 'use strict';
 const T2 = BILDER.tiere2;
 Object.assign(ART, { // tier 2: Bild aus tiere2.png
@@ -45,9 +45,8 @@ Object.assign(EIGEN, {
   }
 });
 function tier2Bild(e) {
-  const i = n => Math.floor(e.anim / n) % 4, geht = abs(e.vx) > .3;
-  if (e.k === 'wurm') return T2.wurm[e.st === 'haut' && e.t < 44 ? 1 : 0]; if (e.k === 'skara') return e.st === 'holt' ? T2.skaraA[0] : T2.skara[geht ? i(4) : 0]; if (e.k === 'kaktus') return T2.kaktus[e.st === 'holt' ? 1 : 0];
-  if (e.k === 'wespe') return e.st === 'haut' || e.st === 'ruht' ? T2.wespeA[0] : T2.wespe[i(2)]; return e.st === 'holt' || e.st === 'ruht' ? T2.echseA[0] : T2.echse[geht ? i(4) : 0];
+  const geht = abs(e.vx) > .3; if (e.k === 'wurm') return T2.wurm[e.st === 'haut' ? klemm(Math.floor(e.t < 44 ? e.t / 2 : (56 - e.t) / 3), 0, 3) : 0]; if (e.k === 'skara') return e.st === 'holt' ? hin(T2.skaraA, e.t, 12) : geht ? zyk(T2.skara, e.anim, 16) : T2.skara[0];
+  if (e.k === 'kaktus') return T2.kaktus[e.st === 'holt' ? klemm(Math.floor(e.t / 5), 0, 3) : 0]; if (e.k === 'wespe') return e.st === 'haut' || e.st === 'ruht' ? (e.st === 'haut' ? hin(T2.wespeA, e.t, 8) : T2.wespeA[2]) : zyk(T2.wespe, e.anim, 8); return e.st === 'holt' ? hin(T2.echseA, e.t, 12) : e.st === 'ruht' ? hin([...T2.echseA].reverse(), e.t, 30) : geht ? zyk(T2.echse, e.anim, 16) : T2.echse[0];
 }
 
 /* ---------- Gefahren ---------- */
@@ -62,14 +61,14 @@ const GEFAHR2 = {
   lore(g) { const t = (G.zeit + g.v) % 300; if (P.x < g.x + 40 && P.x > g.x - 560) { if (t === 140) Ton.spiel('warn'); if (t > 140 && t < 200 && t % 6 === 0) wackel(1.4); if (t === 200) { Ton.spiel('schwer'); BOESE({ k: 'lore', x: Math.min(g.x, G.camx + W + 60), y: GY, vx: -4.6, T: 190, dmg: 15 }); } } },
   laser(g) { const t = g.t = (G.zeit + g.v) % 200; if (abs(g.x - P.x) < 300) { if (t === 105) Ton.spiel('warn'); if (t === 150) { Ton.spiel('kraft'); wackel(2); } } if (t > 151 && t < 190 && abs(P.x - g.x) < 21) aua(13, g.x + (P.x > g.x ? -5 : 5), 3.4); }
 };
-function boeen() { // Sandsturm: kurze Vorwarnung, dann drückt der Wind nach links
-  const t = G.zeit % 760; G.boe = 0; if (G.lock || G.boss) return; if (t === 420) { sag('Sandsturm!', 'Nicht in die Gruben treiben lassen'); Ton.spiel('warn'); } if (t > 440 && t < 660) { G.boe = Math.min(1, (t - 440) / 40, (660 - t) / 40); if (P.st !== 'ko' && P.st !== 'dash') P.x -= .95 * G.boe; }
+function boeen(erste) { // Sandsturm: kurze Vorwarnung, dann drückt der Wind nach links
+  const t = G.zeit % 760; G.boe = 0; if (G.lock || G.boss) return; if (t === 420 && erste) { sag('Sandsturm!', 'Nicht in die Gruben treiben lassen'); Ton.spiel('warn'); } if (t > 440 && t < 660) { G.boe = Math.min(1, (t - 440) / 40, (660 - t) / 40); if (P.st !== 'ko' && P.st !== 'dash') P.x -= .95 * G.boe; }
 }
 let obsidian; // in der Mine hängen Kristalle statt Eis: dunkel und violett getönt
 function zapfenBild(x, y) {
   const r = TEIL.zapfen; if (V.n < 6) return teil('zapfen', x, y);
-  if (!obsidian) { obsidian = document.createElement('canvas'); obsidian.width = r[2]; obsidian.height = r[3]; const o = obsidian.getContext('2d'), q = () => o.drawImage(IMG.teile, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); q(); o.globalCompositeOperation = 'multiply'; o.fillStyle = '#7a3ac8'; o.fillRect(0, 0, r[2], r[3]); o.globalCompositeOperation = 'destination-in'; q(); }
-  C.drawImage(obsidian, Math.round(x - r[4]), Math.round(y - r[5]));
+  if (!obsidian) { obsidian = document.createElement('canvas'); obsidian.width = r[2] * HD; obsidian.height = r[3] * HD; obsidian.hd = HD; const o = obsidian.getContext('2d'), q = () => o.drawImage(IMG.teile, r[0] * HD, r[1] * HD, r[2] * HD, r[3] * HD, 0, 0, r[2] * HD, r[3] * HD); q(); o.globalCompositeOperation = 'multiply'; o.fillStyle = '#7a3ac8'; o.fillRect(0, 0, r[2] * HD, r[3] * HD); o.globalCompositeOperation = 'destination-in'; q(); }
+  zb(C, obsidian, R(x - r[4]), R(y - r[5]));
 }
 function gefahr2Bild(g) {
   if (g.k === 'treib') { for (let j = 0; j < 9; j++) { const w = Math.round(g.v * Math.sqrt(1 - ((j - 4) / 5) ** 2)); C.fillStyle = j % 3 === 1 ? '#c88a4c' : '#8a5230'; C.fillRect(g.x - w, GY - 4 + j * 2, 2 * w, 2); } C.fillStyle = '#e8b870'; for (let i = 0; i < 5; i++) { const w = (i * 24 + G.t * .4) % g.v; C.fillRect(Math.round(g.x - w * .8 + (i % 2) * w * 1.4), GY - 1 + i * 3, 9, 1); } }
@@ -96,7 +95,7 @@ const FLUG2 = {
   brocken(s) { if (s.warte > 0) { s.warte--; if (s.warte % 6 === 0) G.fx.push({ k: 'p', x: s.x + rnd(-14, 14), y: G.camy, vx: 0, vy: 2, c: '#c45a34', t: 0, T: 40, g: .1, s: 2 }); return true; } s.vy += .3; s.y += s.vy; s.x += s.vx; s.roll = (s.roll || 0) + s.vx; if (s.y > GY - 19 && s.y < GY + 6 && grund(s.x)) { s.y = GY - 19; if (!s.lag) { s.lag = 1; wackel(4); Ton.spiel('wumms'); staub(s.x, GY, 8); if (!s.rollt) { s.t = s.T; funken(s.x, GY - 16, s.c || '#c45a34', 14, 4); } } s.vy = 0; s.vx = s.rollt || 0; } if (nah(s, 28, s.y - 14, s.y + 18)) aua(s.dmg, s.x); return true; },
   lore(s) { s.x += s.vx; if (!grund(s.x)) { s.vy += .4; s.y += s.vy; } if (s.t % 4 === 0 && !s.vy) G.fx.push({ k: 'p', x: s.x + 20, y: GY - 2, vx: 2, vy: -1, c: '#ffd060', t: 0, T: 12, g: .1, s: 2 }); if (nah(s, 42, s.y - 44)) aua(s.dmg, s.x + 20, 4); return true; }
 };
-const dreh = (sheet, r, x, y, a) => { C.save(); C.translate(x, y); C.rotate(a); C.drawImage(IMG[sheet], r[0], r[1], r[2], r[3], -Math.round(r[2] / 2), -Math.round(r[3] / 2), r[2], r[3]); C.restore(); };
+const dreh = (sheet, r, x, y, a) => { C.save(); C.translate(x, y); C.rotate(a); zb(C, IMG[sheet], r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); C.restore(); };
 const MAL2 = {
   rollkugel(s, x, y) { dreh('tiere2', T2.kugel[0], x, y, (s.roll || 0) / 16); },
   nadel(s, x, y) { const n = Math.hypot(s.vx, s.vy) || 1; for (let i = -5; i <= 5; i++) { C.fillStyle = i > 2 ? '#ffffff' : i < -2 ? '#5a9a52' : '#f4ead0'; C.fillRect(Math.round(x + s.vx / n * i), Math.round(y + s.vy / n * i), 2, 2); } },

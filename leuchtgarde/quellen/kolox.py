@@ -28,11 +28,11 @@ def hai(sw=0,jaw=0,tilt=.08,boese=False):
     m.pop()
     for n in range(-3,4): m.push((53.4,-5.5,n*2.7),rz(0)); m.cap((0,0,0),(1,-4,0),1.3,.2,'w'); m.pop()
     m.pop(); return m
-def krabbe(lauf=0,hieb=0,neig=0,boese=False):
-    """hieb: -1 Scheren erhoben, 1 vorgestoßen, .5 hängend"""
+def krabbe(lauf=0,hieb=0,neig=0,boese=False,schlaff=0):
+    """hieb: -1 Scheren erhoben, 1 vorgestoßen; schlaff: hängend"""
     m=K(); m.push((0,0,0),rz(neig))
     if boese: befall(m,{'o':('#8a6a3a',.6),'o2':('#4a3038',.5),'go':('#ff3a7a',-1)},((-18,18,10,.4),(4,20,-12,-.3),(-8,20,24,.5),(-20,16,-20,.2)))
-    hx={-1:-6,1:18}.get(hieb,0); hy={-1:16,1:2,.5:-10}.get(hieb,0); hr={-1:.95,1:-.12,.5:-.45}.get(hieb,.25)
+    hx=stufe(hieb,-6,0,18,0,schlaff); hy=stufe(hieb,16,0,2,-10,schlaff); hr=stufe(hieb,.95,.25,-.12,-.45,schlaff)
     m.ell((0,0,0),(1,1,1),'o'); m.ell((0,2,0),(27,13,33),'o'); m.ell((0,-3,0),(25,9,30),'dm')
     m.push((-3,12,0),rx(pi/2)); m.poly([(26,-12),(28,0),(26,12),(16,30),(0,40),(-18,34),(-26,16),(-28,0),(-26,-16),(-18,-34),(0,-40),(16,-30)],0,6,'o',bev=11,pat=lambda q:(np.abs(np.hypot(q[...,0],q[...,1]*.72)-17)<.9),mat2='go'); m.pop()
     m.push((-3,17,0),rx(pi/2)); m.poly([(9,-7),(12,0),(9,7),(-6,12),(-14,0),(-6,-12)],0,4,'o2',bev=4); m.pop(); m.ell((0,20.5,0),(4.6,2.6,4.6),'go')
