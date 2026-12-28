@@ -101,6 +101,6 @@ const Ton = (() => {
     gut: t => [660, 880, 1320].forEach((f, i) => tone(f, t + i * .06, .1, 'square', .07)), schuss: t => tone(700, t, .16, 'square', .08, 180), ko: t => tone(300, t, .6, 'sawtooth', .15, 45),
     wandel: t => { [330, 415, 494, 659, 831, 988].forEach((f, i) => tone(f, t + i * .07, .35, 'sawtooth', .07)); noise(t, .7, .15, 4000); }, sieg: t => [523, 523, 523, 698, 659, 698, 880].forEach((f, i) => tone(f, t + [0, .12, .24, .36, .6, .72, .84][i], i === 6 ? .8 : .18, 'square', .1))
   };
-  return { S, musik, orchester, schritt, bereit, vor(...namen) { if (S.musik) namen.reduce((p, n) => p.then(() => bereit(n)), Promise.resolve()).catch(() => {}); }, spiel(n) { if (!S.ton || !FX[n]) return; try { ac(); FX[n](AC.currentTime); } catch (e) {} },
+  return { S, musik, klaenge: Object.keys(FX), get lied() { return song; }, orchester, schritt, bereit, vor(...namen) { if (S.musik) namen.reduce((p, n) => p.then(() => bereit(n)), Promise.resolve()).catch(() => {}); }, spiel(n) { if (!S.ton || !FX[n]) return; try { ac(); FX[n](AC.currentTime); } catch (e) {} },
     schalte(k) { S[k] = !S[k]; merke('lg-' + k, S[k] ? '1' : '0'); if (k === 'musik') musik(song); }, halt(an) { if (AC) an ? AC.suspend() : AC.resume(); }, lies, merke };
 })();

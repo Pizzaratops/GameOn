@@ -67,7 +67,7 @@ let gelesen = {}; try { gelesen = JSON.parse(Ton.lies('lg-story', '{}')) || {}; 
 /* ---------- Ablauf einer Szene ---------- */
 // buehne: das Team steht auf einer eigenen Bühne; ohne sie spielt die Szene mitten im laufenden Level
 function szene(id, danach, { buehne = true, nochmal = false } = {}) {
-  if (G.stumm || !SZENEN[id] || !nochmal && (gelesen[id] || gelesen.alle)) return danach();
+  if (G.stumm || LAB.an && !nochmal || !SZENEN[id] || !nochmal && (gelesen[id] || gelesen.alle)) return danach();
   G.szene = { id, i: -1, t: 0, an: 0, buehne, danach, ...SZENEN[id] }; if (buehne) { G.plat = []; G.feder = []; G.gefahr = []; G.fx = []; G.stopp = 0; G.wackel = 0; G.blitz = 0; }
   loslassen(); schliess(); if (buehne) $('bPause').disabled = true; $('msg').textContent = ''; G.msgT = 0; document.body.classList.add('szene'); $('szene').hidden = false; szeneWeiter(true);
 }
