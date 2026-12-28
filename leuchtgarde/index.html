@@ -53,6 +53,7 @@ body.szene .hud,body.szene .pad{visibility:hidden!important}
 .held{background:var(--panel);border:.3cqw solid var(--line);border-radius:.6cqw;padding:.8cqw .6cqw 1cqw;font-size:1.8cqw;line-height:1.2;display:flex;flex-direction:column;align-items:center}
 .held canvas{height:17cqw;width:auto}
 .held b{font-size:2.7cqw;color:var(--c)}
+.viele{grid-template-columns:repeat(8,11.4cqw);gap:.7cqw}.viele .held{font-size:1.5cqw;padding:.6cqw .3cqw}.viele .held b{font-size:1.95cqw}#panel:has(.lname) .viele .held canvas{height:10.6cqw}
 .held:hover,.held:focus-visible{border-color:var(--c);background:#17306a}
 .row{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
 .wahl .sm{font-size:max(13px,2.1cqw);min-height:0;padding:.7cqw 1.6cqw}
@@ -61,6 +62,8 @@ body.szene .hud,body.szene .pad{visibility:hidden!important}
 .plus{grid-template-columns:repeat(3,26cqw)}.plus .held{padding:1.6cqw 1.2cqw;font-size:2.1cqw}.plus .held canvas{height:12cqw;margin-bottom:.8cqw}
 #panel .lname{color:var(--gold);font-size:max(15px,2.7cqw)}
 .wahl .sm{min-width:5cqw;font-family:"Press Start 2P",monospace}.wahl .sm{white-space:nowrap;letter-spacing:-.05em}.wahl .riese{border-color:var(--hell);color:var(--hell)}
+.wahl .ok{border-bottom:3px solid #52ff9e}
+#panel:has(.lname) .wahl{gap:.5cqw}#panel:has(.lname) .wahl .sm:not(.riese){flex:0 0 5.5cqw;min-width:0;padding:.7cqw 0}
 .wahl [aria-checked=true]{border-color:var(--gold);color:var(--gold);background:#17306a}
 .go{background:var(--gold);color:#2b1b00;border:0;border-radius:.5cqw;padding:1.1cqw 2.4cqw;font-size:2.7cqw;font-weight:700;box-shadow:inset 0 -.45cqw 0 #0003}
 .go.alt{background:var(--panel);color:var(--ink);border:.3cqw solid var(--line);box-shadow:none}
@@ -94,13 +97,14 @@ body.touch.menu .pad{display:none}
   body.menu .plus .held canvas{height:58px!important}body.menu .held b{font-size:20px;align-self:end}
   body.menu .row{gap:10px;width:100%}
   body.menu .go{font-size:19px;padding:13px 20px;border-radius:6px}
-  body.menu .wahl .sm{flex:1 0 16%;font-size:17px;min-height:46px;padding:4px}body.menu .wahl .riese{white-space:normal}body.menu .wahl .riese{flex:1 0 40%}
+  #panel:has(.lname) .wahl .sm:not(.riese){flex:1 0 18.5%}body.menu .wahl .sm{flex:1 0 16%;font-size:17px;min-height:46px;padding:4px}body.menu .wahl .riese{white-space:normal}body.menu .wahl .riese{flex:1 0 40%}
   body.menu .teile{grid-template-columns:repeat(5,1fr);width:100%;gap:6px}
   body.menu .teile div{height:56px;font-size:16px}
   body.menu .teile canvas{width:100%}
 }
 @media(max-width:480px){.bar{gap:6px}.sm{padding:4px 8px;font-size:14px}.bar a{font-size:14px}}
 @media(orientation:landscape){
+  .wahl .riese{font-size:max(11px,1.6cqw)!important}body.touch #panel:has(.viele) .held{font-size:1.35cqw}
   body.touch.menu #panel{padding-top:46px;gap:1cqw}
   body.touch #panel .held canvas{height:11.5cqw}body.touch #panel:has(.lname){padding-top:40px;gap:.7cqw}body.touch #panel:has(.lname) h1{font-size:3.4cqw}
   body.touch .bar{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);padding:4px;opacity:.85}
@@ -136,10 +140,12 @@ body.touch.menu .pad{display:none}
 <script src="bilder.js"></script>
 <script src="level.js"></script>
 <script src="level2.js"></script>
+<script src="level3.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
 <script src="region2.js"></script>
 <script src="duell.js"></script>
 <script src="story.js"></script>
+<script src="region3.js"></script>
 </body>
 </html>

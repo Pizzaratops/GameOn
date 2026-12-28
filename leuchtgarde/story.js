@@ -40,7 +40,27 @@ const SZENEN = {
     ['', 'Das Prisma ist der Ort, an dem der Urkristall zerbrach.', 'prisma'],
     ['obsidian', 'Dort wird aus allen Farben wieder ein Licht. Rein, weiß und still.', 'weiss'],
     ['suri', 'Und jeder Ranger erlischt.'], ['kaya', 'Dann sehen wir uns am Prisma.'],
-    ['', 'Fortsetzung folgt in Region 3.', 'splitter']] }
+    ['', 'Der Weg führt weiter, mitten hinein ins Licht.', 'splitter']] },
+  l11: { titel: 'Durch das Prisma', level: 11, z: [['', 'Hinter dem Prisma liegt kein Land. Nur Splitter, die seit dem Bruch nie den Boden berührt haben.', 'splitter'], ['suri', 'Es ist wunderschön hier.'], ['ren', 'Und still. Hört ihr das? Nicht einmal die Kristalle klingen.'], ['kaya', 'Obsidian sammelt ihr Licht ein. Weiter.']] },
+  nach11: { titel: 'Ein schlechtes Geschäft', level: 11, gegner: 'rost', z: [['rost', 'Halt, nicht schlagen! Ich bin pleite.'], ['bero', 'Zahlt dein Käufer nicht mehr?'], ['rost', 'Er hat mir mein Licht genommen. Fast alles. Er hatte nie vor zu zahlen.'], ['bero', 'Dann arbeite es ab. Bei uns.'], ['rost', 'Ohne Lohn? Na gut. Aber meine Säge behalte ich.'], ['', 'Rost kämpft jetzt an eurer Seite. Du kannst ihn beim Start und beim Wechseln wählen.']] },
+  l12: { titel: 'Brücken aus Licht', level: 12, gegner: 'rost', z: [['mika', 'Die Brücken bestehen aus Licht. Sie tragen nur, solange sie leuchten.'], ['rost', 'Also wie ein Versprechen von Obsidian.'], ['suri', 'Da vorn kämpft jemand gegen seine Leute. Jemand in Grün.']] },
+  nach12: { titel: 'Mit Zinsen', level: 12, gegner: ['rost', 'gift'], z: [['gift', 'Ich habe gesehen, was er mit den Farben macht. Er gießt sie in ein Loch, und keine kommt zurück.'], ['suri', 'Dann hilf uns, sie zurückzuholen.'], ['gift', 'Ich habe euch bestohlen.'], ['suri', 'Dann stiehl jetzt für uns.'], ['gift', 'Das kann ich gut.'], ['', 'Giftgrün kämpft jetzt an eurer Seite.']] },
+  l13: { titel: 'Der Spiegelsaal', level: 13, gegner: ['rost', 'gift'], z: [['ren', 'Überall Spiegel. Und in jedem sehen wir müder aus.'], ['gift', 'Seht nicht zu lange hinein. Das Prisma zeigt euch, wovor ihr Angst habt.']] },
+  spiegel_vor: { titel: 'Das andere Ich', level: 13, gegner: 'spiegel', z: [['', 'Eines der Spiegelbilder bewegt sich nicht mit.'], ['spiegel', 'Ich bin ihr. Nur ohne die anderen. Schneller. Freier.'], ['mika', 'Und wer fängt dich auf?'], ['spiegel', 'Niemand. Das ist ja das Schöne.']] },
+  spiegel_nach: { titel: 'Sprung im Glas', level: 13, gegner: 'spiegel', z: [['spiegel', 'Ihr wart zu viele …'], ['ren', 'Genau. Das ist ja das Schöne.']] },
+  l14: { titel: 'Der Farbensturm', level: 14, gegner: ['rost', 'gift'], z: [['bero', 'Hier fällt nichts mehr richtig herunter. Nicht einmal ich.'], ['kaya', 'Blutrot ist hier. Ich erkenne seinen Schwung.'], ['mika', 'Und auf welcher Seite steht er?'], ['kaya', 'Das finden wir heraus.']] },
+  bann_vor: { titel: 'Im Bann', level: 14, gegner: ['obsidian', 'bann'], z: [['bann', 'Kaya … lauf. Er hält meinen Kristall.'], ['obsidian', 'Er wollte mich ganz allein aufhalten. Rührend. Und dumm.'], ['kaya', 'Halt durch. Ich hole dich da raus.']] },
+  bann_nach: { titel: 'Der Bann bricht', level: 14, gegner: 'blut', z: [['blut', 'Es ist vorbei. Du hast nicht gezögert.'], ['kaya', 'Doch. Aber ich war nicht allein.']] },
+  nach14: { titel: 'Lehrer und Schülerin', level: 14, gegner: ['rost', 'gift', 'blut'], z: [['blut', 'Ich dachte immer, Licht wird weniger, wenn man es teilt.'], ['kaya', 'Und jetzt?'], ['blut', 'Jetzt zähle ich acht Farben, wo früher eine war. Ich komme mit.'], ['', 'Blutrot kämpft jetzt an eurer Seite.']] },
+  l15: { titel: 'Das Herz des Prismas', level: 15, gegner: ['rost', 'gift', 'blut'], z: [['ren', 'Da ist er. Der Urkristall. Er ist fast wieder ganz.'], ['gift', 'Es fehlen nur noch unsere Farben.'], ['kaya', 'Die bekommt er nicht.']] },
+  obsidian_vor: { titel: 'Der erste Ranger', level: 15, gegner: 'obsidian', z: [['obsidian', 'Vor euch gab es andere. Die ersten Ranger, meine Freunde. Ihre Farben stritten, bis nur ich übrig war.'], ['suri', 'Das tut mir leid.'], ['obsidian', 'Ein einziges Licht streitet nicht. Niemand muss mehr verlieren.'], ['kaya', 'Und niemand kann mehr lachen. Das ist kein Frieden. Das ist nur Stille.']] },
+  obsidian_nach: { titel: 'Zu spät', level: 15, gegner: 'obsidian', z: [['obsidian', 'Ihr streitet doch auch. Ich habe euch gehört.'], ['ren', 'Ständig.'], ['bero', 'Vor allem beim Essen.'], ['obsidian', 'Und trotzdem steht ihr noch zusammen … Nein. Es ist zu spät. Umbragor ist schon wach.']] },
+  duell3: { titel: 'Umbragor', level: 15, gegner: 'obsidian', z: [['mika', 'Der schwarze Kristall zieht Obsidian in sich hinein!'], ['obsidian', 'Kein Licht. Keine Farben. Kein Streit.'], ['kaya', 'Wenn er Licht fressen will, geben wir ihm mehr, als er schlucken kann. Kolox, verbindet euch!']] },
+  sieg3: { titel: 'Alle Farben', level: 15, gegner: 'obsidian', z: [
+    ['', 'Umbragor zerbricht. Aus seinem Inneren strömen alle gestohlenen Farben zurück in die Welt.', 'bruch'],
+    ['obsidian', 'So viele … Ich hatte vergessen, wie sie aussehen.'], ['suri', 'Deine ist auch dabei. Siehst du? Ganz dunkles Blau.'], ['obsidian', 'Dunkelblau. Ja. Das war ich einmal.'],
+    ['', 'Der Urkristall wurde nie wieder ganz. Das musste er auch nicht.', 'splitter'], ['', 'Denn Licht wird nicht weniger, wenn man es teilt.', 'acht'],
+    ['kaya', 'Also gut. Wer hat Hunger?', 'acht'], ['rost', 'Ich lade euch ein.', 'acht'], ['bero', 'Du bist pleite.', 'acht'], ['', 'Ende', 'acht']] }
 };
 let gelesen = {}; try { gelesen = JSON.parse(Ton.lies('lg-story', '{}')) || {}; } catch { gelesen = {}; }
 
@@ -54,7 +74,7 @@ function szene(id, danach, { buehne = true, nochmal = false } = {}) {
 function szeneWeiter(sofort) {
   const Z = G.szene; if (!Z) return; const n = Z.z[Z.i]; if (!sofort && n && Z.zeig < n[1].length) { Z.zeig = n[1].length; return szeneText(); }
   if (++Z.i >= Z.z.length) return szeneEnde(); Z.t = 0; Z.zeig = RUHIG ? 999 : 0; const [wer_, text, b] = Z.z[Z.i], S = SPRECHER[wer_]; Z.bild = b || '';
-  $('szName').textContent = S ? S.name : ''; $('szName').style.color = S ? S.c : ''; $('szene').classList.toggle('erzaehlt', !S); const k = $('szKopf'), x = k.getContext('2d'); x.clearRect(0, 0, 52, 52); if (S) x.drawImage(kopf(wer_), 0, 0); $('szene').style.setProperty('--c', S ? S.c : '#5affea');
+  $('szName').textContent = S ? S.name : ''; $('szName').style.color = S ? S.c : ''; $('szene').classList.toggle('erzaehlt', !S); const k = $('szKopf'), x = k.getContext('2d'); x.clearRect(0, 0, 52, 52); if (S) x.drawImage(kopf(S.bild || wer_), 0, 0); $('szene').style.setProperty('--c', S ? S.c : '#5affea');
   $('szText').replaceChildren(el('span'), el('i', { textContent: text })); if (!sofort) Ton.spiel('blatt'); szeneText();
 }
 function szeneText() { const Z = G.szene, t = Z.z[Z.i][1], n = Math.floor(Z.zeig), [a, b] = $('szText').children; a.textContent = t.slice(0, n); b.textContent = t.slice(n); $('szene').classList.toggle('fertig', n >= t.length); }
@@ -68,13 +88,14 @@ $('szBox').onclick = () => szeneWeiter(); $('szAus').onclick = e => { e.stopProp
 
 /* ---------- Bühne und Bilder ---------- */
 function szeneMale() {
-  const Z = G.szene, M = SZBILD[Z.bild]; C.globalAlpha = 1; if (M) { const q = LEINWAND, x = q.getContext('2d'); M(x, Z.t, Z); zb(C, q, 0, 0); if (Z.bild === 'prisma' || Z.bild === 'weiss') { const r = zyk(BILDER.obsidian.idle, Z.an, 70); bild('obsidian', r, 118, 214, 1); } return; }
-  ebene(Z.level); welt(R(70 + Z.an * .06), 0); const wer_ = Z.z[Z.i][0], reihe = TEAM; reihe.forEach((k, i) => {
-    const dran_ = k === wer_, x = (Z.gegner ? 36 : 74) + i * (Z.gegner ? 58 : 83), vor = Z['v' + k] = (Z['v' + k] || 0) + ((dran_ ? 1 : 0) - (Z['v' + k] || 0)) * .15; schatten2(x, 192); bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1); if (wer_ && !dran_) bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1, .38 * (1 - vor), '#070d22');
+  const Z = G.szene, M = SZBILD[Z.bild]; C.globalAlpha = 1; if (M) { const q = LEINWAND, x = q.getContext('2d'); M(x, Z.t, Z); zb(C, q, 0, 0); if (Z.bild === 'prisma' || Z.bild === 'weiss') { const r = zyk(BILDER.obsidian.idle, Z.an, 70); bild('obsidian', r, 118, 214, 1); } if (Z.bild === 'acht') [...TEAM, ...Object.keys(VERB)].forEach((k, i) => { const x = 44 + i * 56, h = Z.z[Z.i][0] === k ? 5 : 0; schatten2(x, 208); bild(k, zyk(i % 3 ? BILDER[k].idle : BILDER[k].win, Z.an + i * 15, 58), x, 208 + h, i < 4 ? 1 : -1); }); return; }
+  ebene(Z.level); welt(R(70 + Z.an * .06), 0); const wer_ = Z.z[Z.i][0], gaeste = [].concat(Z.gegner || []), reihe = TEAM; reihe.forEach((k, i) => {
+    const dran_ = k === wer_, x = (gaeste.length ? 36 : 74) + i * (gaeste.length > 1 ? 50 : gaeste.length ? 58 : 83), vor = Z['v' + k] = (Z['v' + k] || 0) + ((dran_ ? 1 : 0) - (Z['v' + k] || 0)) * .15; schatten2(x, 192); bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1); if (wer_ && !dran_) bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1, .38 * (1 - vor), '#070d22');
   });
-  if (Z.gegner) { const g = Z.gegner, knie = Z.id.endsWith('_nach') && BILDER[g].knie, F = knie ? BILDER[g].knie.slice(2) : BILDER[g].idle, r = zyk(F, Z.an, 62); schatten2(414, 194); bild(g, r, 414, 194, -1); if (wer_ && wer_ !== g) bild(g, r, 414, 194, -1, .38, '#070d22'); }
+  gaeste.forEach((g, i) => { const S = blattVon(g), B = BILDER[S], knie = Z.id.endsWith('_nach') && B.knie, F = knie ? B.knie.slice(2) : B.idle, r = zyk(F, Z.an + i * 17, 62), x = 414 - (gaeste.length - 1 - i) * 56 + (gaeste.length > 1 ? 14 : 0); schatten2(x, 194); bild(S, r, x, 194, -1); if (g === 'spiegel') bild(S, r, x, 194, -1, .5, '#241a5a'); if (wer_ && wer_ !== g) bild(S, r, x, 194, -1, .38, '#070d22'); });
   if (V.n > 5) luft(0); else { licht(); blasen(); }
 }
+const blattVon = g => SPRECHER[g].bild || g;
 function schatten2(x, y) { C.fillStyle = '#03081a80'; for (let j = -3; j <= 3; j++) { const q = Math.round(26 * Math.sqrt(1 - j * j / 12)); C.fillRect(Math.round(x) - q, y + j, 2 * q, 1); } }
 const LEINWAND = document.createElement('canvas'); LEINWAND.width = W; LEINWAND.height = H; LEINWAND.hd = 1;
 const FARBEN = ['#ff5a5a', '#ffb03a', '#ffe65a', '#6ae08a', '#3fe0cf', '#5a9aff', '#b98aff', '#ff7ae0'];
@@ -93,6 +114,8 @@ const SZBILD = {
     nacht(x, t); if (t < 34) { const r = t % 4 < 2 ? 1 : -1; kristallBild(x, 240 + r * t / 14, 104, 34, 74, '#d8ecff'); x.strokeStyle = '#26305c'; x.lineWidth = 2; x.beginPath(); for (const L of [[[-6, -60], [6, -30], [-8, -4], [10, 24], [0, 60]], [[6, -30], [26, -22]], [[-8, -4], [-28, 10]], [[10, 24], [24, 34]]]) { const n = Math.ceil(L.length * Math.min(1, t / 26)); L.slice(0, n).forEach((p, i) => i ? x.lineTo(240 + p[0], 104 + p[1]) : x.moveTo(240 + p[0], 104 + p[1])); } x.stroke(); return; }
     const s = t - 34, e = 1 - Math.pow(.972, s); strahlen(x, 240, 104, t, 24, FARBEN, .3 * Math.max(.35, 1 - s / 160)); for (const q of SCHERBEN) kristallBild(x, 240 + cos(q.w) * q.v * 96 * e, 104 + sin(q.w) * q.v * 62 * e, q.b, q.h, q.c, q.w + s * q.d); if (s < 24) { x.globalAlpha = 1 - s / 24; x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } },
   splitter(x, t) { nacht(x, t, '#081028', '#14285a'); SCHERBEN.forEach((q, i) => { const y = (i * 61 + t * (.5 + q.v * .3)) % 330 - 40, px = (i * 137 + sin(t * .01 + i) * 14 + 500) % W; x.globalAlpha = .28; x.fillStyle = q.c; x.fillRect(px - 1.5, y - 60, 3, 56); x.globalAlpha = 1; kristallBild(x, px, y, q.b, q.h, q.c, sin(t * .02 + i) * .5); }); },
+  acht(x, t, Z) { // alle acht Ranger unter dem Kranz aus Splittern
+    nacht(x, t, '#1a1040', '#6a4ab0'); strahlen(x, 240, 96, Z.an, 24, FARBEN, .28); FARBEN.forEach((c, i) => { const a = i * PI / 4 + Z.an * .006; kristallBild(x, 240 + cos(a) * 74, 74 + sin(a) * 40, 9, 22, c, a + PI / 2); }); kristallBild(x, 240, 74, 15, 32, '#eaf4ff', sin(Z.an * .02) * .1); x.fillStyle = '#2e2560'; x.fillRect(0, 196, W, 74); x.fillStyle = '#8a7ad0'; x.fillRect(0, 196, W, 2); },
   prisma(x, t, Z) { prismaBild(x, Z.an, 0); }, weiss(x, t, Z) { prismaBild(x, Z.an, klemm(t / 150, 0, 1)); }
 };
 function prismaBild(x, t, k) { // k: 0 Licht wird in Farben gebrochen, 1 alle Farben laufen zurück ins Weiß
@@ -101,7 +124,7 @@ function prismaBild(x, t, k) { // k: 0 Licht wird in Farben gebrochen, 1 alle Fa
   const F = (p, c, a) => { x.globalAlpha = a; x.fillStyle = c; x.beginPath(); p.forEach((q, i) => i ? x.lineTo(px + q[0], py + q[1]) : x.moveTo(px + q[0], py + q[1])); x.fill(); x.globalAlpha = 1; }; F([[0, -78], [62, 62], [-62, 62]], '#bcd8ff', .34); F([[0, -78], [14, 40], [-62, 62]], '#ffffff', .3); F([[14, 40], [62, 62], [-62, 62]], '#6a5aa8', .5); F([[0, -78], [3, -72], [-56, 62], [-62, 62]], '#ffffff', .85); F([[0, -78], [62, 62], [57, 62], [-1, -70]], '#e0ecff', .7); F([[-62, 62], [62, 62], [60, 58], [-60, 58]], '#cfd8ff', .8);
   if (k > .1) { x.globalAlpha = k * (.22 + .06 * sin(t * .08)); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(px, py + 8, 40 + 60 * k, 0, 7); x.fill(); x.globalAlpha = 1; }
 }
-const szeneBilder = id => { const Z = SZENEN[id], B = LEVEL[Z.level].bild; return [...TEAM, B.himmel, B.fern, B.mitte, B.boden, 'teile', 'teile2', ...(LEVEL[Z.level].decke === 'decke9' ? ['decke9'] : LEVEL[Z.level].decke ? ['decke'] : []), ...(Z.gegner ? [Z.gegner] : [])]; };
+const szeneBilder = id => { const Z = SZENEN[id], B = LEVEL[Z.level].bild; return [...TEAM, B.himmel, B.fern, B.mitte, B.boden, 'teile', 'teile2', 'teile3', ...(LEVEL[Z.level].decke === 'decke9' ? ['decke9'] : LEVEL[Z.level].decke ? ['decke'] : []), ...[].concat(Z.gegner || []).map(blattVon)]; };
 function geschichte() { // alle schon gesehenen Szenen zum Nachlesen
   const L = Object.keys(SZENEN).filter(k => gelesen[k]); tafel(el('h2', { textContent: 'Geschichte' }), el('div', { className: 'row szenen' }, ...L.map(k => el('button', { className: 'sm', textContent: SZENEN[k].titel, onclick: () => mitBildern(szeneBilder(k), () => szene(k, geschichte, { nochmal: true })) }))), el('div', { className: 'row' }, knopf('Zum Titel', titel)));
 }
@@ -111,10 +134,11 @@ function geschichte() { // alle schon gesehenen Szenen zum Nachlesen
 Object.assign(ART, {
   rost: { name: 'ROST', art: 'Der Korrupte', ranger: 1, hp: 620, v: 1.5, nah: 84, weit: 110, wind: 27, hit: 8, rec: 44, dmg: 13, halt: 150, g: '#7af0d0', R: 104, dick: 18, wut: 'Ausverkauf!', zug: [['abc', 0, 130, 3], ['c', 0, 150, 2], ['kristalle', 120, 480, 3], ['saege', 110, 480, 3]] },
   gift: { name: 'GIFTGRÜN', art: 'Die Verruchte', ranger: 1, hp: 540, v: 2.5, nah: 62, weit: 86, wind: 17, hit: 7, rec: 34, dmg: 9, halt: 105, g: '#c8ff3a', R: 84, dick: 12, wut: 'Alle Farben für mich!', zug: [['ab', 0, 110, 3], ['abc', 0, 110, 2], ['stich', 90, 340, 4], ['sprung', 60, 300, 2], ['sicheln', 130, 480, 3]] },
-  blut: { name: 'BLUTROT', art: 'Der Schlimmste', ranger: 1, hp: 720, v: 2.1, nah: 96, weit: 128, wind: 23, hit: 8, rec: 36, dmg: 14, halt: 165, g: '#ff7a3a', R: 116, dick: 16, wut: 'Jetzt lernst du richtig!', zug: [['abc', 0, 150, 3], ['ab', 0, 150, 2], ['wirbel', 40, 260, 3], ['konter', 0, 200, 2], ['sprung', 100, 360, 2], ['feuer', 130, 480, 2]] }
+  blut: { name: 'BLUTROT', art: 'Der Schlimmste', ranger: 1, hp: 720, v: 2.1, nah: 96, weit: 128, wind: 23, hit: 8, rec: 36, dmg: 14, halt: 165, konter: 1, g: '#ff7a3a', R: 116, dick: 16, wut: 'Jetzt lernst du richtig!', zug: [['abc', 0, 150, 3], ['ab', 0, 150, 2], ['wirbel', 40, 260, 3], ['konter', 0, 200, 2], ['sprung', 100, 360, 2], ['feuer', 130, 480, 2]] }
 });
-function rangerKommt(e) { // landet in einer Lichtsäule; ab hier geht es nach einer Niederlage weiter
-  Object.assign(e, { x: G.lock[1] - 86, y: -70, st: 'auftritt', t: 0, da: true, vy: 3, boden: false, max: e.hp, halt: ART[e.k].halt, anim: 0, beute: 0, frei: 0 }); sichern(G.lock[0] + 60, G.welle); Ton.musik(e.k === 'blut' ? 'kampf2' : 'wkampf'); G.fx.push({ k: 'saeule', x: e.x, y: GY, c: ART[e.k].g, t: 0, T: 30 });
+const blatt = e => e.sheet || ART[e.k].sheet || (BILDER[e.k] ? e.k : 'ren'); // Bilderblatt eines Rangers
+function rangerKommt(e) { if (e.k === 'spiegel') { const n = G.spiegelN = (G.spiegelN || 0) + 1; e.sheet = n % 2 && TEAM.includes(TRUPP[0].held) ? TRUPP[0].held : wahl(TEAM.filter(k => k !== TRUPP[0].held)); } // landet in einer Lichtsäule; ab hier geht es nach einer Niederlage weiter
+  Object.assign(e, { x: G.lock[1] - 86, y: -70, st: 'auftritt', t: 0, da: true, vy: 3, boden: false, max: e.hp, halt: ART[e.k].halt, anim: 0, beute: 0, frei: 0 }); sichern(G.lock[0] + 60, G.welle); Ton.musik(e.k === 'obsidian' ? 'dunkel' : ART[e.k].konter ? 'kampf2' : V.bossmusik); G.fx.push({ k: 'saeule', x: e.x, y: GY, c: ART[e.k].g, t: 0, T: 30 });
 }
 function rangerTreffer(e, dmg, o, hx, hy, c) {
   const A = ART[e.k], r = sign(e.x - P.x) || P.f; if (e.st === 'auftritt' || e.st === 'weich') return false;
@@ -140,7 +164,7 @@ function rangerTick(e, A, d, ad, L, R) {
   if (wut && !e.rief && e.st !== 'auftritt') { e.rief = 1; sag(A.name + ':', A.wut); G.fx.push({ k: 'ring', x: e.x, y: e.y - 50, c: A.g, R: 120, t: 0, T: 22 }); wackel(6); Ton.spiel('kraft'); }
   if (e.st === 'auftritt') { falle(e); if (e.boden && !e.land) { e.land = 1; e.t = 0; wackel(9); Ton.spiel('wumms'); staub(e.x, e.y, 14); G.fx.push({ k: 'ring', x: e.x, y: e.y - 8, c: A.g, R: 90, t: 0, T: 18, flach: 1 }); } if (e.land && e.t === 16) szene(e.k + '_vor', () => { sag(A.name, A.art); e.t = 17; }, { buehne: false }); if (e.land && e.t > 40) { e.st = 'geht'; e.t = 0; e.warte = 20; } e.f = sign(d) || -1; return; }
   if (e.st === 'weh') { falle(e); e.x += e.vx; e.vx *= .86; if (e.t > e.T) { e.st = 'weich'; e.t = 0; e.df = -sign(d) || 1; } }
-  else if (e.st === 'weich') { falle(e); e.x += (e.df || 1) * 6.4 * (1 - e.t / 26); if (e.t % 4 === 0) G.fx.push({ k: 'geist', n: e.k, r: BILDER[e.k].dash[1], x: e.x, y: e.y, f: e.df || 1, c: A.g, t: 0, T: 12 }); if (e.t > 15) { e.st = 'geht'; e.t = 0; e.warte = e.warte > 0 ? Math.min(e.warte, 14) : 14; e.weich = 150; } }
+  else if (e.st === 'weich') { falle(e); e.x += (e.df || 1) * 6.4 * (1 - e.t / 26); if (e.t % 4 === 0) G.fx.push({ k: 'geist', n: blatt(e), r: BILDER[blatt(e)].dash[1], x: e.x, y: e.y, f: e.df || 1, c: A.g, t: 0, T: 12 }); if (e.t > 15) { e.st = 'geht'; e.t = 0; e.warte = e.warte > 0 ? Math.min(e.warte, 14) : 14; e.weich = 150; } }
   else if (e.st === 'geht') {
     e.f = sign(d) || 1; const z = P.st === 'ko' ? -e.f : ad > A.nah ? e.f : ad < A.nah - 40 ? -e.f * .7 : 0; e.vx += (z * A.v * (wut ? 1.15 : 1) - e.vx) * .18; e.x += e.vx; falle(e); e.warte--;
     if (e.k !== 'rost' && !e.weich && P.st === 'schlag' && P.t < 4 && ad < 120 && Math.random() < .4) { e.st = 'weich'; e.t = 0; e.df = -e.f; Ton.spiel('husch'); return; }
@@ -148,7 +172,7 @@ function rangerTick(e, A, d, ad, L, R) {
       if (/^[abc]+$/.test(z)) { e.st = 'holt'; e.n = z[0]; e.serie = z.slice(1); } else if (z === 'konter') { e.st = 'konter'; G.fx.push({ k: 'ring', x: e.x, y: e.y - 50, c: '#8ff0ff', R: 60, t: 0, T: 18 }); } else { e.st = 'holt'; e.n = z; } }
   } else if (e.st === 'konter') { falle(e); e.vx = 0; if (e.t > 70) { e.st = 'geht'; e.t = 0; e.warte = 10; } }
   else if (e.st === 'holt') {
-    e.vx *= .7; e.x += e.vx; falle(e); if (e.t < 6) e.f = sign(d) || 1; const lang = { kristalle: 30, saege: 34, stich: 30, sprung: 20, sicheln: 26, wirbel: 30, feuer: 34 }[e.n]; if (e.t < (lang || A.wind + (e.n === 'c' ? 8 : 0)) * eile) return; const n = e.n; e.t = 0; e.traf = 0; e.st = 'haut';
+    e.vx *= .7; e.x += e.vx; falle(e); if (e.t < 6) e.f = sign(d) || 1; const lang = { kristalle: 30, saege: 34, stich: 30, sprung: 20, sicheln: 26, wirbel: 30, feuer: 34, schritt: 24, splitterregen: 34, strahl: 26 }[e.n]; if (e.t < (lang || A.wind + (e.n === 'c' ? 8 : 0)) * eile) return; const n = e.n; e.t = 0; e.traf = 0; e.st = 'haut'; if (dunkelZug(e, A, d, wut, L, R)) return;
     if (n === 'a' || n === 'b' || n === 'c') { e.vx = e.f * klemm((ad - 50) / 10, 0, 6); Ton.spiel(e.k === 'rost' ? 'schwer' : 'schwung'); hieb(e, n, A.R, A.dick, A.g); if (n === 'c' && (e.k !== 'gift')) { wackel(5); Ton.spiel('wumms'); staub(W_, GY, 8); for (const f of e.k === 'rost' ? [1, -1] : [e.f]) G.shots.push({ k: 'welle', von: 'boese', x: e.x + f * 70, y: GY, vx: f * (wut ? 4 : 3.2), vy: 0, t: 0, T: 70, dmg: A.dmg - 3, c: A.g }); } }
     else if (n === 'kristalle') { const m = wut ? 5 : 3; for (let i = 0; i < m; i++) G.shots.push({ k: 'kristall', von: 'boese', kaputt: 1, x: W_, y: e.y - 84, vx: klemm(d / 50, -5.6, 5.6) + (i - (m - 1) / 2) * 1.15, vy: -5.4 - i % 2, t: 0, T: 170, dmg: 9, c: FARBEN[(i * 3 + e.anim) % 8] }); Ton.spiel('schuss'); }
     else if (n === 'saege') { G.shots.push({ k: 'saege', von: 'boese', x: W_, y: GY - 15, vx: e.f * 5.4, vy: 0, t: 0, T: 170, dmg: 12, L, R }); if (wut) G.shots.push({ k: 'saege', von: 'boese', x: W_, y: GY - 15, vx: e.f * 3.2, vy: 0, t: 0, T: 200, dmg: 12, L, R }); Ton.spiel('schwer'); }
@@ -160,8 +184,8 @@ function rangerTick(e, A, d, ad, L, R) {
   } else if (e.st === 'haut') {
     const n = e.n; if (n !== 'sprung') falle(e);
     if (n === 'a' || n === 'b' || n === 'c') { e.x += e.vx; e.vx *= .84; if (e.t < A.hit && !e.traf) e.traf = rangerHieb(e, A, A.dmg + (n === 'c' ? 4 : 0)); if (e.t > A.hit + 5) { if (e.serie) { e.n = e.serie[0]; e.serie = e.serie.slice(1); e.st = 'holt'; e.t = 0; e.eile = .6; } else rangerRuht(e, 1); } }
-    else if (n === 'stich') { e.x += e.vx; e.vx *= .95; if (e.t % 2) G.fx.push({ k: 'geist', n: e.k, r: BILDER[e.k].a[9], x: e.x, y: e.y, f: e.f, c: A.g, t: 0, T: 12 }); if (!e.traf) e.traf = rangerHieb(e, A, A.dmg + 2, 60, 40); if (e.t > 22) { if (wut && !e.zwei) { e.zwei = 1; e.st = 'holt'; e.t = 8; e.f = sign(d) || 1; Ton.spiel('warn'); } else { e.zwei = 0; rangerRuht(e, 1.1); } } }
-    else if (n === 'sprung') { falle(e); e.x += e.vx; if (e.t === 14) hieb(e, 'l', A.R, A.dick, A.g); if (e.vy > 0 && !e.traf) e.traf = rangerHieb(e, A, A.dmg + 2, 74, 40); if (e.boden && e.t > 4) { wackel(5); Ton.spiel('wumms'); staub(e.x, e.y, 9); if (e.k === 'blut' || wut) for (const f of [1, -1]) G.shots.push({ k: 'welle', von: 'boese', x: e.x + f * 26, y: GY, vx: f * 3.6, vy: 0, t: 0, T: 50, dmg: 9, c: A.g }); rangerRuht(e, 1); } }
+    else if (n === 'stich') { e.x += e.vx; e.vx *= .95; if (e.t % 2) G.fx.push({ k: 'geist', n: blatt(e), r: BILDER[blatt(e)].a[9], x: e.x, y: e.y, f: e.f, c: A.g, t: 0, T: 12 }); if (!e.traf) e.traf = rangerHieb(e, A, A.dmg + 2, 60, 40); if (e.t > 22) { if (wut && !e.zwei) { e.zwei = 1; e.st = 'holt'; e.t = 8; e.f = sign(d) || 1; Ton.spiel('warn'); } else { e.zwei = 0; rangerRuht(e, 1.1); } } }
+    else if (n === 'sprung') { falle(e); e.x += e.vx; if (e.t === 14) hieb(e, 'l', A.R, A.dick, A.g); if (e.vy > 0 && !e.traf) e.traf = rangerHieb(e, A, A.dmg + 2, 74, 40); if (e.boden && e.t > 4) { wackel(5); Ton.spiel('wumms'); staub(e.x, e.y, 9); if (ART[e.k].konter || wut) for (const f of [1, -1]) G.shots.push({ k: 'welle', von: 'boese', x: e.x + f * 26, y: GY, vx: f * 3.6, vy: 0, t: 0, T: 50, dmg: 9, c: A.g }); rangerRuht(e, 1); } }
     else if (n === 'wirbel') { e.vx += (sign(d) * (wut ? 3.6 : 2.8) - e.vx) * .07; e.x += e.vx; if (e.t % 7 === 1) { G.fx.push({ k: 'spur', e, dx: 0, dy: -62, R: 104, a0: 0, a1: 330, sy: .34, th: 16, col: A.g, f: e.t % 14 < 7 ? 1 : -1, t: 0, T: 9 }); Ton.spiel('schwung'); } if (ad < 96 && P.y > e.y - 84 && P.y - 90 < e.y) aua(A.dmg - 3, e.x, 4); if (e.t > 78) rangerRuht(e, 1.7); }
     else if (e.t > 16) rangerRuht(e, .7);
   } else if (e.st === 'ruht') { e.vx *= .8; e.x += e.vx; falle(e); if (e.t > e.T) { e.st = 'geht'; e.t = 0; e.warte = rnd(14, 44) * (wut ? .6 : 1); } }
@@ -171,7 +195,7 @@ function rangerRuht(e, m) { e.st = 'ruht'; e.t = 0; e.T = ART[e.k].rec * m; e.ei
 for (const k of ['rost', 'gift', 'blut']) EIGEN[k] = rangerTick;
 const ZUGBILD = { kristalle: 'b', saege: 'a', stich: 'a', sicheln: 'c', wirbel: 'a', feuer: 'c' };
 function rangerBild(e) {
-  const B = BILDER[e.k], A = ART[e.k], n = B[e.n] ? e.n : ZUGBILD[e.n] || 'a'; if (e.st === 'tot') return e.t < 10 ? B.hurt[0] : e.t < 20 ? B.knie[Math.floor((e.t - 10) / 5)] : zyk(B.knie.slice(2), e.anim, 70);
+  const Q = BILDER[blatt(e)], B = Q.knie ? Q : { ...Q, knie: [Q.ko[0], Q.hurt[1], Q.hurt[2], Q.hurt[2]] }, A = ART[e.k], n = B[e.n] ? e.n : ZUGBILD[e.n] || 'a'; if (e.st === 'tot') return e.t < 10 ? B.hurt[0] : e.t < 20 ? B.knie[Math.floor((e.t - 10) / 5)] : zyk(B.knie.slice(2), e.anim, 70);
   if (e.st === 'auftritt') return e.land ? e.t < 14 ? B.knie[1] : zyk(B.idle, e.anim, 62) : B.luft[5]; if (e.st === 'weh') return e.t < 9 ? hin(B.hurt, e.t, 9) : zyk(B.knie.slice(2), e.anim, 60); if (e.st === 'weich') return B.dash[1 + (e.t >> 2) % 2]; if (e.st === 'konter') return SF(B.b, -.35);
   if (e.n === 'sprung' && (e.st === 'holt' || e.st === 'haut')) return e.st === 'holt' ? B.knie[0] : e.t < 12 ? B.luft[Math.min(3, e.t >> 2)] : SF(B.l, Math.min(2, (e.t - 12) * .4));
   if (e.st === 'holt') return SF(B[n], Math.min(0, -1 + e.t / (A.wind * .5 * (e.eile || 1)))); if (e.st === 'haut') return e.n === 'wirbel' ? B.a[4 + (e.t >> 1) % 8] : SF(B[n], Math.min(2, e.t * .6)); if (e.st === 'ruht') return e.n === 'sprung' ? e.t < 16 ? B.knie[1] : zyk(B.idle, e.anim, 54) : SF(B[n], 2 + klemm((e.t - 6) / Math.max(8, e.T - 12), 0, 1) * 2);
