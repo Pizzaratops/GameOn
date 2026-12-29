@@ -1,7 +1,7 @@
 """Region 2, Glutwüste: fünf Kolox, Solkaron, der Riese Dürrmahr, Gegner, Bauteile und Hintergründe."""
 from px3 import *
 from PIL import ImageDraw
-from kolox import K,MATS,RIESE,limb,lines,neu
+from kolox import K,MATS,RIESE,wirbel,limb,lines,neu
 import kulisse
 pi=np.pi
 def boese(m,um,dorn):
@@ -115,7 +115,7 @@ def guertel(lauf=0,hieb=0,neig=0,rolle=None,befallen=False):
     m.pop(); return m
 def solkaron(**p):
     """Giga-Kolox der Glutwüste: Gürteltier Beine, Skorpion Rumpf und Schwanz, Kobra rechts, Käfer links, Geier Kopf und Schwingen"""
-    p={**RIESE,**p}; m=K(); m.push((0,0,0),rz(p['roll']-.03)); st=p.get('stich',0)
+    p={**RIESE,**p}; m=K(); m.push(*wirbel(p,.03)); st=p.get('stich',0)
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*17); B,R=limb(m,A,(a,o*1.2,42,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s)); m.push(A,R); m.cap((0,0,0),(0,-38,0),10,9,'k'); m.ell((2,-15,0),(14,19,14),'i',pat=lines(1,7,1.4),mat2='i2'); m.box((14.6,-15,0),(1.6,7,2),'gi',r=.6); m.pop()
         m.push(B,R2); m.ell((4,0,0),(11,11,11),'i2'); m.ell((13,1,0),(3,5,3.6),'gi'); m.cap((0,-10,0),(0,-36,0),12.5,16,'i',pat=lines(1,7,1.4),mat2='i2'); m.box((14.6,-24,0),(2.4,9,2),'gi',r=.8); [m.cap((-10,-14-k*9,0),(-20,-10-k*9,0),3,.5,'m') for k in(0,1,2)]; m.pop(); m.push(E); m.poly([(-19,2),(4,7),(26,-4),(30,-13),(-21,-13)],0,15,'i2',bev=7); [m.cap((24,-8,z),(37,-13,z),3.6,.6,'w') for z in(-11,0,11)]; m.pop()
@@ -144,7 +144,7 @@ def solkaron(**p):
 DM={**MATS,'s':('#c89a5c',.3),'s2':('#7a5236',.25),'s3':('#4a3028',.2),'b':('#e4d8b8',.5),'x':('#2c2436',1.),'x2':('#1a1424',.8),'g':('#ffa020',-1),'g2':('#ff4a3a',-1),'z':('#f4ead0',1.)}
 def duerr(**p):
     """Dürrmahr, Riese der Fahlen Dürre: geborstener Sandstein, Wurmmaul statt Kopf, Klinge aus Obsidian, Felsfaust"""
-    p={**RIESE,**p}; m=K(); m.mats=dict(DM); m.names=list(DM); m.push((0,0,0),rz(p['roll']-.02)); riss=lambda q:np.abs(np.sin(q[...,1]*.24+np.sin(q[...,0]*.3+q[...,2]*.2)*1.4))<.09
+    p={**RIESE,**p}; m=K(); m.mats=dict(DM); m.names=list(DM); m.push(*wirbel(p,.02)); riss=lambda q:np.abs(np.sin(q[...,1]*.24+np.sin(q[...,0]*.3+q[...,2]*.2)*1.4))<.09
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*18); B,R=limb(m,A,(a,o,40,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
         m.push(A,R); m.box((0,-6,0),(13,12,13),'s2',r=4); m.box((1,-24,0),(11.6,9,12),'s',r=3,pat=riss,mat2='g'); m.pop()

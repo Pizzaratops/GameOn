@@ -1,6 +1,6 @@
 """Region 3, das Prisma: fünf Kolox, Giga-Kolox Luminar, der Riese Umbragor, Gegner, Bauteile und Hintergründe."""
 from px3 import *
-from kolox import K,MATS,RIESE,limb,lines,neu
+from kolox import K,MATS,RIESE,wirbel,limb,lines,neu
 from wueste import WM,bein
 import kulisse
 pi=np.pi
@@ -97,7 +97,7 @@ def eule(schlag=0,tilt=.05,klaue=0,befallen=False):
     m.poly([(14,1),(24,-3),(22,-11),(14,-8)],0,3.4,'m',bev=2.6); m.poly([(4,16),(10,12),(16,6),(10,18),(2,24)],0,3,'gi',bev=2); m.pop(); m.pop(); return m
 def luminar(**p):
     """Giga-Kolox des Prismas: Bär Beine, Hirsch Rumpf, Chamäleon rechts, Eule links und Kopf, Libelle Schwingen"""
-    p={**RIESE,**p}; m=K3(); m.push((0,0,0),rz(p['roll']-.03))
+    p={**RIESE,**p}; m=K3(); m.push(*wirbel(p,.03))
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*17); B,R=limb(m,A,(a,o*1.1,42,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s)); m.push(A,R); m.cap((0,0,0),(0,-38,0),10,9,'k'); m.ell((1,-15,0),(14,19,14),'o'); m.push((13,-14,0),ry(pi/2)); m.poly([(-7,10),(7,10),(5,-12),(-5,-12)],0,3,'o2',bev=3); m.poly([(-2,6),(2,6),(0,-8)],2.6,1.6,'go',bev=1); m.pop(); m.pop()
         m.push(B,R2); m.ell((3,0,0),(11,11,11),'o2'); scherbe(m,(10,-2,0),20,5,-.35,0,'q','go'); m.cap((0,-9,0),(0,-36,0),12.4,16,'o',pat=lines(1,8,1.3),mat2='o2'); m.box((14,-22,0),(2.4,10,4),'m',r=1.4); m.box((16,-22,0),(1.4,7,1.6),'go',r=.7); m.pop(); m.push(E); m.poly([(-19,3),(4,8),(24,-3),(28,-13),(-21,-13)],0,15,'o',bev=7); m.box((-2,3,0),(10,4,12),'o2',r=3); [m.cap((23,-6,z),(39,-12,z),4,.5,'w') for z in(-11,0,11)]; m.pop()
@@ -122,7 +122,7 @@ def luminar(**p):
     m.pop(); m.pop(); return m
 def umbragor(**p):
     """Umbragor, der Riese ohne Licht: schwarzes Glas um einen leeren weißen Kern"""
-    p={**RIESE,**p}; m=K(); m.mats={'x':('#33294f',1.4),'x2':('#1c1630',1.2),'x3':('#0f0c1c',.8),'v':('#5a4a8a',1.3),'g':('#f4f0ff',-1),'g2':('#b06aff',-1),'w':('#e2ebf7',1.3)}; m.names=list(m.mats); m.push((0,0,0),rz(p['roll']-.02)); ad=lambda q:np.abs(np.sin(q[...,1]*.13+q[...,0]*.09)+np.sin(q[...,2]*.16-q[...,1]*.05)*.6)<.055
+    p={**RIESE,**p}; m=K(); m.mats={'x':('#33294f',1.4),'x2':('#1c1630',1.2),'x3':('#0f0c1c',.8),'v':('#5a4a8a',1.3),'g':('#f4f0ff',-1),'g2':('#b06aff',-1),'w':('#e2ebf7',1.3)}; m.names=list(m.mats); m.push(*wirbel(p,.02)); ad=lambda q:np.abs(np.sin(q[...,1]*.13+q[...,0]*.09)+np.sin(q[...,2]*.16-q[...,1]*.05)*.6)<.055
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*17); B,R=limb(m,A,(a,o,42,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
         m.push(A,R); m.ell((0,-4,0),(12,12,12),'x3'); m.poly([(-13,4),(12,6),(15,-14),(8,-38),(-7,-38),(-13,-18)],0,12,'x',bev=8,pat=ad,mat2='g2'); m.pop()
