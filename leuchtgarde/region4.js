@@ -93,7 +93,7 @@ function amtLuft(cam) { // lose Blätter segeln durch den Schacht
 /* ---------- Der Flur, der nicht aufhört ---------- */
 const FLUR = ['', 'Hier waren wir doch gerade.', 'Zimmer 16. Schon wieder.', 'Kein Ende in Sicht. Vielleicht ist das der Sinn.', 'Auf der Bank liegt jetzt ein Hut mehr.', 'Im Amt kommt voran, wer umkehrt.'];
 function flurTick() {
-  if (V.n === 16 && !G.archiv && !G.lock && G.kampf === 2 && P.x > 4440) { G.archiv = 1; szene('archiv', () => {}, { buehne: false }); return; }
+  if (V.szene && !G.archiv && !G.lock && G.kampf === V.szene[0] && P.x > V.szene[1]) { G.archiv = 1; szene(V.szene[2], () => {}, { buehne: false }); return; }
   if (!V.schleife || G.flur === -1 || G.lock) return; const [b, p] = V.schleife, F = TRUPP.filter(q => !q.raus), x = Math.max(...F.map(q => q.x)); G.flur ||= 0;
   if (x < b - p - 400 || x > b + 300) { G.flurX = 0; return; } G.flurX = Math.max(G.flurX || 0, x);
   if (G.flur > 0 && G.flurX - x > 130) { G.flur = -1; G.blitz = 10; Ton.spiel('wandel'); Ton.spiel('gut'); return sag('Der Flur gibt nach', 'Wer umkehrt, kommt voran'); }
@@ -152,7 +152,7 @@ Object.assign(SZENEN, {
     ['ren', 'Hier an der Wand. Sechzehn Kolox im Kreis, und in der Mitte die Tür. Das ist kein Wappen. Das ist ein Schloss.', 'schloss'], ['mika', 'Und wir haben jeden Riegel einzeln herausgezogen.', 'schloss'], ['bero', 'Und jedes Mal gejubelt.', 'schloss'],
     ['obsidian', 'Ich habe sie nicht gequält. Ich habe sie festgehalten. Trübe Splitter halten besser.'], ['kaya', 'Was ist dahinter?'], ['obsidian', 'Denk an den Urkristall. Alle Scherben flogen nach außen.', 'bruch'], ['ren', 'Dann hat ihn niemand zerschlagen. Er wurde von innen aufgebrochen.', 'bruch'],
     ['', 'In der letzten Schublade liegt ein Foto. Neun Ranger, Arm in Arm. Ein Gesicht ist sauber herausgeschnitten.', 'foto'], ['bero', 'Der neunte Teller.', 'foto'], ['kaya', 'Und wer hat das alles geschrieben? Der Brief, die Akten. Es ist immer dieselbe Schrift.', 'foto'],
-    ['suri', 'Kaya.', 'foto'], ['suri', 'Das ist meine.', 'foto'], ['', 'Hinter der Tür klopft jemand. Dreimal. Höflich.', 'klopfen'], ['', 'Fortsetzung folgt', 'klopfen']] }
+    ['suri', 'Kaya.', 'foto'], ['suri', 'Das ist meine.', 'foto'], ['', 'Hinter der Tür klopft jemand. Dreimal. Höflich.', 'klopfen']] }
 });
 const raum = (x, a, b, boden) => { const g = x.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = boden; x.fillRect(0, 196, W, 74); };
 function tuerBild(x, cx, y, z, spalt = 0, t = 0) { // eine einzelne Tür; spalt: Licht unter und neben dem Blatt
