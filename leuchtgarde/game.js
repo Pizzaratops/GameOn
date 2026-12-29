@@ -628,7 +628,7 @@ function tick() {
   if (!lupeRuht()) for (const p of G.plat) if (p.m) { const v = sin(G.zeit * .018) * p.m; if (p.hoch) p.y = p.y0 + v; else { p.dx = p.x0 + v - p.x; p.x = p.x0 + v; } }
   fuerAlle(heldTick); if (G.menu || G.cut) return; const ruht = lupeRuht(); if (G.lupe > 0) { G.lupe--; G.lupeN = ruht ? G.lupeN + 1 : 0; }
   if (ruht) { const F = G.shots; G.shots = F.filter(s => s.von === 'gut'); geschosse(); G.shots = [...F.filter(s => s.von !== 'gut'), ...G.shots]; return kamera(); } // Zeitlupe: nur jeder dritte Schritt zählt für die anderen
-  gefahrTick(); flurTick(); rohrTick(); if (G.szene || G.cut) return; kampfTick(); kristallTick(); for (const e of G.foes) { naechster(e.x); gegnerTick(e); } G.foes = G.foes.filter(e => !(e.st === 'tot' && (e.t > 74 || e.weg)) && !(e.los && e.x < G.camx - 200)); if (G.boss) { naechster(G.boss.x); bossTick(); if (G.boss) bossPose(G.boss); } if (!G.cut) geschosse(); kamera();
+  gefahrTick(); flurTick(); rohrTick(); ZIMMER[V.n]?.tick?.(); if (G.szene || G.cut) return; kampfTick(); kristallTick(); for (const e of G.foes) { naechster(e.x); gegnerTick(e); } G.foes = G.foes.filter(e => !(e.st === 'tot' && (e.t > 74 || e.weg)) && !(e.los && e.x < G.camx - 200)); if (G.boss) { naechster(G.boss.x); bossTick(); if (G.boss) bossPose(G.boss); } if (!G.cut) geschosse(); kamera();
 }
 function kamera() {
   const T = TRUPP.filter(p => !p.raus), a = G.lock ? G.lock[0] : 0, b = (G.lock ? G.lock[1] : LEN) - W, m = f => T.reduce((q, p) => q + f(p), 0) / T.length;
@@ -664,8 +664,8 @@ function welt(cx, cy) {
     const l = Math.max(a, Math.floor(cx) - 1), r = Math.min(b, cx + W + 1); if (r <= l) continue; C.save(); C.beginPath(); C.rect(Math.round(l), GY - 12, Math.round(r - l), 190); C.clip(); for (let x = Math.floor(l / 480) * 480; x < r; x += 480) { zb(C, IMG[I.boden], x, GY - 9); C.fillStyle = F.sockel; C.fillRect(x, GY + 42, 480, 60); } C.restore();
     C.fillStyle = F.kante; for (const [k, s] of [[a, 1], [b, -1]]) for (let j = 0; j < 8; j++) { const w = 3 + (j * 7) % 5; C.fillRect(s > 0 ? k : k - w, GY + 2 + j * 7, w, 7); }
   }
-  for (const p of G.plat || []) if (im(p.x) && p.licht) teil(p.k, p.x, p.y + 4, 1, p.weg ? .13 : p.zeit > 134 && p.zeit % 10 < 5 ? .45 : 1); else if (im(p.x) && !p.weg) teil(p.k, p.x + (p.last && p.last % 4 < 2 ? 1 : 0), p.y + 4);
-  rohrBild(cx); gefahrBild(cx); if (V.decke) for (let x = Math.floor(cx / 480) * 480; x < cx + W; x += 480) zb(C, IMG[V.decke === true ? 'decke' : V.decke], x, -42);
+  for (const p of G.plat || []) if (im(p.x) && p.licht) teil(p.k, p.x, p.y + 4, 1, p.weg ? .13 : p.zeit > 134 && p.zeit % 10 < 5 ? .45 : 1); else if (p.wort) im(p.x) && wortBild(p); else if (im(p.x) && !p.weg) teil(p.k, p.x + (p.last && p.last % 4 < 2 ? 1 : 0), p.y + 4);
+  rohrBild(cx); ZIMMER[V.n]?.welt?.(cx); gefahrBild(cx); if (V.decke) for (let x = Math.floor(cx / 480) * 480; x < cx + W; x += 480) zb(C, IMG[V.decke === true ? 'decke' : V.decke], x, -42);
   for (const q of G.feder || []) if (im(q.x)) teil(V.n > 15 ? (q.t > 0 ? 'papierfeder2' : 'papierfeder') : V.n > 10 ? (q.t > 0 ? 'kristallfeder' : 'kristallfeder2') : V.n > 5 ? (q.t > 0 ? 'trommel2' : 'trommel') : q.t > 0 ? 'muschel2' : 'muschel', q.x, GY + 3);
   C.restore();
 }
@@ -743,7 +743,7 @@ function male() {
   C.save(); C.translate(-cx, -cy);
   for (const d of G.dinge) if (!d.weg && abs(d.x - cx - 240) < 280) { schatten(d.x, d.y, 10); teil(d.k, d.x, d.y + 1); }
   const B = G.boss;
-  if (V.n === 16) flurBild(); if (B && V.n === 16) amtHinten(B); if (B && V.n === 17) postArena(B);
+  if (V.n === 16) flurBild(); if (B && V.n === 16) amtHinten(B); if (B && V.n === 17) postArena(B); ZIMMER[V.n]?.hinten?.(B);
   if (B) {
     if (B.warn === 1) warnung(BOSSX, B.wy ?? 160, W, B.wh ?? 56); if (B.strom) for (let i = 0; i < 40; i++) { C.fillStyle = i % 3 ? '#ff7aa8' : '#ffffff'; C.fillRect(BOSSX + i * 12, GY - Math.round(rnd(2, 20)), 3, 14); C.fillRect(BOSSX + i * 12, GY - 4, 12, 2); } if (B.warn === 2) warnung(B.f > 0 ? B.x + 60 : B.x - 210, 150, 150, 60); if (B.warn === 3) warnung(B.ziel - 44, 60, 88, GY - 60);
     const r = bossBild(B), n = V.boss; if (B.unten) C.globalAlpha = 0; if (!B.tarn) schatten(B.x, Math.min(B.y + 40, GY), 78); if (!B.unten) bild(n, r, B.x, B.y, B.f, B.tarn ? 1 - B.tarn * .94 : 1); else if (B.st === 'tarnung') bild(n, r, B.x + sin(G.t * .4) * 2, B.y, B.f, .07 + .05 * sin(G.t * .21), '#dfe0ff'); C.globalAlpha = 1; if (B.unten); else if (B.weiss > 0) bild(n, r, B.x, B.y, B.f, .75, '#ffffff'); else if ((B.warn || B.lad || B.zielen) && Math.floor(G.t / 4) % 2) bild(n, r, B.x, B.y, B.f, .4, '#ff3a5a');
@@ -772,7 +772,7 @@ function male() {
   if (G.lupe > 0) { const a = Math.min(1, G.lupe / 20); C.globalAlpha = .2 * a; C.fillStyle = '#4a8aff'; C.fillRect(0, 0, W, H); C.globalAlpha = .5 * a; C.fillStyle = '#8ff0ff'; C.fillRect(0, 0, W, 2); C.fillRect(0, H - 2, W, 2); C.globalAlpha = 1; }
   if (G.blitz > 0) { C.globalAlpha = RUHIG ? .2 : G.blitz / 26; C.fillStyle = '#ffffff'; C.fillRect(0, 0, W, H); C.globalAlpha = 1; }
   const f = G.fx.find(f => f.k === 'ruf'); if (f) { $('serie').textContent = f.txt; $('serie').style.color = f.c; G.ruf = 1; } else if (G.ruf) { G.ruf = 0; $('serie').style.color = ''; $('serie').dataset.k = 'x'; serieZeig(); }
-  if (G.cut?.k !== 'wandel' && !G.szene) anzeige();
+  if (G.cut?.k !== 'wandel' && !G.szene) { ZIMMER[V.n]?.vorn?.(cx, cy); anzeige(); }
 }
 function wandel() { // Verwandlung: weiße Umrisse, das Licht wandert hoch und legt die Rüstung frei
   const t = G.cut.t, wer_ = TEAM.includes(G.held) ? TEAM : [...TEAM.slice(0, 4), G.held]; wer_.forEach((k, i) => {

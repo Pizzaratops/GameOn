@@ -1,5 +1,6 @@
 /* Light Force – Region 4, das Amt für verlorenes Licht: Gegner, Gefahren, der endlose Flur, die Prüfstelle, Falenor und die Szenen */
 'use strict';
+const ZIMMER = {}; // je Level eigene Regeln: tick, welt (hinter den Figuren), hinten (hinter dem Kolox), vorn (über allem)
 const T4 = BILDER.tiere4;
 Object.assign(ART, { // tier 4: Bild aus tiere4.png
   schreiber: { name: 'Schreiber', hp: 62, v: 1.7, dmg: 11, h: 58, tier: 4 },

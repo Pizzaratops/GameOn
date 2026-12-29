@@ -1,9 +1,10 @@
 """Region 4, das Amt: Falenor und seine Nachfolger als Mechs. Bauplan und Verwandlung wie in mechs.py."""
 from mechs3 import *
 import mechs
-MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1)})
+MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1),'nap':('#ffc4ee',.3),'tin':('#12142c',1.5)})
 mechs.TIER.update({'motte':dict(SEHNE,roll=-1.4,lean=0,lg=[(.3,.1,-.3),(.45,.1,-.2)],R=(1.2,.3,1.5,.1),L=(1.,.3,1.3,.1)),
- 'laeufer':dict(SEHNE,roll=-1.5,lean=0,lg=[(-.04,-.16,.05),(.04,-.16,.05)],R=(1.4,.3,1.8,.1),L=(1.2,.3,1.6,.1))})
+ 'laeufer':dict(SEHNE,roll=-1.5,lean=0,lg=[(-.04,-.16,.05),(.04,-.16,.05)],R=(1.4,.3,1.8,.1),L=(1.2,.3,1.6,.1)),
+ 'krake':dict(SEHNE,roll=-.5,lean=0,lg=[(1.55,.75,1.8),(-.55,.75,-.7)],R=(1.1,.7,1.5,.4),L=(1.3,.8,1.7,.5))})
 def loch(cx=0,cy=0,z=1.): # Schlüsselloch als Muster
     return lambda q:(np.hypot(q[...,0]-cx,q[...,1]-cy-3*z)<5.2*z)|((np.abs(q[...,0]-cx)<2.2*z+(cy+3*z-q[...,1])*.22)&(q[...,1]<cy+3*z)&(q[...,1]>cy-11*z))
 def achse(y,x=(.8,-.3,0)): # Rahmen mit der Spitze in Richtung y
@@ -75,4 +76,38 @@ class Skolendor:
         for n in range(8):
             g=.05*n*q; L=11.5; r=(8.6-n*.55)*(1-q)+(7.6-n*.62)*q; m.push((X,Y,0),rz(g)); m.poly([(0,-r),(-2,0),(0,r),(L-2,r*.9),(L+3,0),(L-2,-r*.9)],0,r*(1-q)+2.8*q,'t' if n%2==0 else 't2',bev=3); [m.poly([(1,sg*r*.8),(6,sg*(r+7*q+2)),(L-2,sg*r*.8)],0,1.6,'w' if q>.5 else 'ms',bev=1.4) for sg in(1,-1)]; m.ell((L-1,0,0),(2.2,2.2,r*(1-q)+3.2*q),'gt'); m.pop(); X+=np.cos(g)*L; Y+=np.sin(g)*L
         m.push((X,Y,0),rz(.4*q)); m.poly([(0,-4),(-1,0),(0,4),(8,5),(27,0),(8,-5)],0,2.6,'w',bev=3,pat=lambda p:np.abs(p[...,1])<.8,mat2='gt'); m.pop(); m.pop()
-TEILE.update(motte=Falenor,laeufer=Skolendor)
+class Tintaron:
+    """Krake: der Mantel wird zum Rückentank, vier Fangarme greifen über die Schultern, zwei Federn verbinden sich zur Federlanze"""
+    masse=(14,37,41); kopfhoehe=69; schulter=36
+    fleck=staticmethod(lambda q:(np.sin(q[...,0]*.5+1)*np.sin(q[...,1]*.42)*np.sin(q[...,2]*.5+.6))>.4)
+    def ober(m,s,w): m.cap((0,0,0),(0,-35,0),8,7.4,'k'); m.ell((1,-15,0),(11,16,11),'p',pat=Tintaron.fleck,mat2='gp'); [m.ell((10.4-abs(n)*.8,-15+n*7,0),(2.4,2.8,3.4),'nap') for n in(-1,0,1)]; m.ell((0,-30,0),(9.4,4.4,9.4),'p2')
+    def unter(m,s,w):
+        knie(m,'p','gp'); m.cap((0,-4,0),(0,-36,0),7,6.4,'dm'); m.cap((0,-10,0),(0,-33,0),9.6,11.4,'p',pat=lines(1,8,1.4),mat2='p2'); [m.ell((9.6+n*.5,-13-n*7,0),(2.6,2.6,3.4),'nap') for n in range(3)]
+        q=v(-7,-10,s*4)
+        for n in range(6): e=q+v(-3.4+n*1.5,-4.6+n*.5,s*.8)*(1-.04*n); m.cap(tuple(q),tuple(e),4.2-n*.55,3.7-n*.55,'p2' if n%2 else 'p'); q=e
+    def fuss(m,s,w): m.box((0,-3,0),(7,7,7),'p2',r=3); m.poly([(-14,0),(-3,6),(13,-2),(24,-12),(-14,-12)],0,7.4,'p',bev=5); [(m.cap((10,-8,z),(22,-11,z*1.5),4,2.6,'p'),m.cap((22,-11,z*1.5),(28,-6,z*1.7),2.6,.9,'p2')) for z in(-5,5)]
+    def huefte(m,w): schurz(m,'p','p2','gp',17)
+    def rumpf(m,w):
+        m.ell((0,33,0),(18,21,26),'p'); m.push((10,37,0),vorn); m.poly([(-27,12),(-13,18),(0,13),(13,18),(27,12),(21,-8),(0,-25),(-21,-8)],0,9,'p',bev=8); m.poly([(-13,8),(13,8),(10,-6),(0,-16),(-10,-6)],7,3,'p2',bev=3); m.ell((0,-1,9),(8,8.6,5),'ms'); m.ell((0,-1,12),(6,6.6,4),'tin'); m.ell((-1.6,1.6,15),(1.6,1.6,1.2),'w'); m.pop() # Tintenfass in der Brust
+        [m.ell((17-n*1.4,16-n*5,0),(4,2.6,9-n),'nap') for n in range(2)]
+        A=lage(m,(-6,44,0),rz(.2)); B=lage(m,(-15,40,0),rz(.42)); auf(m,A,B,fenster(w,.25,.9)); k=1-.34*fenster(w,.25,.9); m.ell((0,17*k,0),(23*k,33*k,22*k),'p',pat=Tintaron.fleck,mat2='gp'); m.ell((2,-3,0),(18*k,13*k,18*k),'p2'); [m.cap((-6*k,20*k,s*19*k),(-20*k,4*k,s*15*k),3.4,2,'ms') for s in(1,-1)]; m.pop()
+        q=fenster(w,.2,.95)
+        for s in(1,-1): # vier Fangarme
+            for j in range(2):
+                P=v(-9,(52,26)[j],s*(12,13)[j]); g=unit(v(misch(.5-j*1.1,-.25-j*.1,q),0,s)); a=misch(-1.1-j*.1,(1.15,-.35)[j],q); r=5.6-j*.5; u=v(0,1,0)
+                for n in range(9):
+                    d=unit(g*float(np.cos(a))+u*float(np.sin(a))+v(1,0,0)*q*(.12*n-.35)*(1-j*.3)); e=P+d*(7.4-j*.6); z=1-(n+1)/9.4; m.cap(tuple(P),tuple(e),r*(1-n/9.4)**.8+.8,r*z**.8+.8,'p' if n%3 else 'p2'); n%2 and m.ell(tuple(e+v(1.4+z*2,0,0)),(1.3+z,)*3,'nap'); P=e; a+=misch(.12+.03*n,((-.3 if n>2 else -.04),(.36 if n>2 else .06))[j],q)
+        [m.nozzle((-20,22,s*8),5.2,'gp',(-.8,-.6,0)) for s in(1,-1)]
+    def kopf(m,w):
+        helm(m,'p','m','gp'); m.push((-5,8,0),rz(.55)); m.ell((0,5,0),(11,16,10.6),'p',pat=Tintaron.fleck,mat2='gp'); m.pop(); m.push((3,7,0),vorn); m.poly([(-12,-3),(-9,6),(0,10),(9,6),(12,-3),(0,1)],5,4,'p2',bev=3.6); m.pop()
+        for s in(1,-1):
+            m.ell((4,7,s*9.4),(4.4,4.4,3.2),'ms'); m.ell((5,7,s*11.4),(3,3,2.2),'gp'); q=v(6,-9,s*5)
+            for n in range(5): e=q+v(2-n*.9,-3.6+n*.3,s*(.5+n*.5)); m.cap(tuple(q),tuple(e),2.4-n*.4,2-n*.4,'p' if n%2 else 'p2'); q=e # Bart aus kleinen Armen
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),7.4,6.8,'dm'); m.ell((0,-13,0),(9,8,9),'p2')
+    def elle(m,s,w): m.ell((0,0,0),(8.2,8.2,8.2),'dm'); m.cap((0,-4,0),(0,-28,0),9.2,10.6,'p',pat=lines(1,8,1.3),mat2='p2'); [m.ell((2,-8-n*7,s*9.4),(3,3,2.4),'nap') for n in range(3)]; hand(m,'p')
+    def achsel(m,s,w): m.ell((0,3,0),(13,12,11.4),'p',pat=Tintaron.fleck,mat2='gp'); m.push((0,7,s*4),rx(s*.3)); m.poly([(13,-7),(11,4),(0,9),(-13,8),(-15,-6)],0,7,'p2',bev=5); m.poly([(7,-3),(6,3),(0,5),(-8,4),(-8,-3)],0,8.4,'ms',bev=2.4); m.pop()
+    def beiwerk(m,w,H): # die Federlanze
+        q=fenster(w,.3,.88); A=lage(m,(26,30,18),rz(.1)); B=(H[0][0],H[0][1]@rz(-.35)); auf(m,A,B,q); m.cap((-34,0,0),(46,0,0),2.6+q*.6,3+q*.6,'ms2',pat=lines(0,8,2),mat2='dm'); m.box((44,0,0),(6,5,5),'ms',r=2); m.ell((38,0,0),(3,6.4,6.4),'gp')
+        m.poly([(49,-6.4),(58,-8.4),(88,0),(58,8.4),(49,6.4)],0,2.8,'w',bev=3,pat=lambda p:(np.abs(p[...,1])<.9)&(p[...,0]>62)|(np.hypot(p[...,0]-61,p[...,1])<2.6),mat2='tin'); m.ell((87,0,0),(2.6,2.6,2.6),'gp')
+        m.poly([(-24,2),(-34,15),(-54,20),(-78,13),(-88,4),(-78,0),(-86,-7),(-66,-14),(-44,-14),(-28,-6)],0,1.8,'pp',bev=2,pat=lambda p:np.mod(p[...,0]+np.abs(p[...,1])*.9,8)<1.3,mat2='pp2'); m.poly([(-62,18),(-78,13),(-88,4),(-78,0),(-86,-7),(-70,-13)],0,2.2,'p',bev=1.6); m.cap((-24,0,0),(-80,2,0),2,.6,'ms'); m.pop()
+TEILE.update(motte=Falenor,laeufer=Skolendor,krake=Tintaron)

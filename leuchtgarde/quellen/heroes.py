@@ -22,7 +22,8 @@ H['blut']=dict(c='#8e1026',c2='#1c1420',g='#ff5a2a',wep='morgen',helm='bruch',m=
 H['obsidian']=dict(c='#2a2440',c2='#0f0c1c',g='#c88aff',wep='splitter',helm='krone',m='#5a5080',böse=1)
 H['grau']=dict(c='#8f9490',c2='#4a4e50',g='#fff2cc',wep='stempel',helm='formular',m='#c2b48e',böse=1) # die Prüfstelle: keine Farbe, nur Siegel
 H['neun']=dict(c='#8a9ae6',c2='#3a3f9a',g='#e8f0ff',wep='gleve',helm='rochen',m='#b8c4f4') # Nummer Neun: blau wie ein Durchschlag
-GROSS={'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+H['sach']=dict(c='#ece2c6',c2='#1c2440',g='#5a8aff',wep='speer',helm='krone',m='#c89a4a') # der Sachbearbeiter: Obsidian, bevor er schwarz wurde
+GROSS={'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""

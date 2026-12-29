@@ -4,9 +4,9 @@ from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
 import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
-RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri'}; Z.update(neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
+RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika'}; Z.update(sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
-AMT=('motte','laeufer','paket','taube','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
+AMT=('motte','laeufer','krake','feder','klecks','tipper','paket','taube','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
 FOE=('idle','run','a','c','l','luft','hurt','ko')
 def fig(a):
     k,anim,i,p,mode=a; z=Z.get(k,1.35); m=heroes.hero(k,p); im=m.render(yaw=.62,pitch=.08,zoom=z); ox,Y1=im.info['o']; cam=rx(.08)@ry(-.62)
@@ -51,6 +51,9 @@ def tiere():
     kolox_('eule',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.55,.24,1.25,'befallen','swim')
     kolox_('motte',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.6,.4,1.25,'befallen','swim')
     kolox_('laeufer',lauf,(H(-1,.0),H(0,0),H(1,0)),H(.3,-.06,schlaff=1.),{'rohr':[dict(lauf=float(t)+.01,lang=1.) for t in np.arange(8)*np.pi/4]},.5,.16,1.25,'befallen')
+    kolox_('krake',lambda t:dict(schlag=np.sin(t)),(dict(tilt=.4,schlag=.6,klaue=-1.),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.35,schlag=-.7,klaue=1.)),dict(tilt=-.3,schlag=-.9,klaue=.2),{},.55,.16,1.25,'befallen','swim')
+    for t in S8: A('tiere4','feder','feder',dict(t=t),.4,.14,1.2); A('tiere4','klecks','klecks',dict(t=t),.45,.14,1.2); A('tiere4','tipper','tipper',dict(t=t+.01),.5,.2,1.2)
+    for w in(0,-.5,-1.,-.3,.5,1.): A('tiere4','federA','feder',dict(t=0,auf=w),.4,.14,1.2); A('tiere4','klecksA','klecks',dict(t=0,auf=w),.45,.14,1.2); A('tiere4','tipperA','tipper',dict(t=0,auf=w),.5,.2,1.2)
     for t in S8: A('tiere4','taube','taube',dict(t=t),.45,.14,1.2); A('tiere4','paket','paket',dict(t=t+.01),.45,.14,1.2)
     for w in(.35,.7,1.): A('tiere4','taubeA','taube',dict(t=0,auf=w),.45,.14,1.2)
     for w in(0,-.5,-1.,-.3,.5,1.): A('tiere4','paketA','paket',dict(t=0,auf=w),.45,.14,1.2)
@@ -117,13 +120,13 @@ def riesen(dreh='salto'):
         k.update(salto=-2*np.pi*g) if dreh=='salto' else k.update(salto=2*np.pi*g) if dreh=='schwinge' else k.update(dreh=4*np.pi*g,salto=-.75*float(np.sin(np.pi*t))); E.append(('salto',k))
     return E
 LUFT=('jump','luft','salto','stampf') # diese Bilder hängen an der Hüfte, nicht am Fuß
-DREH=dict(fang='schraube',narwal='schraube',kobra='schraube',chamaeleon='schraube',rochen='schwinge',geier='schwinge',libelle='schwinge',eule='schwinge',motte='schwinge',laeufer='schraube')
+DREH=dict(fang='schraube',narwal='schraube',kobra='schraube',chamaeleon='schraube',rochen='schwinge',geier='schwinge',libelle='schwinge',eule='schwinge',motte='schwinge',laeufer='schraube',krake='salto')
 def riese(a):
     n,k,kw=a; z={'abyssar':.86,'solkaron':.84,'luminar':.84,'umbragor':.88}.get(k,.9); im=getattr(prisma if k in('luminar','umbragor') else wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
     if n in LUFT: y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
-MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule','motte','laeufer') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
+MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule','motte','laeufer','krake') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
 def mechbild(a):
     k,sch,n,w,kw=a
     if n=='kugel': # Panzorr rollt sich ein; Fußpunkt unten in der Mitte
@@ -185,6 +188,7 @@ if __name__=='__main__':
         if will('teile4'): P=list(ex.map(amt.prop,amt.PROPS)); T['teile4']=dict(zip(amt.PROPS,sheet('teile4',[trim(im,*o) for im,o in P])))
         if will('amt'): amt.welten(OUT,16)
         if will('post'): amt.welten17(OUT)
+        if will('stube'): amt.welten18(OUT)
         if will('prisma'): list(ex.map(prisma.welten,[OUT]*5,range(11,16)))
         if will('wueste'): list(ex.map(wueste.welten,[OUT]*5,range(6,11)))
     if will('amtlich') or not nur: [amt.amtlich(OUT,k) for k in REF]
