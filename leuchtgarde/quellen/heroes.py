@@ -20,7 +20,8 @@ H['rost']=dict(c='#a4542a',c2='#4a3230',g='#7af0d0',wep='saege',helm='kessel',m=
 H['gift']=dict(c='#5cc42e',c2='#3a1c58',g='#e8ff3a',wep='sicheln',helm='viper',m='#4d4468',böse=1)
 H['blut']=dict(c='#8e1026',c2='#1c1420',g='#ff5a2a',wep='morgen',helm='bruch',m='#4a3e4c',böse=1)
 H['obsidian']=dict(c='#2a2440',c2='#0f0c1c',g='#c88aff',wep='splitter',helm='krone',m='#5a5080',böse=1)
-GROSS={'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+H['grau']=dict(c='#8f9490',c2='#4a4e50',g='#fff2cc',wep='stempel',helm='formular',m='#c2b48e',böse=1) # die Prüfstelle: keine Farbe, nur Siegel
+GROSS={'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
@@ -188,7 +189,7 @@ def panzerarm3(m,k,s,big):
     m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.2*big,'c',pat=lambda q:np.mod(q[...,1],3.4)<.8,mat2='g' if k in('ren','mika') else 'c2')
     if k=='bero': [m.cap((2.4,-9,z),(6.4,-14,z*1.3),1.2,.2,'m') for z in(-2.8,0,2.8)]
     else: zacke(m,(-3.4,-5,0),8 if k=='kaya' else 6,1.3,.6,0)
-LANG={'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
+LANG={'grau':(1.6,1.6),'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
 def beiwerk(m,k,big):
     if k=='rost': # Auspuffrohre am Rücken, Kristalle zum Verkauf am Gurt
         for z,l in((3.4,11),(-3.4,8)): m.cap((-6,12,z),(-9.4,12+l,z),2.1,1.8,'m',pat=lambda q:np.mod(q[...,1],4)<.9,mat2='c2'); m.ell((-9.6,12.6+l,z),(2.3,1,2.3),'g')
@@ -199,6 +200,9 @@ def beiwerk(m,k,big):
         for s in(1,-1):
             m.push((-3.6,18,s*4.4),rx(s*.5)@rz(.25)); m.poly([(-3,-1),(3.4,-1),(2,7),(-4,10)],0,1.1,'c',bev=1.2); m.pop()
             for n in range(2): m.cap((-1+n*3,18,s*8.4*big),(-3+n*3,25-n*2,s*12.5*big),1.6,.2,'m')
+    elif k=='grau': # Aktentasche am Rücken, Zettel mit Siegeln am Gurt
+        m.push((-6.4,12,0),rz(.12)); m.box((0,0,0),(2.6,6,7.4),'c2',r=1.2); m.box((-2.6,1.6,0),(.8,3,7),'m',r=.5); m.cap((0,7.6,-2.4),(0,7.6,2.4),.8,.8,'m'); [m.box((0,7+q,z),(1.4,2.4,1.5),'w',r=.3) for q,z in((0,-4.6),(.8,4.4))]; m.pop()
+        for z in(-5.4,5.4): m.push((5.4*big,1,z)); m.box((0,-4,0),(.5,5,2.6),'w',r=.3); m.ell((.6,-1.6,0),(1,1.9,1.9),'vis'); m.pop()
     elif k=='obsidian': # Glassplitter wachsen aus Rücken und Schultern
         for n,(x,y,z,a,l) in enumerate(((-5,14,4,.9,15),(-5,16,-4,.6,19),(-6,9,0,1.3,13),(-2,18,8,.25,11),(-2,18,-8,.2,12))): m.push((x,y,z),rz(a)); m.poly([(-1.9,0),(1.9,0),(2.5,l*.55),(0,l),(-1.7,l*.6)],0,1.3,'g' if n==2 else 'm',bev=1.6); m.pop()
 def helm(m,t):
@@ -219,6 +223,8 @@ def helm(m,t):
         for a,l in((.5,13),(.95,10),(1.35,8)): m.push((-2.6,3.6,0),rz(a)); m.poly([(-1.7,0),(1.7,0),(.6,l*.7),(-1,l)],0,1.2,'m',bev=1.4); m.pop()
         m.ell((1.4,-.8,0),(5,4,4.3),'vis',pat=lambda q:np.abs(q[...,1]+.6-q[...,2]*.34)<.8,mat2='g')
         m.push((3.8,-3.8,0),ry(pi/2)); m.poly([(-3.8,1.4),(-1.8,.2),(-.6,1.6),(.8,.2),(3.8,1.4),(2.6,-1.8),(0,-3.4),(-2.6,-1.8)],0,2.4,'m',bev=1.4); m.pop(); return
+    if t=='formular': # die Prüfstelle: glatte Maske, ein leeres Kästchen statt eines Gesichts
+        m.ell((0,0,0),(5.6,6.2,5.2),'c'); m.box((-1,5.6,0),(5.4,1.4,5.6),'c2',r=1); m.box((-1.4,8.6,0),(3.8,2.6,4),'c2',r=1.2); m.push((3.6,-.4,0),ry(pi/2)); m.poly([(-4.6,4.4),(4.6,4.4),(4.6,-4.6),(2.6,-6.4),(-2.6,-6.4),(-4.6,-4.6)],0,2.4,'w',bev=1.2); m.poly([(-3,2.4),(3,2.4),(3,-3),(-3,-3)],1.4,1.6,'vis',bev=.4,pat=lambda q:(np.abs(q[...,0])>2.2)|(np.abs(q[...,1]+.3)>2),mat2='g'); m.pop(); return
     if t=='krone': # Obsidian: glattes schwarzes Glas, Splitterkrone, ein senkrechter Lichtriss
         m.ell((0,0,0),(5.6,6.4,5),'c2')
         for n in range(7): a=n*2*pi/7+.3; m.push((np.cos(a)*3.6,3.6,np.sin(a)*3.6),ry(-a)@rz(-.32)); l=9+4*(n%2)+(5 if n in(2,5) else 0); m.poly([(-1.5,0),(1.5,0),(1.9,l*.5),(0,l),(-1.4,l*.55)],0,1,'m' if n%2 else 'g',bev=1.2); m.pop()
@@ -265,6 +271,8 @@ def weapon(m,t,p,hd):
         T=[]; 
         for n in range(14): a=n*2*pi/14; T+=[(np.cos(a)*9.6,np.sin(a)*9.6),(np.cos(a+.1)*13.6,np.sin(a+.1)*13.6),(np.cos(a+.3)*10.2,np.sin(a+.3)*10.2)]
         m.push((3,23,0)); m.poly(T,0,1.4,'m',bev=1.6,pat=lambda q:(np.abs(np.hypot(q[...,0],q[...,1])-7)<1.1)|(np.sin(q[...,0]*.8+2)*np.sin(q[...,1]*.9)>.6),mat2='c'); m.ell((0,0,0),(3.6,3.6,2.4),'m'); m.ell((0,0,0),(1.7,1.7,3.1),'g'); m.pop(); m.pop()
+    elif t=='stempel': # Stempelhammer: schwerer Kopf, unten das leuchtende Siegel
+        at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-19,0),(0,22,0),1.3,1.3,'grip',pat=lambda q:np.mod(q[...,1],7)<1.4,mat2='m'); m.ell((0,-20,0),(2.2,2.2,2.2),'m'); m.push((0,25,0),rz(pi/2)); m.cap((0,-9,0),(0,3,0),4.4,5.4,'grip'); m.ell((0,-11,0),(5.6,4,5.6),'c2'); m.box((0,6,0),(8.4,2.8,7.4),'m',r=1.2); m.box((0,9.4,0),(7.4,1.2,6.4),'g',r=.6); m.pop(); m.pop()
     elif t=='sicheln': # zwei gebogene Sicheln, nach vorn gekrümmt
         for i in(0,1):
             at(hd[i],*w[i]); m.cap((0,-5,0),(0,7,0),1.05,1.05,'grip'); m.ell((0,-6,0),(1.5,1.5,1.5),'g')

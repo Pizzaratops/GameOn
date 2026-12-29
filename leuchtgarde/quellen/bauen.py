@@ -2,10 +2,11 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste, prisma, mechs, mechs2, mechs3
+import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
-RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika'}; Z.update(rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
+RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero'}; Z.update(grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
+AMT=('motte','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
 FOE=('idle','run','a','c','l','luft','hurt','ko')
 def fig(a):
     k,anim,i,p,mode=a; z=Z.get(k,1.35); m=heroes.hero(k,p); im=m.render(yaw=.62,pitch=.08,zoom=z); ox,Y1=im.info['o']; cam=rx(.08)@ry(-.62)
@@ -18,7 +19,7 @@ def hai(a):
     n,kw,zoom=a; im=kolox.hai(**kw).render(yaw=.5,pitch=.2,zoom=zoom); return trim(im,*im.info['o'])
 def qual(t): im=kolox.qualle(t).render(yaw=.5,pitch=.1,zoom=1.15); return trim(im,*im.info['o'])
 def tier(a):
-    fn,kw,yaw,pitch,zoom=a; im=getattr(prisma if fn in PRISMA else kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
+    fn,kw,yaw,pitch,zoom=a; im=getattr(amt if fn in AMT else prisma if fn in PRISMA else kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
 def tiere():
     """Alle Tiere und Kolox: (Blatt, Ablauf, (Zeichner, Werte, Drehung, Neigung, Größe))"""
     L=[]; f=lambda w:float(w) if isinstance(w,(np.floating,int)) and not isinstance(w,bool) else w; N=8; S8=np.arange(N)*2*np.pi/N; S12=np.arange(12)*np.pi/6
@@ -48,6 +49,10 @@ def tiere():
     kolox_('chamaeleon',lauf,(H(-1,.04),H(0,0),H(1,-.03,maul=1.)),H(.4,-.1,maul=.5),{'zunge':[H(1,0,maul=w) for w in(.4,.8,1.)]},.55,.16,1.25,'befallen')
     kolox_('baer',lauf,(H(-1,0),H(0,0),H(1,0)),H(.5,-.1),{},.55,.18,1.3,'befallen')
     kolox_('eule',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.55,.24,1.25,'befallen','swim')
+    kolox_('motte',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.6,.4,1.25,'befallen','swim')
+    for t in S8: A('tiere4','stempler','stempler',dict(t=t+.01),.45,.12,1.2); A('tiere4','akte','akte',dict(t=t),.5,.2,1.2); A('tiere4','schreiber','schreiber',dict(t=t+.01),.45,.1,1.2); A('tiere4','siegel','siegel',dict(t=t),.45,.1,1.2)
+    for w in(0,-.35,-.7,-1.,-.2,.5,1.): A('tiere4','stemplerA','stempler',dict(t=0,auf=w),.45,.12,1.2); A('tiere4','schreiberA','schreiber',dict(t=0,auf=w),.45,.1,1.2)
+    for w in(.35,.7,1.): A('tiere4','akteA','akte',dict(t=0,auf=w),.5,.2,1.2); A('tiere4','siegelA','siegel',dict(t=w*.2,auf=1),.45,.1,1.2)
     for t in S8: A('tiere3','spinne','spinne',dict(t=t+.01),.45,.15,1.2); A('tiere3','falter','falter',dict(t=t),.5,.2,1.2); A('tiere3','golem','golem',dict(t=t+.01),.5,.1,1.1); A('tiere3','linse','linse',dict(t=t/6),.5,.1,1.15); A('tiere3','wolf','wolf',dict(t=t+.01),.45,.12,1.2)
     for w in(.35,.7,1.): A('tiere3','spinneA','spinne',dict(t=0,auf=w),.45,.15,1.2); A('tiere3','falterA','falter',dict(t=0,auf=w),.5,.2,1.2); A('tiere3','linseA','linse',dict(t=0,auf=w),.5,.1,1.15); A('tiere3','wolfA','wolf',dict(t=0,auf=w),.45,.12,1.2)
     for w in(0,-.35,-.7,-1.,-.2,.5,1.): A('tiere3','golemA','golem',dict(t=0,auf=w),.5,.1,1.1)
@@ -72,12 +77,23 @@ def tiere():
     for c in kolox.WAF:
         for t in np.arange(8)*np.pi/12: A('tiere','perle_'+c,'perle',dict(f=c,t=t),.35,.1,.95)
     return L
-LG=lambda t:[(.55*np.sin(t),.2,.2+.7*max(0,np.cos(t))),(.55*np.sin(t+np.pi),.2,.2+.7*max(0,np.cos(t+np.pi)))]
-def riesen():
-    """Schlüsselposen der beiden Riesen"""
+LG=lambda t:[(.64*np.sin(t),.2,.16+.95*max(0,np.cos(t))**1.2),(.64*np.sin(t+np.pi),.2,.16+.95*max(0,np.cos(t+np.pi))**1.2)]
+FLUG=dict( # Haltungen in der Luft und am Boden davor und danach
+ ab=dict(lg=[(.3,.3,1.3),(1.15,.28,1.5)],R=(-1.3,.35,-.8,.25),L=(-1.,.4,-.4,.2),lean=.46),
+ steig=dict(lg=[(-.55,.14,.3),(.5,.16,1.3)],R=(2.5,.3,2.9,.1),L=(-.8,.5,-.3,.3),lean=.1),
+ gipfel=dict(lg=[(.35,.3,1.4),(1.25,.26,1.7)],R=(1.2,.6,1.9,.2),L=(.2,.8,1.3,.3),lean=.2),
+ fall=dict(lg=[(-.4,.32,.75),(.75,.3,.7)],R=(1.7,.95,2.3,.6),L=(1.5,1.05,2.2,.7),lean=.12),
+ hocke=dict(lg=[(1.5,.2,2.1),(1.75,.2,2.25)],R=(1.2,.4,2.3,-.1),L=(1.2,.5,2.4,-.2),lean=.5),
+ pfeil=dict(lg=[(-.12,.05,.1),(.14,.05,.25)],R=(2.95,.12,3.1,.05),L=(-.2,.16,.1,0.),lean=0.),
+ bogen=dict(lg=[(-.55,.16,.6),(-.3,.16,.8)],R=(.3,1.25,.5,1.3),L=(.3,1.25,.5,1.3),lean=-.32),
+ stampf=dict(lg=[(.12,.1,.06),(1.35,.22,2.)],R=(2.8,.25,3.2,.05),L=(-.7,.9,-.3,.6),lean=-.04),
+ land=dict(lg=[(-.45,.36,1.35),(1.35,.32,1.75)],R=(1.,.3,.7,.1),L=(-1.2,.6,-1.,.4),lean=.62),
+ dash=dict(lg=[(-1.1,.15,.35),(1.15,.2,1.25)],R=(-1.2,.35,-.9,.2),L=(.9,.4,1.9,0.),lean=.56))
+def riesen(dreh='salto'):
+    """Schlüsselposen der Riesen und Mechs; dreh ist die Art des Doppelsprungs"""
     G=dict(lg=[(-.38,.22,.16),(.5,.24,.62)]); W=dict(lg=[(-.62,.2,.1),(.72,.22,.8)]); L=[]
     for t in np.arange(10)*np.pi/5: s=float(np.sin(t)); L.append(('idle',dict(G,R=(-.6+s*.05,.3,.8+s*.07,.12),L=(.6-s*.05,.4,1.55-s*.06,.05),lean=.04+s*.02)))
-    for t in np.arange(12)*np.pi/6: s=float(np.sin(t)); L.append(('lauf',dict(lg=[tuple(float(v) for v in q) for q in LG(t)],R=(-.3-s*.35,.3,.7-s*.3,.12),L=(.5+s*.3,.4,1.4+s*.2,.05),lean=.12)))
+    for t in np.arange(12)*np.pi/6: s=float(np.sin(t)); L.append(('lauf',dict(lg=[tuple(float(v) for v in q) for q in LG(t)],R=(-.25-s*.5,.3,.7-s*.5,.12),L=(.45+s*.45,.4,1.35+s*.35,.05),lean=.16+.05*float(np.cos(2*t)),tw=-.2*s)))
     L+=[('a',dict(G,R=(-1.3,.3,-.3,.2),L=(.8,.4,1.8,.1),tw=-.45,lean=-.05)),('a',dict(W,R=(1.3,.1,1.5,.05),L=(-.5,.5,.6,.2),tw=.55,lean=.25)),
      ('b',dict(G,R=(.5,.3,1.6,.1),L=(-.9,.3,.6,.1),tw=.5,lean=0.)),('b',dict(W,R=(-.8,.4,.3,.2),L=(1.45,.05,1.57,0.),tw=-.5,lean=.28)),
      ('c',dict(G,R=(2.5,.2,3.1,.05),L=(.6,.5,1.3,.1),tw=-.2,lean=-.2)),('c',dict(W,R=(1.05,.1,.85,.05),L=(-.6,.5,.4,.2),tw=.35,lean=.5)),
@@ -85,14 +101,22 @@ def riesen():
      ('jump',dict(lg=[(.1,.2,1.),(1.,.2,1.4)],R=(-.6,.5,.4,.3),L=(.4,.5,1.2,.3),lean=.15)),('spei',dict(G,R=(-1.,.6,-.4,.5),L=(-.8,.7,-.2,.6),lean=.16,maul=1)),
      ('ko',dict(lg=[(.1,.2,.2),(.4,.3,.5)],R=(2.,.5,2.4,.3),L=(.4,.6,.8,.4),roll=1.45)),('win',dict(lg=[(-.22,.2,.05),(.26,.2,.1)],R=(2.8,.2,3.05,.05),L=(-.5,.4,.3,.1),lean=-.05))]
     # Zwischenbilder: Schläge laufen Stand, ausgeholt (2), getroffen (5), zurück (8); alles andere geht vom Stand aus
-    M=posen.mix; Z=dict(lean=0,tw=0,roll=0,maul=0); ST=dict({**Z,**G},R=(-.6,.3,.8,.12),L=(.6,.4,1.55,.05),lean=.04); m=lambda a,c,t:{k:M({**Z,**a}[k],{**Z,**c}[k],t) for k in ST}
+    M=posen.mix; Z=dict(lean=0,tw=0,roll=0,maul=0,salto=0,dreh=0); ST=dict({**Z,**G},R=(-.6,.3,.8,.12),L=(.6,.4,1.55,.05),lean=.04); m=lambda a,c,t:{k:M({**Z,**a}[k],{**Z,**c}[k],t) for k in ST}
     E=[j for j in L if j[0] in('idle','lauf')]; g=posen.GL
     for n in 'abc': w,h=[kw for q,kw in L if q==n]; E+=[(n,m(ST,w,t)) for t in(g(.33),g(.7),1)]+[(n,m(w,h,t)) for t in(.4,.8,1)]+[(n,m(h,ST,t)) for t in(.25,.55,.85)]
     for n,T in(('block',(.4,.8,1)),('hurt',(1,.65,.3)),('jump',(.4,.8,1)),('spei',(.4,.8,1)),('ko',(.12,.3,.5,.75,1)),('win',(.4,.8,1,.97))): k=[kw for q,kw in L if q==n][0]; E+=[(n,m(ST,k,t)) for t in T]
+    # Sprung: ducken, steigen, Gipfel, fallen, landen. Der Doppelsprung ist eine ganze Drehung im Raum
+    U=FLUG; E+=[('ab',m(ST,U['ab'],t)) for t in(.6,1)]+[('luft',m(U[a],U[b],t)) for a,b,t in(('ab','steig',.6),('steig','steig',1),('steig','gipfel',.5),('gipfel','gipfel',1),('gipfel','fall',.5),('fall','fall',1))]
+    E+=[('stampf',m(U['hocke'],U['stampf'],t)) for t in(.2,.7,1)]+[('land',m(ST,U['land'],t)) for t in(.7,1,.85,.55,.25)]+[('dash',m(ST,U['dash'],t)) for t in(.5,1,.95)]
+    for i in range(14):
+        t=(i+.5)/14; w=min(1,float(np.sin(np.pi*t))*1.7); H={'salto':'hocke','schraube':'pfeil','schwinge':'bogen'}[dreh]; k=m(m(U['steig'],U['fall'],t),U[H],w); g=t+.6*float(np.sin(2*np.pi*t))/(2*np.pi)*-1
+        k.update(salto=-2*np.pi*g) if dreh=='salto' else k.update(salto=2*np.pi*g) if dreh=='schwinge' else k.update(dreh=4*np.pi*g,salto=-.75*float(np.sin(np.pi*t))); E.append(('salto',k))
     return E
+LUFT=('jump','luft','salto','stampf') # diese Bilder hängen an der Hüfte, nicht am Fuß
+DREH=dict(fang='schraube',narwal='schraube',kobra='schraube',chamaeleon='schraube',rochen='schwinge',geier='schwinge',libelle='schwinge',eule='schwinge')
 def riese(a):
     n,k,kw=a; z={'abyssar':.86,'solkaron':.84,'luminar':.84,'umbragor':.88}.get(k,.9); im=getattr(prisma if k in('luminar','umbragor') else wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
-    if n=='jump': y=oy+96*.86*HD
+    if n in LUFT: y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
 MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
@@ -101,10 +125,10 @@ def mechbild(a):
     if n=='kugel': # Panzorr rollt sich ein; Fußpunkt unten in der Mitte
         m=wueste.guertel(rolle=w); m.mats=mechs.truebe() if sch else m.mats; im=m.render(yaw=.5,pitch=.1,zoom=1.15); b=im.getbbox(); return trim(im,(b[0]+b[2])//2,b[3]-1)
     o=max(0,1-w*1.2); im=mechs.mech(k,w,sch,**kw).render(yaw=.55,pitch=.05+o*(.5 if k=='rochen' else .2),zoom=.7); ox,oy=im.info['o']; y=im.getbbox()[3]-1
-    if n=='jump': y=oy+84*.7*HD
+    if n in LUFT: y=oy+84*.7*HD
     if n=='ko': y-=2*HD
     return trim(im,ox,y)
-def mechbilder(k,sch): return [(k,sch,n,1,kw) for n,kw in riesen()]+[(k,sch,'wandel',float(w),{}) for w in (np.linspace(0,1,16) if not sch else np.linspace(.62,1,6))]+([(k,sch,'kugel',float(t),{}) for t in np.arange(8)*np.pi/20] if k=='guertel' else [])
+def mechbilder(k,sch): return [(k,sch,n,1,kw) for n,kw in riesen(DREH.get(k,'salto')) if not(sch and n in('salto','ab'))]+[(k,sch,'wandel',float(w),{}) for w in (np.linspace(0,1,16) if not sch else np.linspace(.62,1,6))]+([(k,sch,'kugel',float(t),{}) for t in np.arange(8)*np.pi/20] if k=='guertel' else [])
 def sheet(name,fr):
     """Bilder in Zeilen packen, auf 255 Farben bringen. Die Tabelle rechnet in Spielpunkten."""
     W=2048; x=y=h=0; pos=[]
@@ -154,8 +178,11 @@ if __name__=='__main__':
         if will('teile'): P=list(ex.map(kulisse.prop,kulisse.PROPS)); T['teile']=dict(zip(kulisse.PROPS,sheet('teile',[trim(im,*o) for im,o in P])))
         if will('teile2'): P=list(ex.map(wueste.prop,wueste.PROPS)); T['teile2']=dict(zip(wueste.PROPS,sheet('teile2',[trim(im,*o) for im,o in P])))
         if will('teile3'): P=list(ex.map(prisma.prop,prisma.PROPS)); T['teile3']=dict(zip(prisma.PROPS,sheet('teile3',[trim(im,*o) for im,o in P])))
+        if will('teile4'): P=list(ex.map(amt.prop,amt.PROPS)); T['teile4']=dict(zip(amt.PROPS,sheet('teile4',[trim(im,*o) for im,o in P])))
+        if will('amt'): amt.welten(OUT,16)
         if will('prisma'): list(ex.map(prisma.welten,[OUT]*5,range(11,16)))
         if will('wueste'): list(ex.map(wueste.welten,[OUT]*5,range(6,11)))
+    if will('amtlich') or not nur: [amt.amtlich(OUT,k) for k in REF]
     if will('prismatisch') or not nur: [prisma.prismatisch(OUT,k) for k in REF]
     if will('sandig') or not nur: [wueste.sandig(OUT,k) for k in REF]
     if will('kulisse'): kulisse.ebenen(OUT)

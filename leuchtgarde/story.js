@@ -60,7 +60,7 @@ const SZENEN = {
     ['', 'Umbragor zerbricht. Aus seinem Inneren strömen alle gestohlenen Farben zurück in die Welt.', 'bruch'],
     ['obsidian', 'So viele … Ich hatte vergessen, wie sie aussehen.'], ['suri', 'Deine ist auch dabei. Siehst du? Ganz dunkles Blau.'], ['obsidian', 'Dunkelblau. Ja. Das war ich einmal.'],
     ['', 'Der Urkristall wurde nie wieder ganz. Das musste er auch nicht.', 'splitter'], ['', 'Denn Licht wird nicht weniger, wenn man es teilt.', 'acht'],
-    ['kaya', 'Also gut. Wer hat Hunger?', 'acht'], ['rost', 'Ich lade euch ein.', 'acht'], ['bero', 'Du bist pleite.', 'acht'], ['', 'Ende', 'acht']] }
+    ['kaya', 'Also gut. Wer hat Hunger?', 'acht'], ['rost', 'Ich lade euch ein.', 'acht'], ['bero', 'Du bist pleite.', 'acht'], ['', 'Alle Farben, alle an einem Tisch. So hätte es enden können.', 'acht']] }
 };
 let gelesen = {}; try { gelesen = JSON.parse(Ton.lies('lg-story', '{}')) || {}; } catch { gelesen = {}; }
 
@@ -88,7 +88,7 @@ $('szBox').onclick = () => szeneWeiter(); $('szAus').onclick = e => { e.stopProp
 
 /* ---------- Bühne und Bilder ---------- */
 function szeneMale() {
-  const Z = G.szene, M = SZBILD[Z.bild]; C.globalAlpha = 1; if (M) { const q = LEINWAND, x = q.getContext('2d'); M(x, Z.t, Z); zb(C, q, 0, 0); if (Z.bild === 'prisma' || Z.bild === 'weiss') { const r = zyk(BILDER.obsidian.idle, Z.an, 70); bild('obsidian', r, 118, 214, 1); } if (Z.bild === 'acht') [...TEAM, ...Object.keys(VERB)].forEach((k, i) => { const x = 44 + i * 56, h = Z.z[Z.i][0] === k ? 5 : 0; schatten2(x, 208); bild(k, zyk(i % 3 ? BILDER[k].idle : BILDER[k].win, Z.an + i * 15, 58), x, 208 + h, i < 4 ? 1 : -1); }); return; }
+  const Z = G.szene, M = SZBILD[Z.bild]; C.globalAlpha = 1; if (M) { const q = LEINWAND, x = q.getContext('2d'); M(x, Z.t, Z); zb(C, q, 0, 0); if (Z.bild === 'prisma' || Z.bild === 'weiss') { const r = zyk(BILDER.obsidian.idle, Z.an, 70); bild('obsidian', r, 118, 214, 1); } if (Z.bild === 'acht') [...TEAM, ...Object.keys(VERB)].forEach((k, i) => { const x = 44 + i * 56, h = Z.z[Z.i][0] === k ? 5 : 0; schatten2(x, 208); bild(k, zyk(i % 3 ? BILDER[k].idle : BILDER[k].win, Z.an + i * 15, 58), x, 208 + h, i < 4 ? 1 : -1); }); amtSzeneVorn(Z); return; }
   ebene(Z.level); welt(R(70 + Z.an * .06), 0); const wer_ = Z.z[Z.i][0], gaeste = [].concat(Z.gegner || []), reihe = TEAM; reihe.forEach((k, i) => {
     const dran_ = k === wer_, x = (gaeste.length ? 36 : 74) + i * (gaeste.length > 1 ? 50 : gaeste.length ? 58 : 83), vor = Z['v' + k] = (Z['v' + k] || 0) + ((dran_ ? 1 : 0) - (Z['v' + k] || 0)) * .15; schatten2(x, 192); bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1); if (wer_ && !dran_) bild(k, zyk(BILDER[k].idle, Z.an + i * 13, 54), x + vor * 8, 192 + vor * 4, 1, .38 * (1 - vor), '#070d22');
   });
@@ -124,7 +124,7 @@ function prismaBild(x, t, k) { // k: 0 Licht wird in Farben gebrochen, 1 alle Fa
   const F = (p, c, a) => { x.globalAlpha = a; x.fillStyle = c; x.beginPath(); p.forEach((q, i) => i ? x.lineTo(px + q[0], py + q[1]) : x.moveTo(px + q[0], py + q[1])); x.fill(); x.globalAlpha = 1; }; F([[0, -78], [62, 62], [-62, 62]], '#bcd8ff', .34); F([[0, -78], [14, 40], [-62, 62]], '#ffffff', .3); F([[14, 40], [62, 62], [-62, 62]], '#6a5aa8', .5); F([[0, -78], [3, -72], [-56, 62], [-62, 62]], '#ffffff', .85); F([[0, -78], [62, 62], [57, 62], [-1, -70]], '#e0ecff', .7); F([[-62, 62], [62, 62], [60, 58], [-60, 58]], '#cfd8ff', .8);
   if (k > .1) { x.globalAlpha = k * (.22 + .06 * sin(t * .08)); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(px, py + 8, 40 + 60 * k, 0, 7); x.fill(); x.globalAlpha = 1; }
 }
-const szeneBilder = id => { const Z = SZENEN[id], B = LEVEL[Z.level].bild; return [...TEAM, B.himmel, B.fern, B.mitte, B.boden, 'teile', 'teile2', 'teile3', ...(LEVEL[Z.level].decke === 'decke9' ? ['decke9'] : LEVEL[Z.level].decke ? ['decke'] : []), ...[].concat(Z.gegner || []).map(blattVon)]; };
+const szeneBilder = id => { const Z = SZENEN[id], B = LEVEL[Z.level].bild; return [...TEAM, B.himmel, B.fern, B.mitte, B.boden, 'teile', 'teile2', 'teile3', ...(Z.level > 15 ? [...AMTSBILD, ...Object.keys(VERB), 'obsidian'] : []), ...(LEVEL[Z.level].decke === 'decke9' ? ['decke9'] : LEVEL[Z.level].decke ? ['decke'] : []), ...[].concat(Z.gegner || []).map(blattVon)]; };
 function geschichte() { // alle schon gesehenen Szenen zum Nachlesen
   const L = Object.keys(SZENEN).filter(k => gelesen[k]); tafel(el('h2', { textContent: 'Geschichte' }), el('div', { className: 'row szenen' }, ...L.map(k => el('button', { className: 'sm', textContent: SZENEN[k].titel, onclick: () => mitBildern(szeneBilder(k), () => szene(k, geschichte, { nochmal: true })) }))), el('div', { className: 'row' }, knopf('Zum Titel', titel)));
 }

@@ -1,6 +1,6 @@
 """Jeder Kolox als Mech, kleiner als die Riesen. w ist die Verwandlung: 0 Tiergestalt, 1 Mech. Dieselben Teile wandern von einer Gestalt in die andere."""
 from px3 import *
-from kolox import K,MATS,limb,lines,RIESE
+from kolox import K,MATS,limb,lines,RIESE,wirbel
 pi=np.pi
 def fenster(w,a,b): t=min(1,max(0,(w-a)/(b-a))); return t*t*(3-2*t)
 def misch(a,b,t): return tuple(misch(x,y,t) for x,y in zip(a,b)) if isinstance(a,(tuple,list)) else a+(b-a)*t
@@ -39,10 +39,10 @@ def splitter(m): # trübe Splitter wachsen aus Schultern und Rücken
         q=v(x,y,z); e=q+v(np.sin(a)*np.cos(b),np.cos(a)*np.cos(b),np.sin(b))*l; m.cap(tuple(q),tuple(q+(e-q)*.55),r,r*.8,'x2'); m.cap(tuple(q+(e-q)*.55),tuple(e),r*.8,.3,'x')
 def mech(k,w=1,schatten=False,**p):
     p={**RIESE,**p}
-    if w<1: B=TIER[k]; t=fenster(w,.08,.86); tb=fenster(w,.2,.95); p={q:misch(B[q],p[q],tb if q=='lg' else t) for q in p}
+    if w<1: B={**p,**TIER[k]}; t=fenster(w,.08,.86); tb=fenster(w,.2,.95); p={q:misch(B[q],p[q],tb if q=='lg' else t) for q in p}
     T=TEILE[k]; m=K(); m.pose=p
     if schatten: m.mats=truebe(); m.names=list(m.mats)
-    m.push((0,0,0),rz(p['roll'])); h,l1,l2=T.masse; e=fenster(w,.1,.8)
+    m.push(*wirbel(p)); h,l1,l2=T.masse; e=fenster(w,.1,.8)
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*(6+(h-6)*e)); B,R=limb(m,A,(a,o,l1,s)); E,R2=limb(m,B,(a-kn,o*.5,l2,s))
         m.push(A,R); T.ober(m,s,w); m.pop(); m.push(B,R2); T.unter(m,s,w); m.pop(); m.push(E,dreh(R2@rz(-1.45),np.eye(3,dtype=F),fenster(w,.35,.9))); T.fuss(m,s,w); m.pop()

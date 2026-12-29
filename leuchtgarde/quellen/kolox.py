@@ -95,10 +95,13 @@ def rochen(schlag=0,tilt=.1,boese=False):
     m.push(tuple(q),rz(-.1)); m.poly([(4,2),(-4,5),(-22,1),(-4,-4),(4,-2)],0,1.6,'gi',bev=2); m.pop(); m.pop(); return m
 def limb(m,A,ang): # (Winkel, Spreizung, Länge)
     B=np.asarray(A,F)+d(ang[0],ang[1],ang[3])*ang[2]; return B,frame(A,B,(np.cos(ang[0]),np.sin(ang[0]),.01))
-RIESE=dict(lg=[(-.38,.22,.16),(.5,.24,.62)],R=(-.75,.3,.75,.12),L=(.7,.4,1.75,.05),lean=.04,tw=0,roll=0,kopf=0,maul=0)
+RIESE=dict(lg=[(-.38,.22,.16),(.5,.24,.62)],R=(-.75,.3,.75,.12),L=(.7,.4,1.75,.05),lean=.04,tw=0,roll=0,kopf=0,maul=0,salto=0,dreh=0)
+def wirbel(p,schief=0):
+    """Lage des ganzen Körpers: roll kippt um die Hüfte, salto und dreh wirbeln um die Körpermitte"""
+    S=rz(p['salto'])@ry(p['dreh']); c=v(0,24,0); return c-S@c,S@rz(p['roll']-schief)
 def abyssar(**p):
     """lg: Beine (Winkel, Spreizung, Knie), R/L: Oberarm und Unterarm je (Winkel, Spreizung)"""
-    p={**RIESE,**p}; m=K(); m.push((0,0,0),rz(p['roll']-.04))
+    p={**RIESE,**p}; m=K(); m.push(*wirbel(p,.04))
     # Beine: Fangkrebs, in zwei Hälften geteilt
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*15); B,R=limb(m,A,(a,o,42,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
@@ -261,7 +264,7 @@ def seepferd(t,auf=0):
 GM={**MATS,'b':('#b4aca4',.5),'v':('#43306a',.6),'v2':('#221838',.4),'f':('#8a3a5a',.4),'g':('#ff3a5a',-1),'z':('#f0e8d8',1.)}
 def grimm(**p):
     """Grimmschlund, der Riese der Fahlen Flut: Maul in der Brust, Schere rechts, Fangarmkeule links"""
-    p={**RIESE,**p}; m=K(); m.mats=dict(GM); m.names=list(GM); m.push((0,0,0),rz(p['roll']-.02))
+    p={**RIESE,**p}; m=K(); m.mats=dict(GM); m.names=list(GM); m.push(*wirbel(p,.02))
     for s,(a,o,kn) in zip((1,-1),p['lg']):
         A=v(0,-6,s*17); B,R=limb(m,A,(a,o,40,s)); E,R2=limb(m,B,(a-kn,o*.5,44,s))
         m.push(A,R); m.cap((0,2,0),(0,-36,0),15,11,'v'); [m.push((8,-6-n*10,s*3),rz(-.3)) and (m.ell((0,0,0),(8,6,10),'b'),m.pop()) for n in range(3)]; m.pop()
