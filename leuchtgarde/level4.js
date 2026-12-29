@@ -1,9 +1,10 @@
 /* Light Force – Region 4, das Amt für verlorenes Licht: ab Level 16. Aufbau wie in level.js und level3.js.
    gefahr: aufruf (Lichtkegel sucht die Figur, dann stürzen Akten herab, Versatz) · stampf und pfeil wie in der Wüste, hier als Stempelarm und Rohrpost
-   schleife: [Ende, Länge] eines Flurs, der sich wiederholt, bis jemand umkehrt */
+   schleife: [Ende, Länge] eines Flurs, der sich wiederholt, bis jemand umkehrt
+   szene: [nach so vielen Kämpfen, ab x, Szene] mitten im Level · ROHR: x Eingang, z Ziel, falsch: schickt zurück */
 'use strict';
 LEVEL.push({
-  n: 16, name: 'Das Amt für verlorenes Licht', LEN: 6620, BOSSX: 6120, boss: 'motte', musik: 'amt', bossmusik: 'k_falenor', schleife: [3760, 480],
+  n: 16, name: 'Das Amt für verlorenes Licht', LEN: 6620, BOSSX: 6120, boss: 'motte', musik: 'amt', bossmusik: 'k_falenor', schleife: [3760, 480], szene: [2, 4440, 'archiv'],
   bild: { himmel: 'himmel16', fern: 'fern16', mitte: 'mitte16', boden: 'boden16', fy: 38, my: 24 }, ton: { h1: '#1a2a2440', unten: '#1a2422', h2: '#0a121048', h3: '#ffe0900a', tief: ['#2c3836', '#24302e', '#1c2626', '#141c1e', '#0e1416', '#080c0e'], kante: '#10181a', sockel: '#1a2224' },
   SEG: [[-60, 960], [1110, 1660], [1830, 2660], [2810, 5060], [5230, 6680]],
   PLAT: [[560, 158, 'regalplatte'], [1035, 176, 'regalplatte2'], [1360, 154, 'regalplatte'], [1540, 100, 'regalplatte2'], [1745, 176, 'regalplatte2', 34], [2140, 158, 'regalplatte2'], [2400, 158, 'regalplatte'], [2735, 174, 'regalplatte2', 28, 'y'], [4560, 158, 'regalplatte'], [4800, 158, 'regalplatte2'], [5145, 174, 'regalplatte2', 'b'], [5560, 156, 'regalplatte'], [5760, 102, 'regalplatte2'], [6240, 156, 'regalplatte2'], [6500, 156, 'regalplatte2']],
@@ -19,4 +20,22 @@ LEVEL.push({
     { x: 4420, b: 560, w: [['akte r', 'akte l', 'schreiber r'], ['stempler r', 'siegel l', 'schreiber r'], ['grau r']] }],
   LOSE: [[420, 'manta', 0, 'wblau'], [1180, 'schreiber'], [1380, 'akte'], [1580, 'siegel'], [1880, 'schreiber'], [2620, 'akte'], [2860, 'manta', 0, 'wrot'], [4240, 'siegel'], [4330, 'schreiber'], [5280, 'akte'], [5480, 'schreiber'], [5600, 'manta', 0, 'wgruen'], [5720, 'siegel'], [5880, 'stempler'], [5960, 'akte']],
   TIPP: [[0, 260, 'Ziehen Sie eine Nummer. Es wird immer die 16 sein.', 'Ziehen Sie eine Nummer. Es wird immer die 16 sein.'], [1120, 1290, 'Zittert der Stempelarm, schlägt er gleich zu. Warte ab.', 'Zittert der Stempelarm, schlägt er gleich zu. Warte ab.'], [4180, 4330, 'Bleib nicht stehen, wenn das Licht dich aufruft.', 'Bleib nicht stehen, wenn das Licht dich aufruft.'], [5960, 6120, 'Falenor stürzt sich dorthin, wo eine Lampe brennt.', 'Falenor stürzt sich dorthin, wo eine Lampe brennt.']]
+});
+LEVEL.push({
+  n: 17, name: 'Die Poststelle', LEN: 7020, BOSSX: 6540, boss: 'laeufer', musik: 'post', bossmusik: 'k_skolendor',
+  bild: { himmel: 'himmel17', fern: 'fern17', mitte: 'mitte17', boden: 'boden17', fy: 38, my: 24 }, ton: { h1: '#2a141040', unten: '#1c1214', h2: '#140a0c48', h3: '#ffb0400a', tief: ['#3c2820', '#30201c', '#241818', '#1a1214', '#120e12', '#0a080c'], kante: '#180e10', sockel: '#241614' },
+  SEG: [[-60, 980], [1120, 2080], [2620, 3560], [3720, 5080], [5640, 7080]],
+  ROHR: [{ x: 2030, z: 2700 }, { x: 3090, z: 2700, falsch: 1 }, { x: 3970, z: 3800, falsch: 1 }, { x: 5030, z: 5720 }],
+  PLAT: [[540, 158, 'regalplatte'], [1050, 176, 'regalplatte2', 30], [1330, 154, 'regalplatte'], [1500, 100, 'regalplatte2'], [1760, 158, 'regalplatte'], [2960, 158, 'regalplatte2'], [3230, 158, 'regalplatte'], [3410, 104, 'regalplatte2'], [3640, 174, 'regalplatte2', 28, 'y'], [4180, 156, 'regalplatte'], [4620, 158, 'regalplatte2'], [4860, 158, 'regalplatte'], [5900, 156, 'regalplatte'], [6100, 102, 'regalplatte2'], [6690, 156, 'regalplatte2'], [6910, 156, 'regalplatte2']],
+  FEDER: [1190, 4080, 6000],
+  GEFAHR: [['stampf', 1270, 40], ['pfeil', 1420, 0], ['stampf', 2860, 0], ['stampf', 3230, 90], ['pfeil', 3530, 40], ['aufruf', 4200, 0], ['stampf', 5860, 0], ['stampf', 5970, 74], ['stampf', 6200, 130], ['pfeil', 6330, 0]],
+  DEKO: [[50, 'tuer2'], [170, 'leuchte'], [290, 'briefkasten'], [420, 'sortierer'], [560, 'paketberg'], [690, 'waage'], [820, 'sortierer'], [930, 'sackwagen'], [1150, 'paketberg2'], [1260, 'briefkasten'], [1400, 'sortierer'], [1560, 'paketberg'], [1690, 'schalter'], [1830, 'uhr'], [1930, 'paketberg2'], [2640, 'leuchte'], [2790, 'sackwagen'], [2900, 'briefkasten'], [3000, 'sortierer'], [3180, 'paketberg'], [3320, 'waage'], [3450, 'aktenturm2'], [3760, 'briefkasten'], [3860, 'paketberg2'], [4080, 'sortierer'], [4210, 'leuchte'], [4330, 'aktenturm'], [4460, 'paketberg'], [4590, 'sortierer'], [4720, 'tuer'], [4840, 'sortierer'], [4950, 'briefkasten'], [5680, 'leuchte'], [5800, 'paketberg'], [5930, 'sackwagen'], [6050, 'sortierer'], [6170, 'waage'], [6280, 'paketberg2'], [6400, 'uhr'], [6480, 'briefkasten']],
+  DINGE: [[150, 0, 'krug'], [250, 0, 'kiste', 'wrot'], [540, 158, 'krug'], [940, 0, 'krug'], [1160, 0, 'krug'], [1500, 100, 'kiste', 'herz'], [1760, 158, 'krug'], [1990, 0, 'kiste', 'kern'], [2660, 0, 'krug'], [3410, 104, 'kiste', 'herz'], [3540, 0, 'krug'], [3750, 0, 'krug'], [4180, 156, 'krug'], [4350, 0, 'krug'], [4620, 158, 'krug'], [4860, 158, 'kiste', 'herz'], [5780, 0, 'krug'], [6100, 102, 'kiste', 'herz'], [6380, 0, 'krug'], [6430, 0, 'kiste', 'kern']],
+  szene: [2, 4440, 'briefe'],
+  KAMPF: [
+    { x: 340, b: 560, w: [['paket r', 'fahl l', 'schreiber r'], ['taube r', 'taube l', 'fahl r'], ['paket l', 'paket r', 'stempler r']] },
+    { x: 1420, b: 560, w: [['siegel r', 'taube l', 'schleuder r'], ['paket l', 'stempler r', 'taube r'], ['wirbler l', 'paket r', 'schreiber r', 'taube l']] },
+    { x: 4420, b: 560, w: [['paket r', 'taube l', 'siegel r'], ['stempler l', 'schreiber r', 'paket r'], ['neun r']] }],
+  LOSE: [[440, 'manta', 0, 'wgelb'], [900, 'taube'], [1200, 'paket'], [1360, 'schreiber'], [2780, 'paket'], [2940, 'taube'], [3260, 'siegel'], [3420, 'paket'], [3560, 'manta', 0, 'wblau'], [3860, 'taube'], [4240, 'paket'], [5800, 'paket'], [5920, 'taube'], [6060, 'siegel'], [6140, 'manta', 0, 'wrot'], [6260, 'paket'], [6360, 'taube']],
+  TIPP: [[0, 260, 'Manche Pakete warten nur darauf, dass du sie annimmst.', 'Manche Pakete warten nur darauf, dass du sie annimmst.'], [1960, 2076, 'Stell dich unter das Rohr. Die Post bringt dich hinüber.', 'Stell dich unter das Rohr. Die Post bringt dich hinüber.'], [2640, 2860, 'Rote Lampe: zurück an den Absender. Spring darüber hinweg.', 'Rote Lampe: zurück an den Absender. Spring darüber hinweg.'], [6340, 6520, 'Skolendor kommt aus der Wand. Achte darauf, welches Rohr zittert.', 'Skolendor kommt aus der Wand. Achte darauf, welches Rohr zittert.']]
 });

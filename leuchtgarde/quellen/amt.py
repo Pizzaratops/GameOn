@@ -62,8 +62,52 @@ def siegel(t,auf=0):
     m.poly(P,0,7,'wx',bev=4); 
     for s in(1,-1): m.push((0,0,s*6)); m.ell((0,0,0),(14,14,2.6),'wx2' if not auf else 'rt'); m.ell((0,0,s*1.6),(11,11,2.4),'wx'); m.poly([(-3,-7),(3,-7),(1.8,1),(4.4,4),(2.4,8),(-2.4,8),(-4.4,4),(-1.8,1)],s*3,1.5,'rt',bev=.8); m.pop()
     m.pop(); return m
+def taube(t,auf=0):
+    """Brieftaube aus gefaltetem Papier; auf: lässt den Brief los"""
+    m=_m(); f=np.sin(t); m.push((0,0,0),rz(.12+auf*.2)); m.poly([(22,2),(10,8),(-6,7),(-20,2),(-8,-6),(8,-6)],0,5.4,'pp',bev=5); m.poly([(20,4),(28,2),(20,-1)],0,2,'ms',bev=1.6); m.ell((17,4,0),(5.6,5.4,5),'pp'); [m.ell((20,5.6,s*4),(1.6,1.6,1.4),'rt') for s in(1,-1)]
+    m.poly([(-16,3),(-34,10),(-38,2),(-32,-4)],0,1.4,'pp2',bev=1.4); m.box((2,7,0),(5,1.2,5.6),'wx',r=.6)
+    for s in(1,-1): m.push((4,5,s*3),rx(s*(pi/2-.2)-s*f*.8)); m.poly([(9,0),(12,16),(2,34),(-8,40),(-10,22),(-12,4)],0,1.1,'pp',bev=2,pat=lambda q:np.abs(q[...,0]*.9+q[...,1]*.36-6)<.7,mat2='pp3'); m.poly([(2,34),(-8,40),(-10,30)],0,1.4,'bl',bev=1); m.pop()
+    if auf<.9: m.push((3,-13-auf*8,0),rz(auf*.5)); m.box((0,0,0),(10,6.6,1.2),'ws' if auf else 'pp',r=.4); m.poly([(-9,6),(9,6),(0,-1)],1.2,.7,'pp2',bev=.5); m.ell((0,0,2),(2.2,2.2,1),'wx'); m.pop()
+    m.pop(); return m
+def paket(t,auf=0):
+    """Paket auf Beinen; auf: -1 geduckt mit offenem Deckel, 1 springt und schnappt"""
+    m=_m(); w=(t!=0); a=max(0,-auf); b=max(0,auf); y=17-a*7+b*5
+    for s in(1,-1):
+        for x in(-10,10): g=t+(s>0)*pi+(x>0)*pi*.5; f=v(x+np.cos(g)*5*w-b*7,max(0,np.sin(g))*5*w+b*4,s*11); m.cap((x*.8,y-6,s*9),tuple(f+v(0,2,0)),2.4,1.8,'ho3'); m.ell(tuple(f+v(1.6,1.6,0)),(4,2,3),'ti')
+    m.push((0,y+8,0),rz(b*.22)); m.box((0,0,0),(20,14,17),'ms2',r=1.6,pat=lambda q:(np.abs(q[...,2])<2.2)|(np.abs(q[...,0]+2)<1.6),mat2='pp2'); m.box((20.4,-3,-3),(.7,5,6),'pp',r=.3,pat=lambda q:(np.mod(q[...,1],3)<.9)&(q[...,2]<1),mat2='ti'); m.box((20.6,4,8),(.7,3,3),'wx',r=.3)
+    o=max(a,b); m.push((-20,14,0),rz(o*.75)); m.box((20,2,0),(21,2.4,18),'ms2',r=1.2,pat=lambda q:np.abs(q[...,2])<2.2,mat2='pp2'); o>.2 and [m.cap((30-i*0,0,-14+i*5.6),(34,-6,-14+i*5.6),2,.3,'pp') for i in range(6)]; m.pop()
+    if o>.2: m.box((0,13,0),(17,1.6,14),'ti',r=.6); [m.ell((12,17,s*5),(2.8,3.4,2.8),'rt') for s in(1,-1)]; [m.cap((20,13,-14+i*5.6),(22,19,-14+i*5.6),2,.3,'pp') for i in range(6)]
+    m.pop(); return m
+def laeufer(lauf=0,hieb=0,neig=0,schlaff=0,lang=0,befallen=False):
+    """Skolendor, der Tausendfüßer der Rohrpost. hieb: -1 aufgebäumt, 1 nach vorn gestoßen; lang: gestreckt im Rohr"""
+    m=K(); g=befallen; m.mats={**MATS,'t':('#a08a5c' if g else '#12a3a4',.7),'t2':('#5a4a34' if g else '#0c4a68',.5),'gt':('#ff5a3a' if g else '#b8ff5a',-1),'ms':('#c89a4a',1.1),'pp':('#efe4c8',.1),'wx':('#c0242e',1.2),'ti':('#1a1c2c',.5)}; m.names=list(m.mats)
+    m.push((0,0,0),rz(neig)); hoch=(1-lang)*(1-schlaff); N=13
+    # Rückenlinie von hinten nach vorn
+    P=[]
+    for i in range(N):
+        u=i/(N-1); x=-78+u*118; y=-26+7*np.sin(i*.9+lauf)*(1-lang)*.5; r=float(np.interp(u,(.5,1),(0,1)))**1.4*hoch
+        x+=r*stufe(hieb,-34,-6,34); y+=r*stufe(hieb,62,40,14); P.append(v(x,y+lang*26,0))
+    for i in range(N):
+        q=P[i]; e=unit(P[min(N-1,i+1)]-P[max(0,i-1)]); w=float(np.arctan2(e[1],e[0])); R_=9+5*np.sin(pi*min(1,(i+2)/N*.86)); m.push(tuple(q),rz(w))
+        m.ell((0,0,0),(8.4,R_*.72,R_),'t2'); m.poly([(-7,2),(-5,R_*.86),(4,R_*.92),(8.6,R_*.5),(7,0)],0,R_*1.08,'t' if i%2 else 't2',bev=R_*.7,pat=lambda p:np.abs(p[...,2])<1.4,mat2='gt'); m.box((1,R_*.8,0),(1.4,1,R_*.5),'ms',r=.5)
+        if i<N-1:
+            for s in(1,-1):
+                a=lauf*1.+i*.95+(s>0)*.5; hebt=max(0,np.sin(a))*(lauf!=0); vor=np.cos(a)*7*(lauf!=0); bo=-34-q[1] if q[1]<-8 and not lang else -20; c,si=np.cos(w),np.sin(w); fx,fy=(vor*c+bo*si,-vor*si+bo*c) if q[1]<-8 and not lang else (7+vor*.5,-15)
+                m.cap((0,-1,s*R_*.8),(vor*.5,6,s*(R_+12)),2.7,2.1,'t2'); m.cap((vor*.5,6,s*(R_+12)),(fx,fy+hebt*7,s*(R_+19)),2.1,.5,'gt' if i%4==1 else 'ms')
+        if g and i in(3,6,9): m.box((1,R_*.95,R_*.3),(5,.9,5),'pp',r=.3); m.ell((2,R_*1.02,R_*.3),(2.6,1.2,2.6),'wx')
+        m.pop()
+    for s in(1,-1): m.cap(tuple(P[0]+v(-6,2,s*4)),tuple(P[0]+v(-26,12,s*13)),2.6,.5,'t'); m.cap(tuple(P[0]+v(-26,12,s*13)),tuple(P[0]+v(-34,8,s*15)),1.2,.2,'gt')
+    # Kopf mit Fühlern und Giftklauen
+    m.push(tuple(P[-1]+v(9,2,0)),rz(stufe(hieb,.35,-.05,-.12)*(1-schlaff)-.5*schlaff)); m.ell((3,0,0),(13,9.6,12.6),'t'); m.poly([(-6,4),(2,10),(13,7),(16,1),(4,3)],0,10,'t2',bev=5); m.box((14.4,-2,0),(2.4,3,6),'k',r=1.4)
+    for s in(1,-1):
+        m.ell((11,4,s*7.6),(4.4,3.6,3.6),'gt'); A=v(12,7,s*4); B=A+v(16,17,s*9); C_=B+v(20,-3,s*7); m.cap(tuple(A),tuple(B),1.6,1.2,'ms'); m.cap(tuple(B),tuple(C_),1.2,.4,'gt')
+        z=stufe(hieb,8,3,0); m.cap((6,-6,s*9),(19,-9,s*(12+z*.5)),4,3.2,'t2'); m.cap((19,-9,s*(12+z*.5)),(31,-12,s*(3+z)),3.2,.4,'w')
+    m.pop()
+    if g: # Paketschnur um den Leib
+        for i in(2,5,8): q=P[i]; m.push(tuple((P[i]+P[i+1])/2)); m.ell((0,0,0),(1.4,13,15),'wx'); m.pop()
+    m.pop(); return m
 # ---------- Bauteile
-PROPS=['schrank','schrank2','schrank3','aktenturm','aktenturm2','schalter','tuer','tuer2','uhr','bank','leuchte','nummer','regalplatte','regalplatte2','papierfeder','papierfeder2','stempelarm','rohr','gestell','leiter','blatt','archivtisch']
+PROPS=['schrank','schrank2','schrank3','aktenturm','aktenturm2','schalter','tuer','tuer2','uhr','bank','leuchte','nummer','regalplatte','regalplatte2','papierfeder','papierfeder2','stempelarm','rohr','gestell','leiter','blatt','archivtisch','rohrmund','rohrsaeule','paketberg','paketberg2','sortierer','briefkasten','sackwagen','waage']
 def prop(n):
     m=_m(); yaw=.35; w=34 if n[-1]=='2' else 48; R=np.random.default_rng(sum(map(ord,n)))
     def lade(x,y,b,h,z,auf=0,mat='bl'): # eine Schublade mit Griff und Schild
@@ -102,6 +146,16 @@ def prop(n):
     if n=='leiter': m.push((0,0,0),rz(-.16)); [m.cap((x,0,4),(x,150,4),2.2,2,'ho') for x in(-10,10)]; [m.cap((-10,14+k*17,4),(10,14+k*17,4),1.6,1.6,'ho2') for k in range(8)]; m.pop()
     if n=='blatt': m.box((0,0,0),(8,10,.8),'pp',r=.3,pat=lambda q:(np.mod(q[...,1]+1,4)<1)&(np.abs(q[...,0])<5.6),mat2='pp3'); yaw=0
     if n=='archivtisch': m.box((0,34,0),(48,3,17),'ho',r=1.4); [m.box((x,16,0),(4,16,13),'ho2',r=1.4) for x in(-40,40)]; [m.push((-24+k*3,39+k*4,0),ry(.1*(k%3-1))) and (m.box((0,0,0),(15,1.8,11),'ms2' if k%2 else 'pp',r=.6),m.pop()) for k in range(9)]; m.push((20,38,4),ry(-.2)); m.box((0,0,0),(15,1.6,12),'wx2',r=.6); m.box((0,2.2,0),(13,.8,10.4),'ws',r=.3); m.pop(); m.cap((2,37,-6),(2,56,-6),1.2,1.2,'ms'); m.ell((4,59,-4),(11,5,8),'la2')
+    if n=='rohrmund': m.box((0,3,0),(30,3,16),'bl3',r=1.4); [m.cap((x,0,0),(x,112,0),4,4,'ms2',pat=lambda q:np.mod(q[...,1],28)<4,mat2='ms') for x in(-22,22)]; m.cap((0,86,0),(0,250,0),17,17,'ms2',pat=lambda q:np.mod(q[...,1],30)<5,mat2='ms'); m.cap((0,78,0),(0,88,0),24,19,'ms'); m.ell((0,74,0),(20,3,20),'ti'); m.box((0,104,19),(12,7,2),'pp',r=.6); m.box((0,104,21),(8,1.4,.7),'wx',r=.3); [m.ell((x,82,17),(2.4,2.4,2),'la') for x in(-11,11)]; yaw=.15
+    if n=='rohrsaeule': m.cap((0,-4,0),(0,240,0),17,17,'ms2',pat=lambda q:np.mod(q[...,1],30)<5,mat2='ms'); m.box((0,60,16),(8,20,2.6),'gl',r=2); m.box((0,62,18),(5,7,1),'pp',r=.5); yaw=.15
+    if n[:9]=='paketberg':
+        S_=((-26,0,20,14),(16,0,22,17),(-10,28,18,12),(22,34,14,10),(-6,52,13,9),(18,54,10,8)) if n=='paketberg' else ((-8,0,20,13),(12,26,13,9),(-14,26,11,8))
+        for i,(x,y,b,h) in enumerate(S_): m.push((x,y+h,0),ry(R.uniform(-.4,.4))); m.box((0,0,0),(b,h,b*.7),('ms2','pp3','ho','ms2')[i%4],r=1.4,pat=lambda q:(np.abs(q[...,2])<1.8)|(np.abs(q[...,0])<1.4),mat2='pp2'); m.box((b*.45,h*.3,b*.72),(b*.36,h*.34,.6),'pp',r=.3); i%2 and m.box((-b*.5,h*.4,b*.72),(3,3,.6),'wx',r=.3); m.pop()
+    if n=='sortierer':
+        m.box((0,64,-4),(62,64,10),'ho2',r=2); [m.box((-50+i*20,20+j*22,5),(8.6,9.4,4),'ti',r=1) for i in range(6) for j in range(5)]; [m.box((-50+i*20+U,17+j*22+2,9.4),(6.4,5,.9),('pp','pp2','ms2','bl')[int(R.integers(4))],r=.3) for i in range(6) for j in range(5) for U in R.uniform(-2,2,1) if R.uniform()>.25]; m.box((0,132,-2),(66,4,13),'ho',r=1.4); yaw=.2
+    if n=='briefkasten': m.cap((0,0,0),(0,40,0),4,4,'bl3'); m.box((0,3,0),(12,3,10),'bl3',r=1.4); m.box((0,62,0),(20,25,14),'ms',r=5); m.box((0,78,13.6),(13,2,1.6),'ti',r=.6); m.box((0,60,14),(11,7,.8),'pp',r=.4); m.push((3,82,15),rz(.4)); m.box((0,0,0),(9,6,.8),'pp',r=.3); m.pop(); m.push((-8,46,14),rz(-.2)); m.box((0,0,2),(8,5.4,.8),'pp2',r=.3); m.pop()
+    if n=='sackwagen': [m.ell((0,8,s*12),(8,8,2.4),'ti') for s in(1,-1)]; m.push((0,8,0),rz(.32)); [m.cap((0,0,s*9),(0,86,s*9),2,2,'bl') for s in(1,-1)]; m.box((14,0,0),(15,1.6,11),'bl',r=.8); [m.box((13,14+i*25,0),(13-i,11.6,12),('ms2','pp3','ho')[i],r=1.2,pat=lambda q:np.abs(q[...,2])<1.7,mat2='pp2') for i in range(3)]; m.pop()
+    if n=='waage': m.box((0,14,0),(26,14,14),'bl2',r=3); m.box((0,30,0),(30,2.4,17),'ms',r=1); m.cap((-20,28,-8),(-20,70,-8),2.6,2.6,'bl'); m.ell((-20,78,-6),(15,15,5),'ms2'); m.ell((-20,78,-1),(12,12,3),'pp'); m.push((-20,78,3),rz(-1.9)); m.box((0,5,0),(1,6,.7),'wx',r=.3); m.pop(); m.box((8,42,0),(12,9,10),'ms2',r=1.2,pat=lambda q:np.abs(q[...,2])<1.7,mat2='pp2')
     im=m.render(yaw=yaw,pitch=.12); return im,im.info['o']
 def welten(OUT,n):
     """16 Das Amt für verlorenes Licht: ein Schacht ohne Decke, dahinter Schränke bis zum Horizont"""
@@ -133,6 +187,36 @@ def welten(OUT,n):
     for j in range(3):
         for i in range(-1,14): X=i*40+(20 if j%2 else 0)+10; m.box((X,-17-j*13,2),(18.6,5.7,8),('bl2','bl3','bl3')[j],r=1.2); m.box((X,-15.4-j*13,10.4),(6,2,.7),'pp3',r=.3); m.box((X,-20.4-j*13,10.8),(4.6,.8,1),'ms2',r=.4)
     im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,'boden16')
+def welten17(OUT):
+    """17 Die Poststelle: Rohrpost in allen Richtungen, dahinter Wände voller Fächer"""
+    save=lambda im,k:im.quantize(220,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(OUT+k+'.png')
+    c=kulisse.verlauf(480,270,['#140e14','#241a22','#3c2a2c','#6a4630','#a87a40']); y,x=np.mgrid[0:270,0:480].astype(F); by=np.tile(kulisse.BY,(68,120))[:270,:480]; R=np.random.default_rng(17); U=lambda a,b:float(R.uniform(a,b))
+    for i in range(48): # Fächerwand mit hellen Fenstern
+        X=i*10; c[:,X:X+1]=c[:,X:X+1]*.72
+    for j in range(27):
+        Y=j*10; c[Y:Y+1]=c[Y:Y+1]*.72; c[Y+1:Y+2]=c[Y+1:Y+2]*1.12
+        for i in range(48):
+            q=R.uniform(); 
+            if q<.3: a=int(U(2,5)); c[Y+3:Y+8,i*10+a:i*10+a+4]=c[Y+3:Y+8,i*10+a:i*10+a+4]*.5+np.array([239,228,200],F)*.24
+            elif q<.34: c[Y+3:Y+8,i*10+3:i*10+8]=np.array([255,210,120],F)*U(.5,.9)
+    for sx,sy,r in((90,40,150),(300,-10,190),(420,150,90)): g=np.floor(np.clip(1-np.hypot(x-sx,(y-sy)*1.1)/r,0,1)*4+by)/4; c+=g[...,None]*np.array([52,34,12],F)
+    Image.fromarray(np.clip(c,0,255).astype(np.uint8)).quantize(128,dither=Image.Dither.NONE).save(OUT+'himmel17.png')
+    def ding(e,i):
+        a=rgb(('#6a4a38','#33242a')[e]); t=(.6,.46)[e]; m=Model({k:('#%02x%02x%02x'%tuple(int(q) for q in rgb(c)*(1-t)+a*t),g) for k,(c,g) in AM.items()}); B=1.15 if e else .85; ring=lambda q:np.mod(q[...,1]+q[...,0],26*B)<4*B
+        for j in range(3 if e else 4):
+            X=(j-1.4)*32*B+U(-6,6); r=U(6,10)*B; h=U(60,170)*B; s=1 if U(0,1)>.5 else -1; m.cap((X,-10,-j*8),(X,h,-j*8),r,r,'ms2',pat=ring,mat2='ms'); m.ell((X,h,-j*8),(r*1.15,)*3,'ms'); L=U(26,60)*B; m.cap((X,h,-j*8),(X+s*L,h,-j*8),r,r,'ms2',pat=ring,mat2='ms'); m.ell((X+s*L,h,-j*8),(r*1.15,)*3,'ms'); m.cap((X+s*L,h,-j*8),(X+s*L,h+U(50,130)*B,-j*8),r,r,'ms2',pat=ring,mat2='ms')
+            if j%2==0: m.box((X,h*.45,r-j*8),(r*.5,13*B,2),'gl',r=1); m.box((X,h*.45+3,r+2-j*8),(r*.34,4*B,1),'la',r=.6)
+        if i%2: b=26*B; m.box((60*B,34*B,-6),(b,34*B,9),'ho2',r=2); [m.box((60*B-b*.66+u*b*.66,10*B+q*16*B,4),(b*.26,6*B,1),'pp' if (u+q+i)%3 else 'ti',r=.6) for u in range(3) for q in range(4)]
+        else: [m.box((58*B+U(-7,7),9*B+q*17*B,0),(U(12,20)*B,8*B,10),('ms2','pp3','ho')[q%3],r=1.2) for q in range(int(U(2,5)))]
+        return m
+    for e,(name,h,zahl) in enumerate((('fern',190,9),('mitte',205,7))):
+        L=Image.new('RGBA',(1220*HD,h*HD))
+        for i in range(zahl): im=ding(e,i).render(yaw=.25,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int((i*960/zahl+U(0,30)+110)*HD-ox),(h-6)*HD-oy)); L.alpha_composite(q)
+        save(kulisse.band(L,960*HD),f'{name}17')
+    m=_m(); [m.box((i*40+20,-5,0),(19.6,5,13),'ho' if i%2 else 'ho2',r=1,pat=lambda q:np.mod(q[...,2]+13,6.5)<.7,mat2='ho3') for i in range(12)]; m.box((240,-3.4,12.6),(242,1.4,1),'ms',r=.4)
+    for j in range(2): m.cap((-20,-20-j*16,2),(500,-20-j*16,2),6.6,6.6,'ms2',pat=lambda q,j=j:np.mod(q[...,0]+j*20,40)<4,mat2='ms')
+    [m.box((i*80+40,-20,9),(9,3.4,1.6),'gl',r=1) for i in range(6)]; m.box((240,-44,-4),(260,40,4),'ho3',r=1)
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,'boden17')
 def amtlich(OUT,k):
     """Fahle Figuren im Dienst des Amts: Papiergrau mit rotem Siegel"""
     im=Image.open(OUT+k+'.png').convert('RGBA'); a=np.array(im).astype(F); r,g,b=a[...,0],a[...,1],a[...,2]; t=(.35*r+.5*g+.15*b)[...,None]/255; rot=(r>g*1.5)&(r>140)
