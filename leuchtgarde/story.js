@@ -34,7 +34,7 @@ const SZENEN = {
   l10: { titel: 'Vor der Festung', level: 10, z: [['kaya', 'Er ist da oben. Er hat mir alles beigebracht, was ich kann.'], ['mika', 'Alles? Von uns hast du auch etwas gelernt.'], ['kaya', 'Stimmt. Gehen wir.']] },
   blut_vor: { titel: 'Blutrot, Kayas Lehrer', level: 10, gegner: 'blut', z: [['blut', 'Kaya. Deine Deckung ist immer noch offen.'], ['kaya', 'Du hast mir beigebracht, andere zu schützen. Warum dienst du Obsidian?'], ['blut', 'Ich habe zu viele Schüler verloren. Wenn alles Licht eins ist, verliert niemand mehr jemanden.']] },
   blut_nach: { titel: 'Die letzte Lektion', level: 10, gegner: 'blut', z: [['blut', 'Diesen letzten Schlag habe ich dir nie gezeigt.'], ['kaya', 'Den habe ich von meinem Team.'], ['blut', 'Dann hör gut zu. Wenn Obsidian das Licht vereint, erlischt jeder Ranger. Halte ihn auf.']] },
-  duell2: { titel: 'Obsidian', level: 10, gegner: 'obsidian', z: [['obsidian', 'Zehn Kolox, alle hellwach. Ich danke euch für die Arbeit.'], ['ren', 'Wir haben sie befreit!'], ['obsidian', 'Frei oder nicht, sie leuchten. Dürrmahr, bring mir ihr Licht.']] },
+  duell2: { titel: 'Obsidian', level: 10, gegner: 'obsidian', z: [['obsidian', 'Zehn Kolox, zehn Mechs, alle hellwach. Ich danke euch für die Arbeit.'], ['ren', 'Wir haben sie befreit!'], ['obsidian', 'Frei oder nicht, sie leuchten. Dürrmahr, bring mir ihr Licht.']] },
   sieg2: { titel: 'Das Prisma', level: 10, gegner: 'obsidian', z: [
     ['obsidian', 'Behaltet die Wüste. Das Prisma steht schon offen.', 'prisma'],
     ['', 'Das Prisma ist der Ort, an dem der Urkristall zerbrach.', 'prisma'],
@@ -55,7 +55,7 @@ const SZENEN = {
   l15: { titel: 'Das Herz des Prismas', level: 15, gegner: ['rost', 'gift', 'blut'], z: [['ren', 'Da ist er. Der Urkristall. Er ist fast wieder ganz.'], ['gift', 'Es fehlen nur noch unsere Farben.'], ['kaya', 'Die bekommt er nicht.']] },
   obsidian_vor: { titel: 'Der erste Ranger', level: 15, gegner: 'obsidian', z: [['obsidian', 'Vor euch gab es andere. Die ersten Ranger, meine Freunde. Ihre Farben stritten, bis nur ich übrig war.'], ['suri', 'Das tut mir leid.'], ['obsidian', 'Ein einziges Licht streitet nicht. Niemand muss mehr verlieren.'], ['kaya', 'Und niemand kann mehr lachen. Das ist kein Frieden. Das ist nur Stille.']] },
   obsidian_nach: { titel: 'Zu spät', level: 15, gegner: 'obsidian', z: [['obsidian', 'Ihr streitet doch auch. Ich habe euch gehört.'], ['ren', 'Ständig.'], ['bero', 'Vor allem beim Essen.'], ['obsidian', 'Und trotzdem steht ihr noch zusammen … Nein. Es ist zu spät. Umbragor ist schon wach.']] },
-  duell3: { titel: 'Umbragor', level: 15, gegner: 'obsidian', z: [['mika', 'Der schwarze Kristall zieht Obsidian in sich hinein!'], ['obsidian', 'Kein Licht. Keine Farben. Kein Streit.'], ['kaya', 'Wenn er Licht fressen will, geben wir ihm mehr, als er schlucken kann. Kolox, verbindet euch!']] },
+  duell3: { titel: 'Umbragor', level: 15, gegner: 'obsidian', z: [['mika', 'Der schwarze Kristall zieht Obsidian in sich hinein!'], ['obsidian', 'Kein Licht. Keine Farben. Kein Streit.'], ['kaya', 'Wenn er Licht fressen will, geben wir ihm mehr, als er schlucken kann. Mechs, verbindet euch!']] },
   sieg3: { titel: 'Alle Farben', level: 15, gegner: 'obsidian', z: [
     ['', 'Umbragor zerbricht. Aus seinem Inneren strömen alle gestohlenen Farben zurück in die Welt.', 'bruch'],
     ['obsidian', 'So viele … Ich hatte vergessen, wie sie aussehen.'], ['suri', 'Deine ist auch dabei. Siehst du? Ganz dunkles Blau.'], ['obsidian', 'Dunkelblau. Ja. Das war ich einmal.'],

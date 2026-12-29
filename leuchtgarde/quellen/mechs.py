@@ -40,7 +40,7 @@ def splitter(m): # trübe Splitter wachsen aus Schultern und Rücken
 def mech(k,w=1,schatten=False,**p):
     p={**RIESE,**p}
     if w<1: B=TIER[k]; t=fenster(w,.08,.86); tb=fenster(w,.2,.95); p={q:misch(B[q],p[q],tb if q=='lg' else t) for q in p}
-    T=TEILE[k]; m=K()
+    T=TEILE[k]; m=K(); m.pose=p
     if schatten: m.mats=truebe(); m.names=list(m.mats)
     m.push((0,0,0),rz(p['roll'])); h,l1,l2=T.masse; e=fenster(w,.1,.8)
     for s,(a,o,kn) in zip((1,-1),p['lg']):
