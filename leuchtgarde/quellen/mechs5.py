@@ -141,4 +141,37 @@ class Kaballor:
             for i in range(8): t0,t1=ang[i],ang[i+1]; m.poly([p(t0-.09,r*(1-f(i)*.6)),p(t0-.09,r),p(t1+.09,r),p(t1+.09,r*(1-f(i+1)*.6))],0,2.4,'pe',bev=.15); m.cap((*p(t0,r*.62),0),(*p(t1,r*.62),0),3.6*k,3.6*k,'pk' if i%2 else 'pk2')
             m.cap((0,4*k,0),(0,r*.72,0),4*k,3*k,'pf2'); m.pop()
         m.pop()
-TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax,katze=Lynxor,pferd=Kaballor)
+MATS.update({'eo':('#f4f8fa',.8),'eo2':('#b4c8d8',.6),'eb':('#2f8ad0',.7),'eb2':('#1a3f8a',.6),'em_':('#4ae0a0',-1),'eg_':('#ffd36a',1.5),'ed':('#3aa890',.6),'ez':('#fff0d8',.8),'et':('#e09a3a',.9)})
+mechs.TIER['elefant']=dict(mechs.TIER['waschbaer'])
+def ranken(q): return np.abs(np.sin(q[...,0]*.32+np.sin(q[...,1]*.25)*1.6)+np.sin(q[...,1]*.36+np.sin(q[...,0]*.2)*1.4))<.24
+def scheibe_(m,r,d,innen=1): m.ell((0,0,0),(r,r,d),'eo',pat=lambda q:np.abs(np.hypot(q[...,0],q[...,1])-r*.8)<r*.09,mat2='eb'); innen and m.ell((0,0,d*.5),(r*.55,r*.55,d*.8),'eo2',pat=ranken,mat2='eb') # Untertasse, Blick in Richtung z
+class Olifaron:
+    """Elefant aus Porzellan: Untertassen als Schultern und Ohren, der Rüssel hängt als Tülle vom Helm, die Kanne liegt auf dem Rücken, die Gleve hat zwei Stoßzähne"""
+    masse=(17,37,43); kopfhoehe=71; schulter=39
+    def ober(m,s,w): m.cap((0,0,0),(0,-36,0),9.6,8.8,'k'); m.box((1,-15,0),(12.6,14,12),'eo',r=8,pat=ranken,mat2='eb')
+    def unter(m,s,w): knie(m,'eo','em_'); m.cap((0,-4,0),(0,-38,0),7.8,7,'dm'); m.cap((0,-14,0),(0,-26,0),10,11.6,'eo',pat=ranken,mat2='eb'); m.box((0,-35,0),(12.4,2.2,12.4),'eg_',r=2)
+    def fuss(m,s,w): m.box((0,-3,0),(9,7,9),'eo2',r=4); m.poly([(-14,0),(-4,6),(11,3),(20,-6),(21,-12),(-15,-12)],0,10.6,'eo',bev=6); [m.ell((18,-9,z),(4.6,3.8,3),'ez') for z in(-6.6,0,6.6)]
+    def huefte(m,w): schurz(m,'eo','eb','em_',18); m.box((0,5,0),(15.4,2.8,17.4),'eg_',r=2)
+    def rumpf(m,w):
+        m.ell((0,33,0),(18.6,22,25.6),'eo2'); m.push((10,38,0),vorn); m.poly([(-30,12),(-13,20),(13,20),(30,12),(23,-10),(9,-21),(-9,-21),(-23,-10)],0,9,'eo',bev=9,pat=ranken,mat2='eb'); m.push((0,1,8)); m.ell((0,0,0),(14.6,14.6,3.4),'eg_'); m.ell((0,0,1.8),(12.4,12.4,3.2),'eb2'); m.ell((0,0,3),(9.6,9.6,2.8),'et'); m.ell((-3,3,4.6),(3,1.8,1.4),'ez'); m.pop(); m.pop()
+        m.push((2,57,0),rz(-.1)); m.cap((-1,-4,0),(-1,0,0),14,12,'eb'); m.pop(); q=fenster(w,.15,.9)
+        m.push((-24-4*q,36,0),rz(.18)); m.ell((0,0,0),(15,19,19),'eo',pat=ranken,mat2='eb'); m.ell((-1,18,0),(10,3.6,12),'eg_'); m.ell((-1,21,0),(7.6,3.6,9),'eo'); m.ell((-1,26,0),(3.4,3.8,3.4),'eg_'); [m.cap((-13+np.cos(t)*8,np.sin(t)*10,0),(-13+np.cos(t+.4)*8,np.sin(t+.4)*10,0),2.6,2.6,'eb2' if i%2 else 'eg_') for i,t in enumerate(np.arange(1.5,4.7,.4))]; m.pop()
+        [m.nozzle((-17,22,s*13),5.4,'em_',(-.8,-.6,0)) for s in(1,-1)]
+    def kopf(m,w):
+        helm(m,'eo','eo2','em_'); q=fenster(w,.2,.9); m.ell((1,9,0),(9,5,8.4),'eb'); m.ell((9.6,6,0),(3,3,3),'eg_')
+        P=v(12,-3,0); a=-.3 # Rüssel
+        for i in range(8): e=P+v(np.cos(a),np.sin(a),0)*3.7; r=4.2-i*.28; m.cap(tuple(P),tuple(e),r,r-.2,'eo' if i%3 else 'eb'); P=e; a+=-.34 if i<3 else .36*q+.05
+        m.ell(tuple(P),(3,3,3),'eg_')
+        for s in(1,-1): m.push((-3,3,s*13),ry(s*(-.55))@rx(-s*.1)); m.ell((-5*q,0,0),(14*(.6+.4*q),15,2.6),'eo',pat=lambda p:np.abs(np.hypot(p[...,0]+5*q,p[...,1])-11)<1.3,mat2='eb'); m.ell((-5*q,0,s*1.4),(7,8,2),'eo2',pat=ranken,mat2='eb'); m.pop(); m.cap((9,-8,s*6),(18,-13,s*8),2.4,1.6,'ez'); m.cap((18,-13,s*8),(26,-9,s*8.4),1.6,.3,'ez')
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),9,8.2,'dm'); m.box((0,-13,0),(10.2,6.8,10.2),'eb',r=5)
+    def elle(m,s,w): m.ell((0,0,0),(9.4,9.4,9.4),'dm'); m.cap((0,-5,0),(0,-26,0),10,13.4,'eo',pat=ranken,mat2='eb'); m.box((0,-30,0),(14,2,14),'eg_',r=2); hand(m,'eo2')
+    def achsel(m,s,w): m.ell((0,4,0),(15,13,13),'eo2'); m.push((0,9,s*5),rx(s*(pi/2-.5))@np.eye(3)); m.push((0,0,0),np.eye(3) if s>0 else ry(pi)); scheibe_(m,19,4.4); m.ell((0,0,5),(4.4,4.4,4.4),'eg_'); m.pop(); m.pop()
+    def beiwerk(m,w,H): # Doppelgleve aus zwei Stoßzähnen
+        q=fenster(w,.3,.88); A=lage(m,(-14,32,0),rz(2.6)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); k=.35+.65*q
+        m.cap((-44*k,0,0),(50*k,0,0),2.9,2.9,'eb2',pat=lines(0,9,2.4),mat2='eg_')
+        for s in(1,-1):
+            m.push((s*48*k,0,0),np.eye(3) if s>0 else rz(pi)); m.ell((0,0,0),(5.6*k+1,5.6*k+1,5.6),'eg_'); m.ell((3*k,0,0),(4.4,5,6.6),'em_'); P=v(3,0,0); a=-.5; n=9 if s>0 else 7
+            for i in range(n): e=P+v(np.cos(a),np.sin(a),0)*5.6*k; r=(5.4-5.*(i/n)**1.3)*k; r2=(5.4-5.*((i+1)/n)**1.3)*k; m.cap(tuple(P),tuple(e),r,max(.4,r2),'ez'); P=e; a+=.2
+            m.pop()
+        m.pop()
+TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax,katze=Lynxor,pferd=Kaballor,elefant=Olifaron)
