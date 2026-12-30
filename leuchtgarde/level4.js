@@ -95,3 +95,21 @@ LEVEL.push({
   LOSE: [[440, 'manta', 0, 'wgruen'], [880, 'koffer'], [1360, 'moewe'], [1640, 'tuerling'], [2960, 'koffer'], [3140, 'moewe'], [3380, 'tuerling'], [3500, 'manta', 0, 'wblau'], [3980, 'moewe'], [4240, 'koffer'], [5820, 'koffer'], [5960, 'moewe'], [6120, 'manta', 0, 'wrot'], [6260, 'tuerling'], [6360, 'moewe']],
   TIPP: [[0, 260, 'Dein Durchschlag macht alles nach, auch deine Schläge.', 'Dein Durchschlag macht alles nach, auch deine Schläge.'], [800, 976, 'Tritt auf das Stempelkissen. Dein Durchschlag tritt gleich noch einmal darauf.', 'Tritt auf das Stempelkissen. Dein Durchschlag tritt gleich noch einmal darauf.'], [2770, 2990, 'Die Sonne sieht dich an. Bleib nicht stehen.', 'Die Sonne sieht dich an. Bleib nicht stehen.'], [6450, 6570, 'Drei Füchse, ein Schatten. Zwischen ihnen bist du sicher.', 'Drei Füchse, ein Schatten. Zwischen ihnen bist du sicher.']]
 });
+LEVEL.push({
+  n: 21, name: 'Viertel nach Morgen', LEN: 7060, BOSSX: 6580, boss: 'kuckuck', musik: 'haus', bossmusik: 'k_kukkorax',
+  bild: { himmel: 'himmel21', fern: 'fern21', mitte: 'mitte21', boden: 'boden21', fy: 38, my: 24 }, ton: { h1: '#ffb87018', unten: '#1a1230', h2: '#241a4028', h3: '#ffd08a10', tief: ['#3a2430', '#2e1c30', '#24162c', '#1c1026', '#140c20', '#0e081a'], kante: '#2a1a20', sockel: '#3e2622' },
+  SEG: [[-60, 980], [1250, 2200], [2760, 3700], [3860, 5060], [5620, 7120]],
+  SCHWING: [[1115, -40, 214, .32], [2320, -60, 236, .3], [2480, -60, 246, .3, 1.6], [2640, -60, 236, .3, 3.1], [5180, -60, 236, .3], [5340, -60, 250, .3, 1.6], [5500, -60, 236, .3, 3.1]], // Aufhängung, Länge, Ausschlag, Versatz
+  UHR: [860, 1500, 2130, 3120, 3640, 4380, 5000, 5780, 6400],
+  PLAT: [[560, 156, 'brett'], [1400, 156, 'brett'], [1560, 102, 'brett2'], [1760, 158, 'brett'], [3040, 158, 'brett2'], [3300, 156, 'brett'], [3480, 102, 'brett2'], [3780, 178, 'brett2'], [4080, 156, 'brett'], [4620, 158, 'brett2'], [4880, 158, 'brett'], [5890, 156, 'brett'], [6080, 102, 'brett2'], [6720, 156, 'brett2'], [6930, 156, 'brett2']],
+  FEDER: [1310, 3960, 5760],
+  DEKO: [[50, 'treppe'], [200, 'garderobe'], [340, 'kommode'], [460, 'bilder'], [600, 'sessel'], [740, 'fensterh'], [1310, 'herd'], [1420, 'esstisch'], [1610, 'bilder2'], [1720, 'kommode'], [1850, 'sessel'], [1990, 'fensterh'], [2830, 'puppenhaus'], [2960, 'bett'], [3230, 'bilder'], [3360, 'garderobe'], [3520, 'sessel'], [3930, 'fensterh'], [4080, 'esstisch'], [4240, 'herd'], [4520, 'bilder2'], [4660, 'sessel'], [4800, 'kommode'], [4920, 'bilder'], [5690, 'garderobe'], [5920, 'bett'], [6080, 'fensterh'], [6220, 'puppenhaus'], [6330, 'bilder'], [6520, 'kommode'], [6820, 'fensterh']],
+  DINGE: [[150, 0, 'krug'], [250, 0, 'kiste', 'wblau'], [560, 156, 'krug'], [930, 0, 'krug'], [1280, 0, 'krug'], [1560, 102, 'kiste', 'herz'], [1760, 158, 'krug'], [2060, 0, 'kiste', 'kern'], [2800, 0, 'krug'], [3480, 102, 'kiste', 'herz'], [3580, 0, 'krug'], [3900, 0, 'krug'], [4080, 156, 'krug'], [4620, 158, 'krug'], [4880, 158, 'kiste', 'herz'], [5660, 0, 'krug'], [6080, 102, 'kiste', 'herz'], [6300, 0, 'krug'], [6460, 0, 'kiste', 'kern']],
+  szene: [2, 4440, 'foto21'],
+  KAMPF: [
+    { x: 340, b: 560, w: [['stuhl r', 'fahl l', 'gabel r'], ['lampe r', 'stuhl l', 'fahl r'], ['gabel l', 'gabel r', 'stuhl r']] },
+    { x: 1440, b: 560, w: [['lampe r', 'stuhl l', 'gabel r'], ['hammer l', 'stuhl r', 'gabel l', 'stecher r'], ['lampe l', 'lampe r', 'stuhl l']] },
+    { x: 4420, b: 560, w: [['stuhl r', 'stuhl l', 'lampe r'], ['tuerling l', 'gabel r', 'wirbler r', 'gabel l'], ['mieter r']] }],
+  LOSE: [[440, 'manta', 0, 'wgruen'], [880, 'stuhl'], [1360, 'gabel'], [1640, 'lampe'], [2960, 'stuhl'], [3140, 'gabel'], [3380, 'lampe'], [3500, 'manta', 0, 'wgelb'], [3980, 'gabel'], [4240, 'stuhl'], [5820, 'stuhl'], [5960, 'gabel'], [6120, 'manta', 0, 'wrot'], [6260, 'lampe'], [6360, 'gabel']],
+  TIPP: [[0, 260, 'Wenn die Uhr schlägt, steht ihr wieder da, wo ihr eben wart.', 'Wenn die Uhr schlägt, steht ihr wieder da, wo ihr eben wart.'], [760, 976, 'Schlag gegen eine Standuhr, dann fängt die Zeit von vorn an.', 'Schlag gegen eine Standuhr, dann fängt die Zeit von vorn an.'], [2770, 2990, 'Der Schlag nimmt auch den letzten Treffer zurück.', 'Der Schlag nimmt auch den letzten Treffer zurück.'], [6450, 6570, 'Spring, wenn ein Zeiger an dir vorbeikommt.', 'Spring, wenn ein Zeiger an dir vorbeikommt.']]
+});
