@@ -43,6 +43,8 @@ let V, LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR;
 function ebene(n) { V = LEVEL[n]; ({ LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR = [] } = V); }
 // Jede Figur ruft die Maschine ihres Tieres: Kaya Hammrak, Ren Fangor, Mika Narvox, Bero Krabrok, Suri Mantaris, in der Wüste zuerst die Maschine aus Region 2
 const LAB = { an: false }; // Entwickler-Optionen, siehe labor.js
+const CODES = { 1: ['ewig', 'Unsterblichkeit'], 2: ['schweb', 'Schweben'] }, CODE = { ewig: false, schweb: false }; // Codes aus dem Pausenmenü, gelten bis zum Neuladen der Seite
+const ewig = () => CODE.ewig || LAB.an && LAB.heil;
 const befreit = {}, istFrei = n => !!LEVEL[n] && (LAB.an || !!befreit[n] || +Ton.lies('lg-zeit' + n, 0) > 0);
 const region = n => Math.ceil(n / 5), kolox = n => HELD[TEAM[(n - 1) % 5]]; // jede Figur hat je Region eine Maschine
 const rufbar = () => { if (LAB.an && LAB.ruf) return LAB.ruf; const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 20 ? [20, 15, 10, 5, 0] : V.n > 15 ? [15, 10, 5, 0] : V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = LEVEL.length - 1; i > 0; i--) if (istFrei(i)) return i; return 0; };
@@ -161,9 +163,15 @@ const wackel = n => { if (!RUHIG) G.wackel = Math.max(G.wackel, n); };
 
 /* ---------- Boden und Bewegung ---------- */
 const grund = x => SEG.some(s => x > s[0] && x < s[1]);
+const SCHWEB = 10; // so hoch trägt der Code 2 über Lava und Abgründe
+function schweben(e) { // hält die Figur in der Luft, sie läuft und springt dort wie auf festem Boden
+  e.y += (GY - SCHWEB - e.y) * .25; e.vy = 0; e.boden = true;
+  if (G.t % 12 === 0) { const c = HELD[e.held].g; G.fx.push({ k: 'ring', x: e.x, y: e.y + 4, c, R: 24, t: 0, T: 16, flach: 1 }); funken(e.x, e.y + 4, c, 3, 1); }
+}
 function falle(e, durch = false) { // Schwerkraft, Boden, Plattformen von oben
   e.vy = Math.min(e.vy + (V.leicht && TRUPP.includes(e) ? .25 : .42), 9); const alt = e.y; e.y += e.vy; const war = e.boden; e.boden = false; e.pf = null; if (e.vy < 0) return;
   if (!durch) for (const p of G.plat) if (!p.weg && abs(e.x - p.x) < p.w + 8 && alt <= p.y + 3 && e.y >= p.y) { e.y = p.y; e.vy = 0; e.boden = true; e.pf = p; break; }
+  if (CODE.schweb && !e.boden && e.y >= GY - SCHWEB && TRUPP.includes(e) && !grund(e.x)) return schweben(e);
   if (!e.boden && e.y >= GY && alt <= GY + 8 && (!TRUPP.includes(e) && !e.los || grund(e.x))) // Gegnerwellen laufen auch vom Rand herein, wo die Straße fehlt
     { e.y = GY; e.vy = 0; e.boden = true; }
   if (e.boden && !war && TRUPP.includes(e)) { staub(e.x, e.y); }
@@ -262,7 +270,7 @@ function perfekt() { // im letzten Moment ausgewichen: alles außer der eigenen 
   if (P.st !== 'dash' || P.t > 11 || P.perf) return; P.perf = true; G.lupe = 84 + 42 * hat('lupe'); G.lupeN = 0; G.energie = Math.min(300, G.energie + 20); stilPlus('p', 26); P.dashCd = 0; Ton.spiel('lupe'); G.fx.push({ k: 'ring', x: P.x, y: P.y - 46, c: '#8ff0ff', R: 90, t: 0, T: 20 }); sag('Perfekt ausgewichen!');
 }
 function aua(dmg, vonX, wucht = 2.6) {
-  if (LAB.an && LAB.heil && P.st !== 'dash') return false;
+  if (ewig() && P.st !== 'dash') return false;
   if (P.st === 'dash') perfekt();
   if (P.inv > 0 || P.st === 'ko' || P.st === 'dash' || P.st === 'team' || P.raus || G.cut || P.st === 'kraft') return false; dmg *= 1 - .1 * hat('panzer');
   if (gepanzert()) { G.hp[G.held] = Math.max(1, G.hp[G.held] - dmg * .35); P.inv = 34; P.weiss = 4; Ton.spiel('klirr'); stern(P.x, P.y - 56, '#c8f4ff', 20); wackel(2); return true; } // die Rüstung steckt Treffer weg, ohne zu wanken
@@ -352,7 +360,7 @@ function heldTick() {
   if (P.dashCd <= 0 && P.st !== 'dash' && P.st !== 'weh' && P.st !== 'kraft' && P.st !== 'team' && !(P.st === 'schlag' && P.t < P.z[0] + P.z[1]) && !P.luftDash && frisch('dash')) { if (!P.boden) P.luftDash = true; P.salto = 0; P.st = 'dash'; P.t = 0; P.perf = false; P.df = l || P.f; P.f = P.df; Ton.spiel('husch'); staub(P.x, P.y); }
   P.x += P.vx; if (P.st !== 'dash') falle(P, durch); else { if (!grund(P.x) && !P.pf && P.y >= GY) { P.boden = false; } }
   if (P.boden && !P.pf && P.y === GY && grund(P.x - 26) && grund(P.x + 26)) P.safe = P.x;
-  if (P.y > 380) { G.hp[G.held] = Math.max(0, G.hp[G.held] - 14); Ton.spiel('aua'); { const q = TRUPP.find(q => q !== P && wach(q) && q.boden && !q.pf); P.x = q && abs(P.safe - q.x) > 200 ? q.safe : P.safe; } P.y = GY; P.vx = P.vy = 0; P.st = 'frei'; P.inv = 90; P.boden = true; G.fx.push({ k: 'saeule', x: P.x, y: P.y, c: h.g, t: 0, T: 18 }); if (G.hp[G.held] <= 0) { G.ko++; P.st = 'ko'; P.t = 0; } }
+  if (P.y > 380) { if (!ewig()) G.hp[G.held] = Math.max(0, G.hp[G.held] - 14); Ton.spiel('aua'); { const q = TRUPP.find(q => q !== P && wach(q) && q.boden && !q.pf); P.x = q && abs(P.safe - q.x) > 200 ? q.safe : P.safe; } P.y = GY; P.vx = P.vy = 0; P.st = 'frei'; P.inv = 90; P.boden = true; G.fx.push({ k: 'saeule', x: P.x, y: P.y, c: h.g, t: 0, T: 18 }); if (G.hp[G.held] <= 0) { G.ko++; P.st = 'ko'; P.t = 0; } }
   for (const q of G.feder) { if (q.t > 0) q.t--; if (abs(P.x - q.x) < 25 && P.vy >= 0 && P.y >= GY - 15 && P.y <= GY + 6 && P.st !== 'ko' && P.st !== 'dash') { q.t = 18; P.vy = -11.4; P.boden = false; P.y = GY - 16; P.gesprungen = false; P.spruenge = 1; P.luft = 9; if (P.st === 'schlag') P.st = 'frei'; Ton.spiel('feder'); staub(P.x, GY, 6); } }
   rand();
   if (P === TRUPP[0] || TRUPP[0].raus) for (const k in G.hp) if (k !== G.held && !besetzt(k) && G.hp[k] > 0 && G.hp[k] < 70 + 15 * hat('bank')) G.hp[k] = Math.min(70 + 15 * hat('bank'), G.hp[k] + .025 * (1 + hat('bank')));
@@ -798,7 +806,12 @@ function titel() { grau(0); if (G.szene) szeneZu(); G.an = false; G.boss = null;
   const zwei = touch ? [] : [el('div', { className: 'row zahl' }, name, ...['Allein', 'Zu zweit'].map((t, i) => { const b = el('button', { className: 'sm', textContent: t, onclick: () => { G.koop = !!i; wahl1 = null; knoepfe.forEach(k => { k.disabled = false; }); b.parentNode.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-checked', j === i)); text(); } }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', !!G.koop === !!i); return b; }))]; if (touch) G.koop = false; text();
   tafel(el('h1', { textContent: 'LIGHT FORCE' }), lv, ...(touch ? [name] : zwei), frage, el('div', { className: 'helden' + (alle.length > 5 ? ' viele' : '') }, ...knoepfe)); }
 const TASTEN = () => G.koop ? 'Person 1: A und D laufen, W springt, F schlägt, G Kraft, R wechselt, T ruft den Kolox, E legt die Rüstung an, S lässt dich fallen.\nPerson 2: Pfeiltasten laufen und springen, K schlägt, L Kraft, O wechselt, I ruft den Kolox, U legt die Rüstung an. Auch der Ziffernblock geht: 1, 2, 3, 0 und 5.\nZweimal schnell zur Seite tippen weicht aus.' : touch ? 'Schlag dreimal für die Schlagfolge. Zweimal Sprung für den Doppelsprung. Zweimal schnell ◀ oder ▶ weicht aus. Mit drei vollen Balken erscheint die Taste Kolox, mit drei Light Crystals die Taste Rüstung. ▼ lässt dich von Plattformen fallen.' : '← → laufen, zweimal schnell tippen weicht aus. Leertaste springt, noch einmal für den Doppelsprung. X schlagen, C Kraft, V wechselt mit Team-Angriff, B ruft mit drei vollen Balken einen Kolox, N legt für drei Light Crystals die Rüstung an, ↓ von Plattformen fallen.';
-function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); if (LAB.an && LAB.art === 'uebung') return uebungTafel(); tafel(el('h2', { textContent: 'Pause' }), ...(G.mech ? MECHTASTEN() : TASTEN()).split('\n').map(t => el('p', { textContent: t })), ...besitz(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf(RAUS(), () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
+function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); if (LAB.an && LAB.art === 'uebung') return uebungTafel(); tafel(el('h2', { textContent: 'Pause' }), ...(G.mech ? MECHTASTEN() : TASTEN()).split('\n').map(t => el('p', { textContent: t })), ...besitz(), codeFeld(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf(RAUS(), () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
+function codeFeld() { // derselbe Code noch einmal schaltet wieder aus
+  const an = () => { const L = Object.values(CODES).filter(([k]) => CODE[k]).map(c => c[1]); return L.length ? 'Aktiv: ' + L.join(' und ') : ''; };
+  const feld = el('input', { id: 'code', type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 4 }), text = el('span', { textContent: an() }); text.setAttribute('role', 'status');
+  return el('form', { className: 'code', onsubmit: e => { e.preventDefault(); const c = CODES[feld.value.trim()]; if (!feld.value.trim()) return; feld.value = ''; if (!c) { text.textContent = 'Diesen Code gibt es nicht'; Ton.spiel('klirr'); return; } CODE[c[0]] = !CODE[c[0]]; text.textContent = an() || c[1] + ' ist aus'; Ton.spiel('gut'); } }, el('label', { htmlFor: 'code', textContent: 'Code' }), feld, el('button', { className: 'sm', textContent: 'OK' }), text);
+}
 function weiter() { G.pausiert = false; Ton.halt(false); schliess(); }
 function verloren() { dran(TRUPP[0]); if (LAB.an && LAB.art === 'uebung') return uebung(LAB.nurRuf); G.an = false; Ton.musik(null); tafel(el('h2', { textContent: 'Das Team ist erschöpft' }), el('p', { textContent: 'Am letzten Zwischenstand geht es mit allen weiter.' }), el('div', { className: 'row' }, knopf('Noch einmal', () => start(G.held, 1)), knopf(RAUS(), titel, 1))); }
 const RAUS = () => LAB.an ? 'Zum Dev-Menü' : 'Zum Titel';

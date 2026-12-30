@@ -83,7 +83,7 @@ function trifftB(dmg, schwer, kraft) {
   if (schwer && !(B.st === 'holt' && GB[B.n].schwer) && B.st !== 'haut' && B.y >= GY || kraft) { B.st = 'weh'; B.t = 0; B.vx = (sign(B.x - A.x) || 1) * 4; B.y = GY; B.vy = 0; }
 }
 function trifftA(dmg, x, schwer) {
-  const { A } = D; if (A.st === 'dash' && A.t < 13 && !A.perf) { A.perf = 1; G.lupe = 90 + 42 * hat('lupe'); G.lupeN = 0; G.energie = Math.min(300, G.energie + 25); sag('Perfekt ausgewichen!'); Ton.spiel('lupe'); G.fx.push({ k: 'ring', x: A.x, y: A.y - 100, c: '#8ff0ff', R: 130, t: 0, T: 22 }); } dmg *= 1 - .1 * hat('panzer'); if (A.inv > 0 || A.st === 'ko' || D.sturm || A.st === 'strahl') return; const r = sign(A.x - x) || -1;
+  const { A } = D; if (A.st === 'dash' && A.t < 13 && !A.perf) { A.perf = 1; G.lupe = 90 + 42 * hat('lupe'); G.lupeN = 0; G.energie = Math.min(300, G.energie + 25); sag('Perfekt ausgewichen!'); Ton.spiel('lupe'); G.fx.push({ k: 'ring', x: A.x, y: A.y - 100, c: '#8ff0ff', R: 130, t: 0, T: 22 }); } dmg *= 1 - .1 * hat('panzer'); if (CODE.ewig || A.inv > 0 || A.st === 'ko' || D.sturm || A.st === 'strahl') return; const r = sign(A.x - x) || -1;
   if (A.st === 'block' && !schwer) { A.hp -= dmg * .12; A.vx = r * 2; A.weiss = 3; G.energie = Math.min(300, G.energie + 8); Ton.spiel('klirr'); stern(A.x - r * 40, A.y - 110, '#c8f4ff', 22); G.stopp = 3; }
   else { if (A.st === 'block') sag('Block durchbrochen!', 'Schweren Schlägen weichst du besser aus'); A.hp -= dmg; A.st = 'weh'; A.t = 0; A.vx = r * 5; A.inv = 46; A.weiss = 5; G.serie = 0; serieZeig(); G.stopp = 8; wackel(9); Ton.spiel('aua'); Ton.spiel('wumms'); stern(A.x, A.y - 100, '#ff8a8a', 34); }
   if (A.hp <= 0) { A.hp = 0; A.st = 'ko'; D.ph = 'aus'; D.t = 0; G.shots = []; wackel(14); loslassen(); Ton.musik(null); }

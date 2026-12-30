@@ -291,7 +291,7 @@ const MKRAFT = { // die eigene Fähigkeit jedes Mechs
     if (t > 74) A.st = 'frei'; return ['win', 0]; }
 };
 function mechAua(dmg, x, schwer) {
-  const { A } = M; if (LAB.an && LAB.heil && A.st !== 'dash') return false; if (A.st === 'dash' && A.t < 13 && !A.perf) { A.perf = 1; G.lupe = 80 + 42 * hat('lupe'); G.lupeN = 0; G.energie = Math.min(300, G.energie + 25); sag('Perfekt ausgewichen!'); Ton.spiel('lupe'); G.fx.push({ k: 'ring', x: A.x, y: A.y - 70, c: '#8ff0ff', R: 100, t: 0, T: 22 }); }
+  const { A } = M; if (ewig() && A.st !== 'dash') return false; if (A.st === 'dash' && A.t < 13 && !A.perf) { A.perf = 1; G.lupe = 80 + 42 * hat('lupe'); G.lupeN = 0; G.energie = Math.min(300, G.energie + 25); sag('Perfekt ausgewichen!'); Ton.spiel('lupe'); G.fx.push({ k: 'ring', x: A.x, y: A.y - 70, c: '#8ff0ff', R: 100, t: 0, T: 22 }); }
   if (A.inv > 0 || M.sturm || M.ph !== 'kampf') return false; dmg *= 1 - .1 * hat('panzer'); const r = sign(A.x - x) || -1;
   if (A.st === 'block' && !schwer) { A.hp -= dmg * .12; A.vx = r * 2; A.weiss = 3; A.inv = 8; G.energie = Math.min(300, G.energie + 6); Ton.spiel('klirr'); stern(A.x - r * 30, A.y - 78, '#c8f4ff', 18); G.stopp = 2; }
   else { const klein_ = dmg < 26; if (A.st === 'block') sag('Block durchbrochen!', 'Schweren Schlägen weichst du besser aus'); A.hp -= dmg; A.weiss = 5; Ton.spiel('aua'); stern(A.x, A.y - 70, '#ff8a8a', klein_ ? 14 : 28); if (klein_) A.inv = 26; else { A.st = 'weh'; A.t = 0; A.stampf = 0; A.vx = r * 4.4; A.inv = 50; G.serie = 0; serieZeig(); G.stopp = 7; wackel(7); Ton.spiel('wumms'); } }
