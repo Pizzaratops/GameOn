@@ -165,8 +165,58 @@ def tipper(t,auf=0):
     m.cap((-11,23,-22),(-11,23,22),5.6,5.6,'ti'); m.cap((-11,23,-26),(-11,23,-21),3,3.6,'ms'); m.cap((-11,23,26),(-11,23,21),3,3.6,'ms'); m.push((-13,28,0),rz(.16)); m.box((0,13,0),(1,16,15),'pp',r=.4,pat=lambda q:(np.mod(q[...,1],5)<1.2)&(np.abs(q[...,2])<11),mat2='ti'); m.pop()
     for s in(1,-1): m.ell((8,21,s*8),(4,4.6,4),'ws'); m.ell((11,21,s*8.6),(1.9,2.6,2.2),'rt')
     m.pop(); return m
+def schubfach(m,b,h,mat,mat2='ms',schild='pp'): # eine Schublade, zeigt nach +z
+    m.box((0,0,0),(b,h,2.4),mat,r=1.2); m.box((0,h*.3,2.6),(b*.5,h*.24,.8),schild,r=.3); m.box((0,-h*.34,3.2),(b*.34,1.1,1.5),mat2,r=.5)
+def kroete(lauf=0,hieb=0,neig=0,zu=0,kreis=0,befallen=False):
+    """Testugor, die Schildkröte aus Aktenschränken. befallen trägt sie eine Richterperücke; zu: in den Panzer gezogen, kreis: Drehung als Kreisel"""
+    m=K(); g=befallen; m.mats={**MATS,'o':('#7a6a4c' if g else '#f0a41c',.7),'o2':('#3e3428' if g else '#96480f',.5),'pl':('#8c7c5c' if g else '#ffc85a',.5),'go':('#ff4a3a' if g else '#5ae8ff',-1),'ho':('#5c3828',.4),'ms':('#d8a448',1.2),'pp':('#efe4c8',.1),'pe':('#f4f0e6',.1),'pe2':('#c4bcae',.1),'wx':('#c0242e',1.2),'ti':('#1a1c2c',.5)}; m.names=list(m.mats); f=1-zu
+    m.push((0,0,0),rz(neig)@ry(kreis)); a=max(0,-hieb); b=max(0,hieb)
+    m.push((-4,2,0),rz(a*.42*f-b*.12*f)); m.ell((0,-4,0),(43,11,33),'o2'); m.ell((0,0,0),(46,6,36),'pl',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,0])*3.2,1.)<.12,mat2='ms') # Rand
+    m.ell((0,3,0),(40,31,31),'o',pat=lambda q:(np.mod(q[...,0]+4,22)<1.6)|(np.abs(np.abs(q[...,2])-13)<.8),mat2='o2')
+    for x,y,t in((-24,18,.72),(-2,31.4,.04),(20,20,-.66)): # Schubladen im Panzer
+        for s in(1,-1): m.push((x,y-8,s*(21 if x else 18.6)),rz(t)@rx(-s*.75)@(ry(0) if s>0 else ry(pi))); schubfach(m,8.6,6.4,'o2' if x else 'ho'); m.pop()
+        m.push((x,y+(1.4 if x else 2),0),rz(t)@rx(-pi/2)); schubfach(m,8.4,9,'ho' if x else 'o2'); m.pop()
+    if not zu: m.push((-14,27,12),rz(.5)@rx(-.8)); m.box((0,0,4),(7,5.4,6),'ho',r=1); [m.box((-5+i*2.4,5,5),(.8,5,4),('pp','pe2')[i%2],r=.3) for i in range(5)]; m.pop()
+    if g: # Aktenband und Siegel über dem Panzer
+        m.push((-4,4,0),rx(0)); m.ell((0,0,0),(3,32.4,32.4),'pp',pat=lambda q:np.mod(q[...,2]+q[...,1],10)<1.6,mat2='pe2'); m.pop(); m.push((1,20,25),rx(-.6)); m.ell((0,0,0),(8,8,3),'wx',pat=lambda q:np.abs(np.hypot(q[...,0],q[...,1])-4.6)<.8,mat2='ti'); m.box((2,-11,-1),(4,7,.8),'pp',r=.4); m.pop()
+    m.pop()
+    if zu<.9: # Kopf, Beine und Hammerschwanz
+        hx=40*f+a*4+b*15; hy=6+a*24-b*9; m.cap((26,0,0),(hx+4,hy+2,0),10,9,'o2',pat=lines(0,5,1.2),mat2='o'); m.push((hx+14,hy+5,0),rz(a*.3-b*.2))
+        m.ell((0,0,0),(14,11,11),'o'); m.poly([(4,-9),(12,-8),(21,-2),(22,4),(12,7),(2,6)],0,8,'o2',bev=5); m.poly([(16,4),(24,1),(25,-7),(18,-4)],0,5,'pl',bev=3); m.push((5,-7,0),rz(-.12-.5*max(a,b))); m.box((8,-2,0),(9,2,6),'o2',r=1.4); m.pop()
+        for s in(1,-1): m.ell((9,5,s*8.4),(4,3.6,2.8),'go'); m.push((9,9,s*8.6),rz(-.35 if g else .1)); m.box((0,0,0),(5.4,1.6,3),'o2',r=1); m.pop()
+        if g: # Perücke
+            m.ell((-3,8,0),(13,8,12),'pe'); [m.ell((-3-i*3.4,6-i*6.4,s*(12-i*.4)),(4.6,3.8,4),'pe' if i%2 else 'pe2') for s in(1,-1) for i in range(4)]; [m.ell((x,14-abs(x+3)*.24,z),(3.6,3,3.6),'pe2' if (i+j)%2 else 'pe') for i,x in enumerate((-11,-5,1,7)) for j,z in enumerate((-6,0,6))]
+        m.pop()
+        for s in(1,-1):
+            for v_,x0 in((1,22),(0,-24)):
+                q=lauf+(s>0)*pi+(v_*pi); w=(lauf!=0); F_=v(x0+np.cos(q)*8*w+v_*(a*12+b*6),-27+max(0,np.sin(q))*7*w+v_*a*(26 if s>0 else 14),s*25); m.cap((x0*.86,-5,s*21),tuple(F_+v(-1,5,0)),10,9,'o',pat=lambda q:np.mod(q[...,1]*1.3+q[...,0],7)<1.4,mat2='o2'); m.box(tuple(F_+v(2,0,0)),(10,4.6,8.6),'o2',r=3); [m.cap(tuple(F_+v(11,-1,j*5)),tuple(F_+v(16,-3.4,j*5)),2.2,.6,'pe2') for j in(-1,0,1)]
+        T=v(-44,-2,0); E=T+v(-19,10+a*9-b*4,0); m.cap(tuple(T),tuple(E),6,4.4,'o2',pat=lines(0,5,1.3),mat2='o'); m.push(tuple(E),rz(.55+a*.3)); m.cap((0,-9,0),(0,9,0),7.4,7.4,'ho'); [m.cap((0,y-1.4,0),(0,y+1.4,0),8,8,'ms') for y in(-7,7)]; m.pop()
+    else: [m.box((x,-6,0),(3,4,16),'ti',r=1) for x in(37,-41)]; [m.ell((39,-4,s*6),(2,2,2.4),'go') for s in(1,-1)]
+    m.pop(); return m
+def hammer(t,auf=0):
+    """Richterhammer auf Beinen; auf: -1 lehnt sich weit zurück, 1 schlägt mit dem Kopf auf den Boden"""
+    m=_m(); a=max(0,-auf); b=max(0,auf); w=(t!=0)
+    for s in(1,-1): g=t+(s>0)*pi; F_=v(np.cos(g)*9*w,max(0,np.sin(g))*6*w,s*7); m.cap((0,14,s*4),tuple(F_+v(0,3,0)),3,2.6,'ho3'); m.ell(tuple(F_+v(3,2.4,0)),(6.4,2.8,4.2),'ti')
+    m.push((0,13,0),rz(a*.62-b*1.32)); m.cap((0,0,0),(0,38,0),4.4,3.6,'ho',pat=lines(1,9,1.4),mat2='ms'); m.push((0,47,0)); m.cap((-15,0,0),(15,0,0),12.4,12.4,'ho'); [(m.cap((x-1.6,0,0),(x+1.6,0,0),13.4,13.4,'ms')) for x in(-12,12)]; m.cap((-24,0,0),(-20,0,0),10,11,'ho2'); m.cap((22,0,0),(26,0,0),11,10,'ho2')
+    for s in(1,-1): m.ell((3,3,s*11.4),(4.6,4.6,2.6),'ws'); m.ell((5,2.6,s*13.2),(2,2.4,1.4),'rt'); m.push((3,8,s*12.4),rz(-.3)); m.box((0,0,0),(5.4,1.4,1.6),'ho3',r=.7); m.pop()
+    m.pop(); [m.cap((0,24,s*3),(8+a*4,18+a*10,s*13),2.2,1.8,'ho3') or m.ell((8+a*4,18+a*10,s*13),(3,3,3),'pp') for s in(1,-1)]; m.pop(); return m
+def paragraf(t,auf=0):
+    """Ein Paragrafenzeichen als fliegende Schlange; auf: gestreckt zum Biss"""
+    m=_m(); P=[]; n=26
+    for i in range(n):
+        u=i/(n-1); w=u*2*pi*1.0; y=25-50*u; x=11*np.sin(u*4*pi+.5)*(1-.0*u); z=6*np.cos(u*4*pi+.5); k=1-auf*.75; P.append(v(x*k+auf*(25-y)*-.8+np.sin(t+u*7)*2.4,y*(1-auf*.7),z*k))
+    for i in range(n-1): q=1-abs(i/(n-2)-.45)*1.1; m.cap(tuple(P[i]),tuple(P[i+1]),2+4*q,2+4*q,'ms' if i%4 else 'ms2')
+    h=P[0]; m.push(tuple(h+v(3,2,0)),rz(-.1)); m.ell((2,0,0),(8,6,6.4),'ms'); m.box((8,-2.4-auf*1.6,0),(4,1.3,4.4),'ms2',r=.8); [m.ell((5,3,s*4),(2.4,2.2,1.8),'rt') for s in(1,-1)]; [m.cap((10,-1,s*2.6),(11,-6,s*2.6),1,.2,'ws') for s in(1,-1)]; m.cap((10,-1,0),(17+auf*5,-1.6,0),.8,.5,'wx'); m.pop()
+    e=P[-1]; m.cap(tuple(e),tuple(e+v(-7,-4,0)),2.4,.4,'ms2'); return m
+def fessel(t,auf=0):
+    """Eisenkugel mit Kette und Maul; auf: offenes Maul"""
+    m=_m(); m.push((0,19,0),rz(-t)); m.ell((0,0,0),(18,18,18),'bl3',pat=lambda q:np.abs(q[...,2])<1.4,mat2='ms2'); [m.cap(tuple(v(np.cos(a),np.sin(a),0)*16),tuple(v(np.cos(a),np.sin(a),0)*23),4,1,'bl') for a in np.arange(8)*pi/4]; m.pop()
+    m.push((0,19,0),rz(auf*.3)); m.box((15,-5-auf*3,0),(5,2+auf*5,10),'ti',r=1.6); [m.cap((18,-1+auf*2,z),(19,-5,z),1.7,.3,'pp') for z in(-7,-2.4,2.4,7)]; auf and [m.cap((18,-13,z),(19,-8,z),1.7,.3,'pp') for z in(-5,0,5)]; [m.ell((13,8,s*7),(4,3.6,3.4),'ws') for s in(1,-1)]; [m.ell((16,7.6,s*7.6),(1.8,2,1.8),'rt') for s in(1,-1)]; m.pop()
+    q=v(-15,30,0)
+    for i in range(5): e=q+v(-7,np.sin(t*2+i)*2-3-i*.6,0); m.push(tuple((q+e)/2),rx(pi/2*(i%2))); m.ell((0,0,0),(5.4,3.4,1.5),'bl'); m.ell((0,0,0),(2.8,1.4,2),'ti'); m.pop(); q=e
+    return m
 # ---------- Bauteile
-PROPS=['schrank','schrank2','schrank3','aktenturm','aktenturm2','schalter','tuer','tuer2','uhr','bank','leuchte','nummer','regalplatte','regalplatte2','papierfeder','papierfeder2','stempelarm','rohr','gestell','leiter','blatt','archivtisch','rohrmund','rohrsaeule','paketberg','paketberg2','sortierer','briefkasten','sackwagen','waage','pult','pult2','tintenfass','federstaender','schreibmaschine','papierrolle','bogenlampe','tropfrohr','buchwand']
+PROPS=['schrank','schrank2','schrank3','aktenturm','aktenturm2','schalter','tuer','tuer2','uhr','bank','leuchte','nummer','regalplatte','regalplatte2','papierfeder','papierfeder2','stempelarm','rohr','gestell','leiter','blatt','archivtisch','rohrmund','rohrsaeule','paketberg','paketberg2','sortierer','briefkasten','sackwagen','waage','pult','pult2','tintenfass','federstaender','schreibmaschine','papierrolle','bogenlampe','tropfrohr','buchwand','richterpult','zeugenstand','kaefig','asservate','justitia','saeule','baenke','glocke','schale','schale2']
 def prop(n):
     m=_m(); yaw=.35; w=34 if n[-1]=='2' else 48; R=np.random.default_rng(sum(map(ord,n)))
     def lade(x,y,b,h,z,auf=0,mat='bl'): # eine Schublade mit Griff und Schild
@@ -228,6 +278,23 @@ def prop(n):
     if n=='tropfrohr': m.cap((0,96,0),(0,250,0),9,9,'bl3',pat=lambda q:np.mod(q[...,1],36)<5,mat2='ms2'); m.cap((0,86,0),(0,98,0),13,11,'ms2'); m.ell((0,84,0),(8,3,8),'ti'); [m.cap((x,86,z),(x,86-l,z),2.8,1.6,'ti') for x,z,l in((-4,4,13),(3,5,24),(0,-2,8))]; yaw=.1
     if n=='buchwand':
         m.box((0,70,-6),(54,72,10),'ho3',r=2); [m.box((0,4+j*27,2),(54,2,11),'ho',r=.8) for j in range(6)]; [m.box((x,4+j*27+3+h_,3),(2.5,h_,8),('wx2','ms2','bl','pp2','ho','ti')[int(R.integers(6))],r=.7) for j in range(5) for x in np.arange(-48,50,5.8) for h_ in [R.uniform(8,11)] if R.uniform()>.1]; yaw=.2
+    if n=='richterpult': m.box((0,40,-2),(40,40,16),'ho2',r=2); [m.box((x,40,14.6),(15,30,1.6),'ho',r=1.6) for x in(-20,20)]; m.box((0,83,0),(46,3.4,20),'ho',r=1.4); m.box((0,3,0),(45,3.4,20),'ho3',r=1.2); m.ell((0,42,16),(10,10,2.4),'ms'); m.poly([(-1.4,50),(1.4,50),(3,38),(-3,38)],18,1,'ti',bev=.8); m.ell((0,47,18),(3,3,1.4),'ti'); m.box((0,122,-14),(22,38,3),'wx2',r=3); m.box((0,122,-11),(17,32,1.6),'wx',r=2); m.box((0,161,-14),(25,4,5),'ho',r=1.6); m.ell((0,170,-14),(6,7,5),'ms'); m.push((27,90,4),ry(-.4)); m.cap((-7,3,0),(7,3,0),5,5,'ho'); m.cap((0,3,0),(-18,3,0),1.4,1.4,'ho2'); m.pop(); [m.box((-26,88+k*3,2),(11,1.3,8),('pp','wx2','pp2')[k%3],r=.5) for k in range(4)]
+    if n=='zeugenstand': m.box((0,4,0),(32,4,18),'ho3',r=1.2); [m.box((x,30,z),(2.4,26,2.4),'ho2',r=1) for x in(-28,28) for z in(-14,14)]; [m.cap((x,8,14),(x,54,14),1.8,1.8,'ho') for x in range(-21,22,7)]; m.box((0,56,14),(32,2.6,4),'ho',r=1.2); m.box((-29,56,0),(3,2.6,16),'ho',r=1.2); m.box((0,63,15),(9,5,1.4),'pp',r=.4); m.box((0,63,16.6),(6,.9,.6),'ti',r=.2)
+    if n=='kaefig': m.box((0,3,0),(38,3,20),'bl3',r=1.2); m.box((0,92,0),(38,3,20),'bl3',r=1.2); [m.cap((x,4,17),(x,92,17),1.7,1.7,'bl') for x in range(-34,35,9)]; [m.ell(((-22+i*15),12+i%2*3,0),(7.4,7.4,2.4),'pp') for i in range(4)]; m.box((-16,24,-4),(13,3,9),'ho',r=1); m.push((10,20,-2),rz(.5)); m.cap((0,0,0),(0,44,0),1.6,1.6,'ms'); m.poly([(-3,42),(3,42),(0,58)],0,1.6,'gl',bev=1.4); m.pop(); m.box((0,82,18.6),(13,6,1.2),'pp',r=.4); m.box((0,82,20),(9,1,.6),'wx',r=.2)
+    if n=='asservate': # neun gleiche Teller mit Anhängern
+        [m.box((x,66,-4),(2.4,66,10),'ho2',r=1) for x in(-46,46)]
+        for j in range(4): m.box((0,4+j*42,-3),(48,2.2,12),'ho',r=.8)
+        for i in range(9): x,y=-31+i%3*31,22+i//3*42; m.push((x,y+1,0),rx(-.12)); m.ell((0,0,0),(13,13,2.4),'pp'); m.ell((0,0,1.6),(8,8,1.6),'pp2'); m.pop(); i!=4 and m.box((x+9,y-13,8),(4.4,2.8,.7),'pp3',r=.3); i==4 and (m.ell((x,y+1,3),(3.4,3.4,1),'la2'),m.box((x+9,y-13,8),(5,3.4,.8),'wx',r=.3))
+    if n=='justitia': # Statue mit Waage, statt der Augenbinde ein Schlüsselloch
+        m.box((0,8,0),(24,8,17),'bl3',r=2); m.box((0,20,0),(18,5,13),'bl2',r=1.6); m.poly([(-13,24),(13,24),(10,60),(8,92),(-8,92),(-10,60)],0,8,'bl',bev=6,pat=lambda q:np.mod(q[...,0]+np.sin(q[...,1]*.08)*2,6)<1.1,mat2='bl2'); m.ell((0,86,0),(12,11,9),'bl'); m.cap((0,94,0),(0,101,0),4,4,'bl'); m.ell((0,111,0),(9,11,9),'bl'); m.ell((0,114,8),(2.6,2.6,1.6),'ti'); m.poly([(-1.2,113),(1.2,113),(2.6,105),(-2.6,105)],9,1,'ti',bev=.7); m.cap((-10,90,0),(-26,108,4),4,3.2,'bl'); m.cap((-26,108,4),(-26,126,4),3,3,'ms'); m.cap((-48,124,4),(-4,130,4),1.6,1.6,'ms')
+        for x,y in((-48,124),(-4,130)): [m.cap((x,y,4),(x+d,y-26,4),.6,.6,'ms') for d in(-9,9)]; m.ell((x,y-28,4),(11,3,9),'ms')
+        m.cap((10,88,0),(20,64,6),4,3.4,'bl'); m.cap((20,74,6),(20,20,6),2,1.4,'gl')
+    if n=='saeule': m.box((0,5,0),(23,5,20),'ho3',r=1.6); m.box((0,13,0),(19,4,17),'ms2',r=1.6); m.cap((0,16,0),(0,222,0),14,13,'wx2',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,0])*2.6,1)<.16,mat2='ho3'); [m.cap((0,y,0),(0,y+5,0),15.4,15.4,'ms') for y in(22,196)]; yaw=.1
+    if n=='baenke': # leere Hüte auf den Zuschauerbänken
+        for j in range(2): z=-j*18; y=j*17; m.box((0,17+y,z),(54,2.4,7),'ho',r=1); m.box((0,33+y,z-6),(54,9,1.8),'ho2',r=1.4); m.box((0,8+y*.5,z),(52,8+y*.5,5),'ho3',r=1)
+        for i,(x,j) in enumerate(((-38,0),(-10,0),(20,0),(42,0),(-26,1),(6,1),(33,1))): y,z=21+j*17,-j*18; m.ell((x,y,z),(9,1.8,8),'ti'); m.box((x,y+5,z),(5.6,5,5.4),'ti',r=1.8); m.box((x,y+2.4,z),(5.9,1.1,5.7),('wx','ms2')[i%2],r=.4)
+    if n=='glocke': [m.box((x,58,0),(3,58,5),'ho2',r=1) for x in(-24,24)]; m.box((0,118,0),(32,4,7),'ho',r=1.4); m.cap((0,112,0),(0,102,0),2,2,'bl3'); m.poly([(-6,102),(6,102),(11,84),(19,68),(-19,68),(-11,84)],0,11,'ms',bev=7); m.box((0,67,0),(20,2.4,13),'ms2',r=1); m.ell((0,61,0),(4,4.6,4),'bl3'); m.cap((0,58,0),(6,28,0),.8,.8,'pp3')
+    if n[:6]=='schale': [m.cap((s*(w-6),0,z),(0,58,0),.9,.9,'ms') for s in(1,-1) for z in(-9,9)]; m.box((0,-3,0),(w,3,14),'ms',r=2); m.box((0,-9,0),(w*.7,3.4,10),'ms2',r=2.4); m.ell((0,60,0),(4,4,3),'ms'); yaw=.15
     im=m.render(yaw=yaw,pitch=.12); return im,im.info['o']
 def welten(OUT,n):
     """16 Das Amt für verlorenes Licht: ein Schacht ohne Decke, dahinter Schränke bis zum Horizont"""
@@ -316,6 +383,33 @@ def welten18(OUT):
         for i in range(-1,18): X=i*30+(15 if j%2 else 0)+7; h_=5.6; m.box((X,-17-j*12.4,2),(14,h_,8),('wx2','ho2','ho3')[j] if (i*7+j)%3 else 'bl2',r=1.4); m.box((X,-17-j*12.4,10.2),(9,.8,.6),'ms' if j==0 else 'ms2',r=.3)
     for X,l in((60,20),(150,31),(262,16),(355,27),(430,13)): m.cap((X,-9,12),(X,-9-l,12),3.2,2.2,'ti'); m.ell((X,-9-l,12),(3,3.8,3),'ti')
     im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,'boden18')
+def welten19(OUT):
+    """19 Das Urteil: ein Gerichtssaal ohne Decke, auf den Rängen sitzen Hüte mit Augen"""
+    save=lambda im,k:im.quantize(220,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(OUT+k+'.png')
+    c=kulisse.verlauf(480,270,['#12060c','#240c16','#421620','#6a2c2a','#96603a']); y,x=np.mgrid[0:270,0:480].astype(F); by=np.tile(kulisse.BY,(68,120))[:270,:480]; R=np.random.default_rng(19); U=lambda a,b:float(R.uniform(a,b))
+    for j in range(12): # Ränge mit Zuschauern
+        Y=14+j*19; c[Y+12:Y+15]=c[Y+12:Y+15]*.55; c[Y+11:Y+12]=c[Y+11:Y+12]*1.25; n=26+j%2; 
+        for i in range(n):
+            if R.uniform()<.16: continue
+            X=int((i+.5*(j%2))*480/26+U(-2,2)); d=np.array([20,8,14],F); c[Y+4:Y+12,max(0,X-4):X+5]=c[Y+4:Y+12,max(0,X-4):X+5]*.4+d*.4; c[Y+3:Y+4,max(0,X-6):X+7]*=.35; c[max(0,Y-3):Y+3,max(0,X-3):X+4]*=.42
+            if R.uniform()<.6 and 3<X<474: q=np.array([255,206,110] if R.uniform()<.85 else [140,232,255],F)*U(.6,1); c[Y+6:Y+7,X-2:X-1]=q; c[Y+6:Y+7,X+1:X+2]=q
+    for sx,sy,r in((240,40,190),(60,200,120),(420,190,120)): g=np.floor(np.clip(1-np.hypot(x-sx,(y-sy)*1.1)/r,0,1)*4+by)/4; c+=g[...,None]*np.array([44,22,8],F)
+    Image.fromarray(np.clip(c,0,255).astype(np.uint8)).quantize(128,dither=Image.Dither.NONE).save(OUT+'himmel19.png')
+    def ding(e,i):
+        a=rgb(('#6e3030','#2c1220')[e]); t=(.62,.46)[e]; m=Model({k:('#%02x%02x%02x'%tuple(int(q) for q in rgb(c)*(1-t)+a*t),g) for k,(c,g) in AM.items()}); B=1.12 if e else .82; hut=lambda x,y,z:(m.ell((x,y,z),(8*B,1.6*B,7*B),'ti'),m.box((x,y+5*B,z),(5*B,5*B,5*B),'ti',r=1.6),[m.ell((x+s*2.6*B,y-3.6*B,z+3),(1.3*B,1.*B,1),'la') for s in(1,-1)],m.ell((x,y-5*B,z),(5*B,6*B,4*B),'bl3'))
+        if i%2: # Säule mit Loge
+            m.box((0,6*B,0),(20*B,6*B,14),'ho3',r=2); m.cap((0,10*B,0),(0,196*B,0),12*B,11*B,'wx2',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,0])*2.6,1)<.18,mat2='ho3'); [m.cap((0,y*B,0),(0,(y+4)*B,0),13.4*B,13.4*B,'ms') for y in(16,150)]; m.box((44*B,66*B,-4),(30*B,3*B,12),'ho',r=1); m.box((44*B,56*B,4),(28*B,9*B,3),'ho2',r=2); [m.box(((28+k*16)*B,56*B,7.4),(5*B,6*B,1),'ms2',r=1) for k in range(3)]; [hut((26+k*18)*B,82*B,-6) for k in range(3)]; m.box((44*B,30*B,-6),(5*B,30*B,6),'ho3',r=1)
+        else: # Zuschauerbänke
+            for j in range(3): m.box((0,(12+j*24)*B,-j*10),(48*B,(12+j*12)*B*.6,6),'ho2' if j%2 else 'ho3',r=1.4); m.box((0,(21+j*24)*B,-j*10+4),(49*B,2*B,4),'ho',r=1); [hut((-36+k*18+(j%2)*8+U(-2,2))*B,(38+j*24)*B,-j*10-6) for k in range(5) if U(0,1)>.2]
+        return m
+    for e,(name,h,zahl) in enumerate((('fern',190,9),('mitte',205,7))):
+        L=Image.new('RGBA',(1220*HD,h*HD))
+        for i in range(zahl+(zahl%2)): im=ding(e,i).render(yaw=.25,pitch=.06); ox,oy=im.info['o']; q=Image.new('RGBA',L.size); q.paste(im,(int((i*960/(zahl+zahl%2)+U(0,24)+100)*HD-ox),(h-6)*HD-oy)); L.alpha_composite(q)
+        save(kulisse.band(L,960*HD),f'{name}19')
+    m=_m(); [m.box((i*40+20,-5,0),(19.6,5,13),'wx2' if i%2 else 'ho3',r=1,pat=lambda q,i=i:(np.abs(np.abs(q[...,0]-i*40-20)+np.abs(q[...,2])*1.4-9)<.9),mat2='ms2') for i in range(12)]; m.box((240,-3,12.8),(242,1.3,1),'ms',r=.4); m.box((240,-28,-2),(260,18,8),'ho3',r=1)
+    for i in range(8): X=i*60+30; m.box((X,-23,7.6),(24,9,2),'ho2',r=2); m.box((X,-23,9.8),(17,5,1),'ho',r=1.4); m.ell((X,-23,11),(3,3,1.4),'ms'); m.box((X+30,-23,9),(2.4,13,3),'ms2',r=1)
+    m.box((240,-37,8),(260,2,2),'ms2',r=.6); m.box((240,-46,4),(260,6,5),'ti',r=1)
+    im=m.render(yaw=0,pitch=.32,pad=2); ox,oy=im.info['o']; g=Image.new('RGBA',(480*HD,51*HD)); g.alpha_composite(im.crop((int(ox),int(oy)-3*HD,int(ox)+480*HD,int(oy)+48*HD))); save(g,'boden19')
 def amtlich(OUT,k):
     """Fahle Figuren im Dienst des Amts: Papiergrau mit rotem Siegel"""
     im=Image.open(OUT+k+'.png').convert('RGBA'); a=np.array(im).astype(F); r,g,b=a[...,0],a[...,1],a[...,2]; t=(.35*r+.5*g+.15*b)[...,None]/255; rot=(r>g*1.5)&(r>140)

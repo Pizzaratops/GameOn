@@ -4,9 +4,9 @@ from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
 import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
-RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika'}; Z.update(sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
+RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika','anwalt':'suri'}; Z.update(anwalt=1.5,sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
-AMT=('motte','laeufer','krake','feder','klecks','tipper','paket','taube','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
+AMT=('motte','laeufer','krake','kroete','hammer','paragraf','fessel','feder','klecks','tipper','paket','taube','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
 FOE=('idle','run','a','c','l','luft','hurt','ko')
 def fig(a):
     k,anim,i,p,mode=a; z=Z.get(k,1.35); m=heroes.hero(k,p); im=m.render(yaw=.62,pitch=.08,zoom=z); ox,Y1=im.info['o']; cam=rx(.08)@ry(-.62)
@@ -52,6 +52,10 @@ def tiere():
     kolox_('motte',fl,(dict(tilt=.6,schlag=-.7,klaue=0),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.6,schlag=.9,klaue=1.)),dict(tilt=-.15,schlag=-.9,klaue=.3),{},.6,.4,1.25,'befallen','swim')
     kolox_('laeufer',lauf,(H(-1,.0),H(0,0),H(1,0)),H(.3,-.06,schlaff=1.),{'rohr':[dict(lauf=float(t)+.01,lang=1.) for t in np.arange(8)*np.pi/4]},.5,.16,1.25,'befallen')
     kolox_('krake',lambda t:dict(schlag=np.sin(t)),(dict(tilt=.4,schlag=.6,klaue=-1.),dict(tilt=0,schlag=0,klaue=0),dict(tilt=-.35,schlag=-.7,klaue=1.)),dict(tilt=-.3,schlag=-.9,klaue=.2),{},.55,.16,1.25,'befallen','swim')
+    kolox_('kroete',lauf,(H(-1,.04),H(0,0),H(1,0)),H(.4,-.08),{'panzer':[dict(zu=w) for w in(.4,.75,1.)],'kreisel':[dict(zu=1.,kreis=float(t)) for t in np.arange(10)*np.pi/5]},.5,.18,1.2,'befallen')
+    for t in S8: A('tiere4','hammer','hammer',dict(t=t+.01),.5,.12,1.2); A('tiere4','paragraf','paragraf',dict(t=t),.45,.1,1.2); A('tiere4','fessel','fessel',dict(t=t/8),.45,.12,1.2)
+    for w in(0,-.5,-1.,-.2,.5,1.): A('tiere4','hammerA','hammer',dict(t=0,auf=w),.5,.12,1.2)
+    for w in(.35,.7,1.): A('tiere4','paragrafA','paragraf',dict(t=0,auf=w),.45,.1,1.2); A('tiere4','fesselA','fessel',dict(t=0,auf=w),.45,.12,1.2)
     for t in S8: A('tiere4','feder','feder',dict(t=t),.4,.14,1.2); A('tiere4','klecks','klecks',dict(t=t),.45,.14,1.2); A('tiere4','tipper','tipper',dict(t=t+.01),.5,.2,1.2)
     for w in(0,-.5,-1.,-.3,.5,1.): A('tiere4','federA','feder',dict(t=0,auf=w),.4,.14,1.2); A('tiere4','klecksA','klecks',dict(t=0,auf=w),.45,.14,1.2); A('tiere4','tipperA','tipper',dict(t=0,auf=w),.5,.2,1.2)
     for t in S8: A('tiere4','taube','taube',dict(t=t),.45,.14,1.2); A('tiere4','paket','paket',dict(t=t+.01),.45,.14,1.2)
@@ -126,7 +130,7 @@ def riese(a):
     if n in LUFT: y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
-MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule','motte','laeufer','krake') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
+MECH=('hai','fang','narwal','krabbe','rochen','skorpion','kobra','geier','kaefer','guertel','hirsch','libelle','chamaeleon','baer','eule','motte','laeufer','krake','kroete') # je Mech ein Blatt: m_hai, dazu der Schattenmech s_hai
 def mechbild(a):
     k,sch,n,w,kw=a
     if n=='kugel': # Panzorr rollt sich ein; Fußpunkt unten in der Mitte
@@ -189,6 +193,7 @@ if __name__=='__main__':
         if will('amt'): amt.welten(OUT,16)
         if will('post'): amt.welten17(OUT)
         if will('stube'): amt.welten18(OUT)
+        if will('gericht'): amt.welten19(OUT)
         if will('prisma'): list(ex.map(prisma.welten,[OUT]*5,range(11,16)))
         if will('wueste'): list(ex.map(wueste.welten,[OUT]*5,range(6,11)))
     if will('amtlich') or not nur: [amt.amtlich(OUT,k) for k in REF]
