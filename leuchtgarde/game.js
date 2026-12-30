@@ -43,11 +43,11 @@ let V, LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR;
 function ebene(n) { V = LEVEL[n]; ({ LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR = [] } = V); }
 // Jede Figur ruft die Maschine ihres Tieres: Kaya Hammrak, Ren Fangor, Mika Narvox, Bero Krabrok, Suri Mantaris, in der Wüste zuerst die Maschine aus Region 2
 const LAB = { an: false }; // Entwickler-Optionen, siehe labor.js
-const CODES = { 1: ['ewig', 'Unsterblichkeit'], 2: ['schweb', 'Schweben'], 3: ['kraft', 'Unendliche Kraft'], 4: ['ruest', () => 'Rüstung mit ' + (touch ? 'der Taste Rüstung' : G.koop ? 'E oder U' : 'R')] }, CODE = { ewig: false, schweb: false, kraft: false, ruest: false }, codeName = ([, n]) => n.call ? n() : n; // Codes aus dem Pausenmenü, gelten bis zum Neuladen der Seite
+const CODES = { 1: ['ewig', 'Unsterblichkeit'], 2: ['schweb', 'Schweben'], 3: ['kraft', 'Unendliche Kraft'], 4: ['ruest', () => 'Rüstung mit ' + (touch ? 'der Taste Rüstung' : G.koop ? 'E oder U' : 'R')], 5: ['ruf', 'Kolox jederzeit'] }, CODE = { ewig: false, schweb: false, kraft: false, ruest: false, ruf: false }, codeName = ([, n]) => n.call ? n() : n; // Codes aus dem Pausenmenü, gelten bis zum Neuladen der Seite
 const ewig = () => CODE.ewig || LAB.an && LAB.heil;
 const befreit = {}, istFrei = n => !!LEVEL[n] && (LAB.an || !!befreit[n] || +Ton.lies('lg-zeit' + n, 0) > 0);
 const region = n => Math.ceil(n / 5), kolox = n => HELD[TEAM[(n - 1) % 5]]; // jede Figur hat je Region eine Maschine
-const rufbar = () => { if (LAB.an && LAB.ruf) return LAB.ruf; const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 20 ? [20, 15, 10, 5, 0] : V.n > 15 ? [15, 10, 5, 0] : V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = LEVEL.length - 1; i > 0; i--) if (istFrei(i)) return i; return 0; };
+const rufbar = () => { if (LAB.an && LAB.ruf) return LAB.ruf; const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 20 ? [20, 15, 10, 5, 0] : V.n > 15 ? [15, 10, 5, 0] : V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = LEVEL.length - 1; i > 0; i--) if (istFrei(i)) return i; return CODE.ruf && n ? n === V.n ? n % 5 + 1 : n : 0; }, rufVoll = () => CODE.ruf || G.energie >= 300; // mit Code 5 kommt notfalls auch ein noch nicht befreiter Kolox
 
 /* ---------- Bilder ---------- */
 const IMG = {}, FARB = new Map(), HD = 2; // Bilder haben zwei Bildpunkte je Spielpunkt, BILDER rechnet in Spielpunkten
@@ -293,8 +293,9 @@ function teamTick() {
 }
 function rufen() { // drei volle Kraftbalken: ein befreiter Kolox räumt den Bildschirm
   if (G.cut) return; // der Schlag im selben Schritt hat den Endgegner schon besiegt, die Befreiung läuft
-  const n = rufbar(); if (!n) { sag('Noch kein Kolox befreit'); return; } if (G.energie < 300) { Ton.spiel('klirr'); G.leer = 24; return; }
-  G.energie = 0; const b = LEVEL[n].boss; G.cut = { k: 'ruf', t: 0, b, f: P.f }; P.sieg = 1; P.vx = 0; sag(BOSSE[b].name, 'kommt zu Hilfe'); Ton.spiel('wandel');
+  const n = rufbar(); if (!n) { sag('Noch kein Kolox befreit'); return; } if (!rufVoll()) { Ton.spiel('klirr'); G.leer = 24; return; }
+  const b = LEVEL[n].boss; if (!IMG[b]) { const p = P; lade(b).then(() => { if (G.an && !G.menu && !G.mech && !G.duell && TRUPP.includes(p) && wach(p)) { dran(p); rufen(); } }).catch(() => 0); return; }
+  if (!CODE.ruf) G.energie = 0; G.cut = { k: 'ruf', t: 0, b, f: P.f }; P.sieg = 1; P.vx = 0; sag(BOSSE[b].name, 'kommt zu Hilfe'); Ton.spiel('wandel');
 }
 function rufTreffer() {
   G.blitz = 20; wackel(12); Ton.spiel('wumms'); Ton.spiel('kraft'); G.shots = G.shots.filter(s => s.von !== 'boese');
@@ -724,7 +725,7 @@ function balken(x, y, w, h, v, a, b) { C.fillStyle = '#050b1e'; C.fillRect(x - 2
 function kraftBalken(x, y, b) { // drei Balken, je 100 Kraft; ab der Hälfte reicht es für die eigene Kraft
   const voll = G.energie >= 300 && G.t % 30 < 15, leer = G.leer > 0 && G.leer % 8 < 4;
   for (let i = 0; i < 3; i++) { const e = klemm(G.energie / 100 - i, 0, 1); balken(x + i * (b + 2), y, b, 5, e, leer ? '#ffffff' : voll ? '#ffffff' : e >= .5 || G.energie >= 50 ? '#ffc24a' : '#8a6a3a', '#fff0b0'); }
-  const n = G.energie >= 300 && !G.cut && !G.duell && !G.mech ? rufbar() : 0, t = n ? (touch ? '' : 'B: ') + BOSSE[LEVEL[n].boss].name + ' rufen' : G.duell && G.energie >= 300 ? (touch ? '' : 'B: ') + DU[G.duell.r].sturm : G.mech && G.energie >= 300 ? (touch ? '' : 'B: ') + 'Tiergestalt' : ''; if ($('ruf').textContent !== t) { $('ruf').textContent = t; $('ruf').style.left = 23 + Math.max(0, Object.keys(G.hp || {}).length - 5) * 4.75 + 'cqw'; document.body.classList.toggle('bereit', !!t); }
+  const n = rufVoll() && !G.cut && !G.duell && !G.mech ? rufbar() : 0, t = n ? (touch ? '' : 'B: ') + BOSSE[LEVEL[n].boss].name + ' rufen' : G.duell && G.energie >= 300 ? (touch ? '' : 'B: ') + DU[G.duell.r].sturm : G.mech && G.energie >= 300 ? (touch ? '' : 'B: ') + 'Tiergestalt' : ''; if ($('ruf').textContent !== t) { $('ruf').textContent = t; $('ruf').style.left = 23 + Math.max(0, Object.keys(G.hp || {}).length - 5) * 4.75 + 'cqw'; document.body.classList.toggle('bereit', !!t); }
 }
 function anzeige() {
   kristallAnzeige();
