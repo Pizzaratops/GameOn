@@ -1,10 +1,11 @@
 """Region 4, das Amt: Falenor und seine Nachfolger als Mechs. Bauplan und Verwandlung wie in mechs.py."""
 from mechs3 import *
 import mechs
-MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1),'nap':('#ffc4ee',.3),'tin':('#12142c',1.5)})
+MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1),'ho':('#7a4a30',.4),'nap':('#ffc4ee',.3),'tin':('#12142c',1.5)})
 mechs.TIER.update({'motte':dict(SEHNE,roll=-1.4,lean=0,lg=[(.3,.1,-.3),(.45,.1,-.2)],R=(1.2,.3,1.5,.1),L=(1.,.3,1.3,.1)),
  'laeufer':dict(SEHNE,roll=-1.5,lean=0,lg=[(-.04,-.16,.05),(.04,-.16,.05)],R=(1.4,.3,1.8,.1),L=(1.2,.3,1.6,.1)),
- 'krake':dict(SEHNE,roll=-.5,lean=0,lg=[(1.55,.75,1.8),(-.55,.75,-.7)],R=(1.1,.7,1.5,.4),L=(1.3,.8,1.7,.5))})
+ 'krake':dict(SEHNE,roll=-.5,lean=0,lg=[(1.55,.75,1.8),(-.55,.75,-.7)],R=(1.1,.7,1.5,.4),L=(1.3,.8,1.7,.5)),
+ 'kroete':dict(SEHNE,roll=-1.35,lean=0,lg=[(1.3,.6,1.6),(1.6,.6,1.8)],R=(1.5,.6,1.8,.2),L=(1.3,.6,1.6,.2))})
 def loch(cx=0,cy=0,z=1.): # Schlüsselloch als Muster
     return lambda q:(np.hypot(q[...,0]-cx,q[...,1]-cy-3*z)<5.2*z)|((np.abs(q[...,0]-cx)<2.2*z+(cy+3*z-q[...,1])*.22)&(q[...,1]<cy+3*z)&(q[...,1]>cy-11*z))
 def achse(y,x=(.8,-.3,0)): # Rahmen mit der Spitze in Richtung y
@@ -110,4 +111,30 @@ class Tintaron:
         q=fenster(w,.3,.88); A=lage(m,(26,30,18),rz(.1)); B=(H[0][0],H[0][1]@rz(-.35)); auf(m,A,B,q); m.cap((-34,0,0),(46,0,0),2.6+q*.6,3+q*.6,'ms2',pat=lines(0,8,2),mat2='dm'); m.box((44,0,0),(6,5,5),'ms',r=2); m.ell((38,0,0),(3,6.4,6.4),'gp')
         m.poly([(49,-6.4),(58,-8.4),(88,0),(58,8.4),(49,6.4)],0,2.8,'w',bev=3,pat=lambda p:(np.abs(p[...,1])<.9)&(p[...,0]>62)|(np.hypot(p[...,0]-61,p[...,1])<2.6),mat2='tin'); m.ell((87,0,0),(2.6,2.6,2.6),'gp')
         m.poly([(-24,2),(-34,15),(-54,20),(-78,13),(-88,4),(-78,0),(-86,-7),(-66,-14),(-44,-14),(-28,-6)],0,1.8,'pp',bev=2,pat=lambda p:np.mod(p[...,0]+np.abs(p[...,1])*.9,8)<1.3,mat2='pp2'); m.poly([(-62,18),(-78,13),(-88,4),(-78,0),(-86,-7),(-70,-13)],0,2.2,'p',bev=1.6); m.cap((-24,0,0),(-80,2,0),2,.6,'ms'); m.pop()
-TEILE.update(motte=Falenor,laeufer=Skolendor,krake=Tintaron)
+def lade(m,b,h,z=0,mat='o2'): # Schublade, zeigt nach +z
+    m.box((0,0,z),(b,h,2.4),mat,r=1.2); m.box((0,h*.3,z+2.6),(b*.5,h*.24,.8),'pp',r=.3); m.box((0,-h*.34,z+3.2),(b*.34,1.1,1.5),'ms',r=.5)
+class Testugor:
+    """Schildkröte: der Panzer aus Schubladen wird zu Rückenschild und Armschild, der Hammerschwanz zum Richterhammer"""
+    masse=(19,31,35); kopfhoehe=64; schulter=44
+    def ober(m,s,w): m.cap((0,0,0),(0,-29,0),10.4,9.8,'k'); m.box((1,-13,0),(12.6,13,12.8),'o',r=5); m.push((13.6,-13,0),vorn); lade(m,7.4,8,0); m.pop(); m.box((0,-26,0),(11,3.4,11.4),'o2',r=1.6)
+    def unter(m,s,w): knie(m,'o','go'); m.cap((0,-4,0),(0,-30,0),9,9,'dm'); m.box((1,-20,0),(13,11.6,13),'o',r=5,pat=lambda q:np.mod(q[...,1]*1.1+np.abs(q[...,2])*.5,8)<1.4,mat2='o2'); m.push((14.6,-20,0),vorn); m.poly([(-6,9),(6,9),(5,-9),(0,-13),(-5,-9)],0,2.6,'ms',bev=2.4); m.box((0,-1,2.6),(1.8,6,1.2),'go',r=.7); m.pop()
+    def fuss(m,s,w): m.box((0,-3,0),(12,7,12.6),'o2',r=4); m.poly([(-19,0),(2,8),(20,-3),(25,-13),(-20,-13)],0,14,'o',bev=6); m.box((2,-13,0),(21,2.4,14.6),'dm',r=1.2); [m.cap((20,-8,z),(31,-12,z),3.6,1,'w') for z in(-9,0,9)]
+    def huefte(m,w): schurz(m,'o','o2','go',23); m.push((14.4,1,0),vorn); lade(m,10,5.6,0,'ms2'); m.pop()
+    def rumpf(m,w):
+        m.ell((0,33,0),(22,22,34),'o'); m.push((13,36,0),vorn); m.poly([(-30,12),(-16,18),(16,18),(30,12),(24,-10),(12,-22),(-12,-22),(-24,-10)],0,10,'o',bev=8); m.pop()
+        for y,z,b,h in((44,-12,10,6),(44,12,10,6),(29,0,14,6.6),(17,0,11,4.6)): m.push((23.4-abs(36-y)*.16,y,z),vorn); lade(m,b,h,0,'o2'); m.pop()
+        m.ell((25,36.6,0),(3,3,3),'go')
+        A=lage(m,(-12,38,0),rz(pi/2-.1)); B=lage(m,(-20,36,0),rz(pi/2+.12)); auf(m,A,B,fenster(w,.2,.9)); k=1-.14*w # Rückenpanzer
+        m.ell((0,0,0),(40*k,8,37*k),'ms',pat=lambda q:np.mod(np.arctan2(q[...,2],q[...,0])*3.2,1.)<.14,mat2='o2'); m.ell((0,3,0),(36*k,25,33*k),'o',pat=lambda q:(np.mod(q[...,0]+4,20)<1.6)|(np.abs(np.abs(q[...,2])-12)<.8),mat2='o2')
+        for x,y,t in((-22,17,.7),(-1,26.6,0),(20,17.6,-.7)): m.push((x*k,y,0),rz(t)@rx(-pi/2)); lade(m,8,9,0,'o2'); m.pop(); [(m.push((x*k,y-7,s*18*k),rz(t)@rx(-s*.75)@(ry(0) if s>0 else ry(pi))),lade(m,7,6,0,'ms2'),m.pop()) for s in(1,-1)]
+        m.pop(); [m.nozzle((-26,20,s*13),6,'go',(-.8,-.5,0)) for s in(1,-1)]
+    def kopf(m,w):
+        helm(m,'o','m','go',1.4); m.poly([(8,3),(15,1),(18,-5),(12,-4)],0,5,'ms',bev=3); m.push((2,8,0),rz(-.05)); m.poly([(12,-3),(9,5),(-2,9),(-13,6),(-15,-4)],0,10,'o2',bev=5.4); m.pop(); m.push((1,13,0),rx(-pi/2)@rz(pi/2)); lade(m,6,5,2,'ms2'); m.pop(); [m.box((-2,3,s*11.6),(5,5,2),'ms',r=1.6) for s in(1,-1)]
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),9.6,9,'dm'); m.box((0,-13,0),(10.6,7,10.6),'o2',r=4)
+    def elle(m,s,w):
+        m.ell((0,0,0),(10,10,10),'o2'); m.cap((0,-3,0),(0,-27,0),11.4,13.4,'o',pat=lines(1,8,1.4),mat2='o2'); m.box((0,-16,s*13),(7,7,2),'ms',r=1); m.box((0,-16,s*15),(1.6,4,1),'go',r=.6); hand(m,'o',-34)
+        if s<0: q=fenster(w,.3,.9); m.push((6,-18,-16),rx(pi/2+.12)@ry(.2)); m.ell((0,0,0),(22*q+4,6,24*q+4),'ms',pat=lambda p:np.mod(np.arctan2(p[...,2],p[...,0])*2.6,1.)<.14,mat2='o2'); m.ell((0,-3,0),(18*q+3,9,20*q+3),'o'); m.push((0,-11.6,0),rx(pi/2)); lade(m,9*q+1,9*q+1,0,'o2'); m.pop(); m.pop()
+    def achsel(m,s,w): m.ell((0,3,0),(15.6,13.6,13),'o'); m.push((0,10,s*4),rx(s*.3)); m.poly([(-16,-6),(-12,6),(0,9),(12,6),(16,-6)],0,10,'o2',bev=6); m.pop(); m.push((2,4,s*14),rx(-s*.2)@(ry(0) if s>0 else ry(pi))); lade(m,8.6,6,0,'ms2'); m.pop()
+    def beiwerk(m,w,H): # Richterhammer
+        q=fenster(w,.3,.88); A=lage(m,(-6,-34,0),rz(-pi/2-.2)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); m.cap((-26*q,0,0),(50,0,0),3.4,4,'ms2',pat=lines(0,9,2),mat2='dm'); m.ell((-28*q,0,0),(5,5,5),'ms'); X=56; k=.55+.45*q; m.push((X,0,0)); m.cap((0,-20*k,0),(0,20*k,0),17*k,17*k,'ho'); [m.cap((0,(y-2)*k,0),(0,(y+2)*k,0),18.6*k,18.6*k,'ms') for y in(-15,15)]; [m.cap((0,y*k,0),(0,(y+np.sign(y)*6)*k,0),16*k,14*k,'o2') for y in(-24,24)]; m.box((0,0,16*k),(7*k,7*k,3),'go',r=1.4); m.box((0,0,-16*k),(7*k,7*k,3),'go',r=1.4); m.pop(); m.pop()
+TEILE.update(motte=Falenor,laeufer=Skolendor,krake=Tintaron,kroete=Testugor)
