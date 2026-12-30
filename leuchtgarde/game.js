@@ -295,7 +295,7 @@ function rufen() { // drei volle Kraftbalken: ein befreiter Kolox räumt den Bil
   if (G.cut) return; // der Schlag im selben Schritt hat den Endgegner schon besiegt, die Befreiung läuft
   const n = rufbar(); if (!n) { sag('Noch kein Kolox befreit'); return; } if (!rufVoll()) { Ton.spiel('klirr'); G.leer = 24; return; }
   const b = LEVEL[n].boss; if (!IMG[b]) { const p = P; lade(b).then(() => { if (G.an && !G.menu && !G.mech && !G.duell && TRUPP.includes(p) && wach(p)) { dran(p); rufen(); } }).catch(() => 0); return; }
-  if (!CODE.ruf) G.energie = 0; G.cut = { k: 'ruf', t: 0, b, f: P.f }; P.sieg = 1; P.vx = 0; sag(BOSSE[b].name, 'kommt zu Hilfe'); Ton.spiel('wandel');
+  if (!CODE.ruf) G.energie = 0; G.cut = { k: 'ruf', t: 0, b, f: P.f, p: P }; P.sieg = 1; P.vx = 0; sag(BOSSE[b].name, HELD[P.held].name[0] + HELD[P.held].name.slice(1).toLowerCase() + ' wird zur Tiergestalt'); Ton.spiel('wandel'); Ton.spiel('laden');
 }
 function rufTreffer() {
   G.blitz = 20; wackel(12); Ton.spiel('wumms'); Ton.spiel('kraft'); G.shots = G.shots.filter(s => s.von !== 'boese');
@@ -303,11 +303,11 @@ function rufTreffer() {
   const B = G.boss; if (B && B.hp > 0 && !B.frei) { B.unten = false; bossTreffer(B.max * .17 / (B.st === 'benommen' ? 1.35 : .6), { kraft: 1, fern: 1 }); }
 }
 function rufBild() {
-  const c = G.cut, t = c.t, B = BILDER[c.b].frei, r = zyk(B, t, 30), cx = G.camx, f = c.f, g = kolox(LEVEL.findIndex(l => l && l.boss === c.b)).g;
-  C.globalAlpha = .62 * klemm(Math.min(t, 112 - t) / 14, 0, 1); C.fillStyle = '#04081a'; C.fillRect(cx - 20, G.camy - 20, W + 40, H + 40); C.globalAlpha = 1;
+  const c = G.cut; if (c.t < RUFVOR) return rufVorBild(c); const t = rufZeit(c), B = BILDER[c.b].frei, r = zyk(B, t, 30), cx = G.camx, f = c.f, g = kolox(LEVEL.findIndex(l => l && l.boss === c.b)).g;
+  C.globalAlpha = .7 * klemm((112 - t) / 14, 0, 1); C.fillStyle = '#04081a'; C.fillRect(cx - 20, G.camy - 20, W + 40, H + 40); C.globalAlpha = 1;
   const strich = (y, n, h) => { C.fillStyle = g; for (let i = 0; i < n; i++) { const l = 60 + i * 37 % 90, x = cx + ((i * 97 - f * t * 26) % (W + 160) + W + 160) % (W + 160) - 80; C.fillRect(Math.round(x), Math.round(y + (i * 53) % h), l, 1 + i % 2); } };
   if (c.b !== 'hai' && BILDER[c.b].lauf) { // landet und schlägt zu
-    const x = klemm(P.x + f * 110, cx + 110, cx + W - 110), u = r[3] - r[5], y = GY - u + 2 - Math.max(0, 46 - t) ** 2 * .16; strich(20, 14, 200); bild(c.b, r, x, y, f); if (t < 40) bild(c.b, r, x, y, f, .7, '#ffffff');
+    const x = klemm(P.x + f * 110, cx + 110, cx + W - 110), u = r[3] - r[5], y = GY - u + 2 - Math.max(0, 46 - t) ** 2 * .16; strich(20, 14, 200); if (t > 58) rufEinschlag(x, t - 58, g); bild(c.b, r, x, y, f); if (t < 40) bild(c.b, r, x, y, f, .7, '#ffffff');
     if (t > 58) for (let q = 0; q < 3; q++) { const R = (t - 58 - q * 6) * 9; if (R > 0) { C.fillStyle = q % 2 ? '#ffffff' : g; for (let a = 0; a < 70; a++) { const w = a * PI / 35; C.fillRect(Math.round(x + cos(w) * R), Math.round(GY - 30 + sin(w) * R * .6), 4, 4); } } }
   } else { // rauscht quer über den Bildschirm
     const y = c.b === 'hai' ? GY - 70 : c.b === 'narwal' ? GY - 96 : 62, k = klemm((t - 14) / 74, 0, 1), x = cx + W / 2 + f * (k - .5) * (W + 460); strich(20, 22, 200);
@@ -645,7 +645,7 @@ function kamera() {
 }
 function schnitt() {
   const c = G.cut; c.t++; if (c.k === 'ranger') return rangerSchnitt(c); if (c.k === 'panzer') return panzerSchnitt(c); if (c.k === 'rohr') return rohrSchnitt(c);
-  if (c.k === 'ruf') { if (c.t === 62) { rufTreffer(); if (G.cut !== c) { P.sieg = 0; return; } } for (const e of G.foes) if (e.st === 'tot') { e.x += e.vx || 0; e.y += e.vy || 0; e.vy = Math.min(4, (e.vy || 0) + .2); if (e.y > GY && !e.flug) e.y = GY; } if (c.t > 112) { G.cut = null; P.sieg = 0; P.inv = Math.max(P.inv, 60); vergessen(); } return; }
+  if (c.k === 'ruf') { dran(c.p); if (c.t < RUFVOR) return rufVorTick(c); const t = rufZeit(c); if (t === 100) { G.fx.push({ k: 'saeule', x: P.x, y: P.y, c: HELD[P.held].g, t: 0, T: 18 }); stern(P.x, P.y - 56, '#ffffff', 34); P.weiss = 6; Ton.spiel('husch'); } if (t === 62) { rufTreffer(); if (G.cut !== c) { P.sieg = 0; return; } } for (const e of G.foes) if (e.st === 'tot') { e.x += e.vx || 0; e.y += e.vy || 0; e.vy = Math.min(4, (e.vy || 0) + .2); if (e.y > GY && !e.flug) e.y = GY; } if (t > 112) { G.cut = null; P.sieg = 0; P.inv = Math.max(P.inv, 60); vergessen(); } return; }
   if (c.k === 'wandel') { if (c.t > 24 && ['hit', 'jump', 'spec'].some(k => frisch(k))) c.t = Math.max(c.t, 196); if (c.t === 100) Ton.spiel('kraft'); if (c.t === 60) sag('LIGHT FORCE', 'Bereit!'); if (c.t > 210) { G.cut = null; TRUPP.forEach((p, i) => { p.x = 90 + i * 46; }); sag(V.name, `Region ${region(V.n)}, Level ${V.n}`); } }
   if (c.k === 'frei') {
     const B = G.boss; fuerAlle(() => { P.anim++; if (P.st === 'ko') { P.t++; falle(P); if (P.t > 40) wechsel(true) || (G.hp[G.held] = 1, P.st = 'frei'); } else { falle(P); if (P.y > 380) { P.x = P.safe; P.y = GY; } } });
@@ -745,6 +745,7 @@ function figurBild() {
   if (TRUPP.length > 1) { const x = R(P.x), y = R(P.y - 122 + sin(G.t * .1) * 2); C.fillStyle = '#050b1e'; C.fillRect(x - 7, y - 2, 14, 11); C.fillStyle = HELD[G.held].c; for (let i = 0; i < 5; i++) C.fillRect(x - 5 + i, y + 8 + i, 10 - 2 * i, 1); C.fillRect(x - 6, y - 1, 12, 9); C.fillStyle = '#050b1e'; if (P.i) { C.fillRect(x - 2, y, 5, 1.5); C.fillRect(x + 1.5, y, 1.5, 4); C.fillRect(x - 2, y + 3, 5, 1.5); C.fillRect(x - 2, y + 3, 1.5, 4); C.fillRect(x - 2, y + 5.5, 5, 1.5); } else { C.fillRect(x - .5, y, 2, 7); C.fillRect(x - 2, y + 1, 2, 1.5); } }
 }
 function male() {
+  document.body.classList.toggle('verwandelt', verwandelt());
   if (G.szene?.buehne) return szeneMale();
   if (G.duell) return duellMale(); if (G.mech) return mechMale();
   let cx = R(G.camx || 0), cy = R(G.camy || 0); if (G.wackel) { cx += Math.round(rnd(-1, 1) * G.wackel); cy += Math.round(rnd(-1, 1) * G.wackel * .6); }
@@ -773,12 +774,13 @@ function male() {
   if (G.cut?.k === 'ruf') rufBild();
   if (G.cut?.k === 'wandel') wandel(); else {
     const hinten = G.fx.filter(f => f.k === 'geist' || f.k === 'saeule' || f.k === 'strahl'); hinten.forEach(effekt);
-    if (G.cut?.k === 'rohr') rohrFahrt(); else if (G.cut?.k === 'panzer') { panzerBild(G.cut); const p = P; for (const q of TRUPP) if (q !== p && !q.raus) { dran(q); figurBild(); } dran(p); } else { fuerAlle(figurBild); dran(TRUPP[0]); }
+    if (G.cut?.k === 'rohr') rohrFahrt(); else if (G.cut?.k === 'panzer') { panzerBild(G.cut); const p = P; for (const q of TRUPP) if (q !== p && !q.raus) { dran(q); figurBild(); } dran(p); } else { fuerAlle(p => { if (!(G.cut?.k === 'ruf' && G.cut.p === p && rufWeg(G.cut))) figurBild(); }); dran(TRUPP[0]); }
     if (G.perle && G.waffe) { const q = G.perle; bild('tiere', zyk(BILDER.tiere['perle_' + G.waffe.f], q.t, 20), q.x, q.y, P.f); if (q.blitz > 0) bild('tiere', BILDER.tiere['perle_' + G.waffe.f][0], q.x, q.y, P.f, .7, '#ffffff'); }
   }
   G.shots.forEach(geschossBild); for (const f of G.fx) if (!['geist', 'saeule', 'strahl', 'ruf'].includes(f.k)) effekt(f);
   C.restore(); if (V.n > 5) luft(cx); else { licht(); blasen(); } if (B && B.dunkel > 0 && B.hp > 0) nachtBild(B.dunkel, cx, cy);
   if (G.lupe > 0) { const a = Math.min(1, G.lupe / 20); C.globalAlpha = .2 * a; C.fillStyle = '#4a8aff'; C.fillRect(0, 0, W, H); C.globalAlpha = .5 * a; C.fillStyle = '#8ff0ff'; C.fillRect(0, 0, W, 2); C.fillRect(0, H - 2, W, 2); C.globalAlpha = 1; }
+  if (G.cut?.k === 'panzer') panzerVorn(G.cut); else if (G.cut?.k === 'ruf') rufVorn(G.cut);
   if (G.blitz > 0) { C.globalAlpha = RUHIG ? .2 : G.blitz / 26; C.fillStyle = '#ffffff'; C.fillRect(0, 0, W, H); C.globalAlpha = 1; }
   const f = G.fx.find(f => f.k === 'ruf'); if (f) { $('serie').textContent = f.txt; $('serie').style.color = f.c; G.ruf = 1; } else if (G.ruf) { G.ruf = 0; $('serie').style.color = ''; $('serie').dataset.k = 'x'; serieZeig(); }
   if (G.cut?.k !== 'wandel' && !G.szene) { ZIMMER[V.n]?.vorn?.(cx, cy); anzeige(); }
