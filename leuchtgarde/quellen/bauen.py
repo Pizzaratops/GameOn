@@ -2,12 +2,13 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4, riesen4, haus, mechs5, keller, bett
+import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4, riesen4, haus, mechs5, keller, bett, dach
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
-RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika','anwalt':'suri','morgen':'suri','mieter':'ren','fleck':'mika','monster':'mika'}; Z.update(monster=1.5,mieter=1.5,fleck=1.5,morgen=1.5,anwalt=1.5,sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
+RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika','anwalt':'suri','morgen':'suri','mieter':'ren','fleck':'mika','monster':'mika','ersatz':'bero'}; Z.update(ersatz=1.42,monster=1.5,mieter=1.5,fleck=1.5,morgen=1.5,anwalt=1.5,sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
 AMT=('motte','laeufer','krake','kroete','hammer','paragraf','fessel','fuchs','tuerling','moewe','koffer','feder','klecks','tipper','paket','taube','stempler','akte','schreiber','siegel') # Zeichner aus amt.py
 HAUS=('kuckuck','stuhl','gabel','lampe') # Zeichner aus haus.py
+DACH=('pferd','soldat','marionette','kasten') # Zeichner aus dach.py
 BETT=('katze','teddy','kreisel','flusen') # Zeichner aus bett.py
 KELLER=('waschbaer','socke','buegel','eisen') # Zeichner aus keller.py
 FOE=('idle','run','a','c','l','luft','hurt','ko')
@@ -22,7 +23,7 @@ def hai(a):
     n,kw,zoom=a; im=kolox.hai(**kw).render(yaw=.5,pitch=.2,zoom=zoom); return trim(im,*im.info['o'])
 def qual(t): im=kolox.qualle(t).render(yaw=.5,pitch=.1,zoom=1.15); return trim(im,*im.info['o'])
 def tier(a):
-    fn,kw,yaw,pitch,zoom=a; im=getattr(bett if fn in BETT else keller if fn in KELLER else haus if fn in HAUS else amt if fn in AMT else prisma if fn in PRISMA else kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
+    fn,kw,yaw,pitch,zoom=a; im=getattr(dach if fn in DACH else bett if fn in BETT else keller if fn in KELLER else haus if fn in HAUS else amt if fn in AMT else prisma if fn in PRISMA else kolox if hasattr(kolox,fn) and fn!='solkaron' else wueste,fn)(**kw).render(yaw=yaw,pitch=pitch,zoom=zoom); return trim(im,*im.info['o'])
 def tiere():
     """Alle Tiere und Kolox: (Blatt, Ablauf, (Zeichner, Werte, Drehung, Neigung, Größe))"""
     L=[]; f=lambda w:float(w) if isinstance(w,(np.floating,int)) and not isinstance(w,bool) else w; N=8; S8=np.arange(N)*2*np.pi/N; S12=np.arange(12)*np.pi/6
@@ -64,6 +65,11 @@ def tiere():
     for w in(0,-.5,-1.,.3,.7,1.): A('tiere4','teddyA','teddy',dict(t=0,auf=w),.55,.12,1.2)
     for t in S8[:4]: A('tiere4','kreiselA','kreisel',dict(t=t,auf=1.),.4,.22,1.2)
     for w in(0,.35,.7,1.): A('tiere4','flusenA','flusen',dict(t=0,auf=w),.5,.1,1.2)
+    kolox_('pferd',lambda t:dict(lauf=t,kipp=.17*np.sin(t)),(H(-1,.0),H(0,0),H(1,0)),H(.3,-.12),{},.46,.14,1.25,'befallen','lauf')
+    for t in S8: A('tiere4','soldat','soldat',dict(t=t+.01),.5,.12,1.2); A('tiere4','marionette','marionette',dict(t=t),.5,.1,1.2); A('tiere4','kasten','kasten',dict(t=t+.01),.45,.14,1.2)
+    for w in(0,-.5,-1.,1.,.5): A('tiere4','soldatA','soldat',dict(t=0,auf=w),.5,.12,1.2)
+    for w in(0,.35,.7,1.): A('tiere4','marionetteA','marionette',dict(t=0,auf=w),.5,.1,1.2)
+    for w in(0,-.5,-1.,.35,.7,1.): A('tiere4','kastenA','kasten',dict(t=0,auf=w),.45,.14,1.2)
     for t in S8: A('tiere4','socke','socke',dict(t=t+.01),.45,.12,1.2); A('tiere4','buegel','buegel',dict(t=t),.4,.1,1.2)
     for t in S8[:4]: A('tiere4','eisen','eisen',dict(t=t+.01),.45,.16,1.2)
     for w in(0,-.5,-1.,.3,.7,1.): A('tiere4','sockeA','socke',dict(t=0,auf=w),.45,.12,1.2); A('tiere4','eisenA','eisen',dict(t=0,auf=w),.45,.16,1.2)
@@ -210,11 +216,12 @@ if __name__=='__main__':
         if will('teile'): P=list(ex.map(kulisse.prop,kulisse.PROPS)); T['teile']=dict(zip(kulisse.PROPS,sheet('teile',[trim(im,*o) for im,o in P])))
         if will('teile2'): P=list(ex.map(wueste.prop,wueste.PROPS)); T['teile2']=dict(zip(wueste.PROPS,sheet('teile2',[trim(im,*o) for im,o in P])))
         if will('teile3'): P=list(ex.map(prisma.prop,prisma.PROPS)); T['teile3']=dict(zip(prisma.PROPS,sheet('teile3',[trim(im,*o) for im,o in P])))
-        if will('teile4'): P=list(ex.map(bett.prop,bett.ALLE)); T['teile4']=dict(zip(bett.ALLE,sheet('teile4',[trim(im,*o) for im,o in P])))
+        if will('teile4'): P=list(ex.map(dach.prop,dach.ALLE)); T['teile4']=dict(zip(dach.ALLE,sheet('teile4',[trim(im,*o) for im,o in P])))
         if will('amt'): amt.welten(OUT,16)
         if will('post'): amt.welten17(OUT)
         if will('stube'): amt.welten18(OUT)
         if will('gericht'): amt.welten19(OUT)
+        if will('haus24'): dach.welten24(OUT)
         if will('haus23'): bett.welten23(OUT)
         if will('haus22'): keller.welten22(OUT)
         if will('haus21'): haus.welten21(OUT)

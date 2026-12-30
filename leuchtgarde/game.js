@@ -481,7 +481,7 @@ function kampfTick() {
   }
   if (!G.boss && !G.lock && vorn > BOSSX + 90 && hinten > BOSSX + 24 && G.kampf >= KAMPF.length) {
     sichern(BOSSX - 160); G.lock = [BOSSX, BOSSX + W]; G.foes = G.foes.filter(e => e.st === 'tot'); G.shots = [];
-    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, V.n === 23 ? 'Sie sieht dich. Du siehst nur ihre Augen.' : V.n === 22 ? 'Er wäscht, bis nichts übrig ist' : V.n > 20 ? 'Er weiß, wie spät es wird' : V.n > 15 ? 'Niemand hält ihn. Er hält euch.' : FAHL() + ' hat den Kolox im Griff');
+    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, V.n === 24 ? 'Er schaukelt, und das Haus schaukelt mit' : V.n === 23 ? 'Sie sieht dich. Du siehst nur ihre Augen.' : V.n === 22 ? 'Er wäscht, bis nichts übrig ist' : V.n > 20 ? 'Er weiß, wie spät es wird' : V.n > 15 ? 'Niemand hält ihn. Er hält euch.' : FAHL() + ' hat den Kolox im Griff');
   }
 }
 
