@@ -45,7 +45,7 @@ function ebene(n) { V = LEVEL[n]; ({ LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, 
 const LAB = { an: false }; // Entwickler-Optionen, siehe labor.js
 const befreit = {}, istFrei = n => !!LEVEL[n] && (LAB.an || !!befreit[n] || +Ton.lies('lg-zeit' + n, 0) > 0);
 const region = n => Math.ceil(n / 5), kolox = n => HELD[TEAM[(n - 1) % 5]]; // jede Figur hat je Region eine Maschine
-const rufbar = () => { if (LAB.an && LAB.ruf) return LAB.ruf; const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 15 ? [15, 10, 5, 0] : V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = LEVEL.length - 1; i > 0; i--) if (istFrei(i)) return i; return 0; };
+const rufbar = () => { if (LAB.an && LAB.ruf) return LAB.ruf; const n = TEAM.indexOf(HELD[G.held].pate || G.held) + 1; for (const q of V.n > 20 ? [20, 15, 10, 5, 0] : V.n > 15 ? [15, 10, 5, 0] : V.n > 10 ? [10, 5, 0] : V.n > 5 ? [5, 0, 10] : [0, 5, 10]) if (n && istFrei(n + q)) return n + q; for (let i = LEVEL.length - 1; i > 0; i--) if (istFrei(i)) return i; return 0; };
 
 /* ---------- Bilder ---------- */
 const IMG = {}, FARB = new Map(), HD = 2; // Bilder haben zwei Bildpunkte je Spielpunkt, BILDER rechnet in Spielpunkten
@@ -156,7 +156,7 @@ const serieZeig = () => { const r = G.duell || G.mech ? 0 : rang(), e = $('serie
 
 function funken(x, y, c, n = 8, v = 3) { for (let i = 0; i < n; i++) { const a = rnd(0, 2 * PI), s = rnd(.4, 1) * v; G.fx.push({ k: 'p', x, y, vx: cos(a) * s, vy: sin(a) * s - .5, c: i % 3 ? c : '#ffffff', t: 0, T: rnd(12, 26), g: .1, s: i % 4 ? 2 : 3 }); } }
 function stern(x, y, c, R = 15) { G.fx.push({ k: 'stern', x, y, c, R, t: 0, T: 9 }); }
-function staub(x, y, n = 4) { for (let i = 0; i < n; i++) G.fx.push({ k: 'p', x: x + rnd(-12, 12), y: y - 1, vx: rnd(-1, 1), vy: rnd(-.8, -.1), c: ['#8fb6c8', '#e8c890', '#d8c8ff', '#d8ceb0'][region(V.n) - 1], t: 0, T: rnd(12, 22), g: -.01, s: 2 }); }
+function staub(x, y, n = 4) { for (let i = 0; i < n; i++) G.fx.push({ k: 'p', x: x + rnd(-12, 12), y: y - 1, vx: rnd(-1, 1), vy: rnd(-.8, -.1), c: ['#8fb6c8', '#e8c890', '#d8c8ff', '#d8ceb0', '#d8b090'][region(V.n) - 1], t: 0, T: rnd(12, 22), g: -.01, s: 2 }); }
 const wackel = n => { if (!RUHIG) G.wackel = Math.max(G.wackel, n); };
 
 /* ---------- Boden und Bewegung ---------- */
@@ -470,18 +470,18 @@ function gegnerBild(e) {
 }
 
 /* ---------- Kampfplätze ---------- */
-const FAHL = () => ['Die Fahle Flut', 'Die Fahle Dürre', 'Die Fahle Leere', 'Das Amt'][region(V.n) - 1];
+const FAHL = () => ['Die Fahle Flut', 'Die Fahle Dürre', 'Die Fahle Leere', 'Das Amt', 'Das Haus'][region(V.n) - 1];
 function kampfTick() {
   const K = KAMPF[G.kampf]; if (G.lose.length && G.lose[0][0] < G.camx + W + 30) { const [x, k, y, last] = G.lose.shift(); const e = neuerGegner(k, x, y || (ART[k].flug ? 100 : GY)); e.los = 1; e.last = last; if (ART[k].fest) e.da = k !== 'muraene' && !ART[k].grab; }
   const vorn = Math.max(...TRUPP.filter(p => !p.raus).map(p => p.x)), hinten = Math.min(...TRUPP.filter(p => !p.raus).map(p => p.x));
-  if (!G.lock && K && vorn > K.x + 170 && hinten > K.x + 24) { G.lock = [K.x, K.x + K.b]; G.welle = G.stand?.kampf === G.kampf && G.stand.welle || 0; G.pause = 20; sag('Achtung!', FAHL() + (V.n > 15 ? ' ruft euch auf' : ' greift an')); }
+  if (!G.lock && K && vorn > K.x + 170 && hinten > K.x + 24) { G.lock = [K.x, K.x + K.b]; G.welle = G.stand?.kampf === G.kampf && G.stand.welle || 0; G.pause = 20; sag('Achtung!', FAHL() + (V.n > 20 ? ' rückt näher' : V.n > 15 ? ' ruft euch auf' : ' greift an')); }
   if (G.lock && K && !G.boss && !G.foes.some(e => e.st !== 'tot' && !e.los) && --G.pause < 0) {
     if (G.welle < K.w.length) { K.w[G.welle].forEach((s, i) => { const [k, r] = s.split(' '); neuerGegner(k, r === 'l' ? G.lock[0] - 30 - i * 40 : G.lock[1] + 30 + i * 40, ART[k].flug ? 90 : GY); if (k === 'brecher') sag('Schildbrecher', 'Seine Axt deckt ihn. Bero bricht die Deckung.'); if (ART[k].ranger) rangerKommt(G.foes.at(-1)); }); G.welle++; G.pause = 40; }
     else { G.lock = null; G.kampf++; sichern(P.x); sag('Weiter!', 'Zwischenstand gesichert'); G.pfeil = 200; Ton.spiel('gut'); }
   }
   if (!G.boss && !G.lock && vorn > BOSSX + 90 && hinten > BOSSX + 24 && G.kampf >= KAMPF.length) {
     sichern(BOSSX - 160); G.lock = [BOSSX, BOSSX + W]; G.foes = G.foes.filter(e => e.st === 'tot'); G.shots = [];
-    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, V.n > 15 ? 'Niemand hält ihn. Er hält euch.' : FAHL() + ' hat den Kolox im Griff');
+    const O = BOSSE[V.boss]; G.boss = { x: BOSSX + W + 160, y: O.y, vx: 0, vy: 0, f: -1, hp: O.hp, max: O.hp, st: 'auftritt', t: 0, anim: 0, n: 0 }; Ton.musik(V.bossmusik); sag(O.name, V.n > 20 ? 'Er weiß, wie spät es wird' : V.n > 15 ? 'Niemand hält ihn. Er hält euch.' : FAHL() + ' hat den Kolox im Griff');
   }
 }
 

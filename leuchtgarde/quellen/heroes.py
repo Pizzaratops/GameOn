@@ -25,7 +25,8 @@ H['neun']=dict(c='#8a9ae6',c2='#3a3f9a',g='#e8f0ff',wep='gleve',helm='rochen',m=
 H['sach']=dict(c='#ece2c6',c2='#1c2440',g='#5a8aff',wep='speer',helm='krone',m='#c89a4a') # der Sachbearbeiter: Obsidian, bevor er schwarz wurde
 H['anwalt']=dict(c='#2a2c38',c2='#ece6da',g='#ffd24a',wep='gleve',helm='haube',m='#d8dce8') # der Verteidiger: schwarze Robe, weißer Kragen, niemand darin
 H['morgen']=dict(c='#3a4ad0',c2='#dfe6f6',g='#aab8ff',wep='gleve',helm='rochen',m='#8a96d8') # Suri von morgen: ganz aus Tinte
-GROSS={'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+H['mieter']=dict(c='#6a4a36',c2='#3a2a3a',g='#ffcf7a',wep='schluessel',helm='kessel',m='#c89a4a') # Der Untermieter: Hausmantel und Schlüsselbund
+GROSS={'mieter':1.08,'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
@@ -232,7 +233,7 @@ def panzerarm4(m,k,s,big):
     elif k=='mika': [m.ell((1.6,-3.4-n*2.4,s*3.6),(1.1,1.1,.8),'g') for n in range(3)]
     elif k=='bero': m.box((0,-6,s*4.6),(3.2,3.4,1),'c2',r=.6); m.box((0,-5.4,s*5.6),(1.2,.6,.5),'g',r=.2)
     else: m.poly([(-2.6,2),(-3,-8),(-7.6,-2),(-9,5),(-5,4)],0,1.3,'w',bev=1.4)
-LANG={'grau':(1.6,1.6),'morgen':(1.5,1.3),'anwalt':(1.7,1.9),'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
+LANG={'mieter':(1.7,1.6),'grau':(1.6,1.6),'morgen':(1.5,1.3),'anwalt':(1.7,1.9),'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
 def beiwerk(m,k,big):
     if k=='rost': # Auspuffrohre am Rücken, Kristalle zum Verkauf am Gurt
         for z,l in((3.4,11),(-3.4,8)): m.cap((-6,12,z),(-9.4,12+l,z),2.1,1.8,'m',pat=lambda q:np.mod(q[...,1],4)<.9,mat2='c2'); m.ell((-9.6,12.6+l,z),(2.3,1,2.3),'g')
@@ -329,6 +330,9 @@ def weapon(m,t,p,hd):
     elif t=='klingen':
         for i in(0,1):
             at(hd[i],*w[i]); m.cap((0,-4.5,0),(0,3,0),1,1,'grip'); m.ell((0,-5.4,0),(1.4,1.4,1.4),'g'); m.poly([(-3,2.6),(4,3.6),(3.4,5),(-3.6,4.6)],0,1.7,'m',bev=1); m.poly([(-1.8,4.6),(1.6,4.6),(2.8,14),(5.6,23),(10,31),(2.6,26.5),(-.8,17)],0,1.1,'w',bev=1.5); m.poly([(.9,6),(1.7,6),(3.2,15),(5.8,23),(8,27.6),(3.8,22),(1.8,14)],0,1.25,'g',bev=.5); m.pop()
+    elif t=='schluessel': # zwei Hausschlüssel, so lang wie Schwerter
+        for i in(0,1):
+            at(hd[i],*w[i]); m.push((0,-7,0),ry(0)); m.ell((0,0,0),(5,5,1.6),'m',pat=lambda q:np.hypot(q[...,0],q[...,1])<2.4,mat2='c2'); m.pop(); m.cap((0,-3,0),(0,30,0),1.5,1.3,'m',pat=lambda q:np.mod(q[...,1],9)<1.2,mat2='g'); m.poly([(0,30),(9,30),(9,26.6),(5.6,26.6),(5.6,24.4),(10.6,24.4),(10.6,20.4),(6,20.4),(6,18),(0,18)],0,1.6,'m',bev=1); m.poly([(1,28.6),(3.4,28.6),(3.4,19.6),(1,19.6)],0,2,'g',bev=.6); m.ell((0,31,0),(2,2.4,2),'g'); m.pop()
     elif t=='speer':
         at((hd[0]+hd[1])/2 if p.get('two') else hd[0],*w); m.cap((0,-26,0),(0,24,0),.95,.95,'dm',pat=lambda q:np.mod(q[...,1],9)<1.6,mat2='c'); m.poly([(-1.6,24),(1.6,24),(4.4,29),(2,32),(0,44),(-2,32),(-4.4,29)],0,1.5,'w',bev=1.8); m.poly([(-.6,27),(.6,27),(.5,36),(0,39),(-.5,36)],0,1.8,'g',bev=.4); m.push((0,23,0),ry(pi/2)); m.poly([(-1,0),(1,0),(5,6),(1,4),(-1,4),(-5,6)],0,1,'c',bev=1); m.pop(); m.poly([(-1.2,-25),(1.2,-25),(2.4,-29),(0,-34),(-2.4,-29)],0,1.2,'m',bev=1.2); m.pop()
     elif t=='axt':
