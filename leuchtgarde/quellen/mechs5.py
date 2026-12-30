@@ -70,4 +70,38 @@ class Prokyrax:
         m.cap((-26*k,0,0),(48*k,0,0),3,3,'wh',pat=lines(0,8,2.4),mat2='wh2'); m.ell((-28*k,0,0),(4.4,4.4,4.4),'kg'); m.push((60*k,0,0)); r=19*k; m.box((0,0,0),(r*.8,r*1.15,r*.8),'we',r=6*k); [m.box((0,y*r*.72,0),(r*.88,2*k,r*.88),'wp2',r=1.4) for y in(1,-1)]
         for s in(1,-1): m.push((0,0,s*r*.78),np.eye(3) if s>0 else ry(pi)); trommel(m,r*.66,4*k,.6); m.pop(); m.push((0,s*r*1.16,0)); m.cap((0,0,0),(0,s*4*k,0),r*.62,r*.5,'kg'); m.pop()
         m.pop(); m.pop()
-TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax)
+MATS.update({'kn':('#3a5ccc',.5),'kn2':('#1c2a72',.45),'kn3':('#e4ecff',.4),'mo':('#ffe08a',-1),'mg':('#e8b84a',1.4),'mg2':('#8a5a24',1.),'gk':('#c8ff7a',-1),'hb':('#d04a8a',.7),'kc':('#f4f0ff',1.4)})
+mechs.TIER['katze']=dict(SEHNE,roll=-1.3,lean=0,lg=[(1.2,.35,.1),(1.5,.35,.4)],R=(1.5,.3,1.5,.1),L=(1.1,.3,1.2,.1))
+def mond(m,r,d,mat='mo',mat2='kn2'): m.ell((0,0,0),(r,r,d),mat,pat=lambda q:np.hypot(q[...,0]-r*.42,q[...,1]-r*.22)<r*.84,mat2=mat2) # Mondsichel, Blick in Richtung z
+class Lynxor:
+    """Katze: schlank, Monde auf Brust und Schultern, der Schwanz trägt den Vollmond, die Mondsichel wird zur Sense"""
+    masse=(13,37,42); kopfhoehe=70; schulter=33
+    def ober(m,s,w): m.cap((0,0,0),(0,-36,0),7.4,6.4,'k'); m.poly([(-9,4),(8,6),(11,-10),(6,-27),(-6,-27),(-11,-8)],0,8.6,'kn',bev=6); m.push((0,-13,s*9),np.eye(3) if s>0 else ry(pi)); mond(m,6.4,2.4); m.pop()
+    def unter(m,s,w): knie(m,'kn','mo'); m.cap((0,-4,0),(0,-38,0),6,5.4,'dm'); m.poly([(-6,-6),(8,-8),(9,-22),(4,-37),(-5,-37),(-9,-20)],0,7.4,'kn',bev=5); m.poly([(-7,-9),(-18,-2),(-9,-25)],0,2,'kn2',bev=2); m.box((0,-35,0),(8,2,8.4),'mg',r=1.4)
+    def fuss(m,s,w): m.box((0,-3,0),(6.4,7,6.6),'kn2',r=3); m.poly([(-13,0),(-3,6),(12,-1),(20,-12),(-13,-12)],0,7.4,'kn3',bev=6); [m.cap((14,-6,z),(29,-12,z*1.4),2.6,.3,'kc') for z in(-5,0,5)]
+    def huefte(m,w): schurz(m,'kn','kn2','mo',15); m.box((0,5,0),(14,2.6,15.6),'hb',r=1.6)
+    def rumpf(m,w):
+        m.ell((0,33,0),(15,21,22),'kn2'); m.push((9,38,0),vorn); m.poly([(-25,13),(-12,18),(0,13),(12,18),(25,13),(17,-8),(7,-20),(-7,-20),(-17,-8)],0,8,'kn',bev=8); m.poly([(-9,-4),(9,-4),(5,-21),(-5,-21)],6,3,'kn3',bev=2.4); m.pop()
+        m.push((17.5,38,0),vorn); m.ell((0,0,0),(12.4,12.4,3),'mg'); m.ell((0,0,1.6),(10.4,10.4,3),'kn2'); m.push((0,0,2.6)); mond(m,8.6,3); m.pop(); m.pop()
+        m.push((3,57,0),rz(-.15)); m.cap((-1,-4,0),(-1,-1,0),12,10.5,'hb'); m.pop(); m.ell((17,52,0),(5,5.4,5),'mg'); m.box((21,51,0),(1.4,.9,3),'dm',r=.4)
+        q=fenster(w,.15,.9); P=v(-12,misch(16,22,q),0); a=misch(2.7,2.9,q) # Schwanz mit Vollmond
+        for i in range(13): e=P+v(np.cos(a),np.sin(a),-.12)*misch(5.6,7.6,q); m.cap(tuple(P),tuple(e),4.8-.12*i,4.7-.12*i,'kn2' if i%3==2 else 'kn'); P=e; a+=(-.2 if i<8 else .42)*(.6+.4*q)
+        m.ell(tuple(P),(8,8,7),'mo'); m.cap(tuple(P+v(0,0,-9)),tuple(P+v(0,0,9)),2,2,'mg')
+        for s in(1,-1): m.nozzle((-15,25,s*9),5,'mo',(-.8,-.6,0)); m.push((-10,44,s*10),ry(-s*.5)@rz(.5)); m.poly([(0,-6),(-16,4),(-30,24),(-14,20),(3,8)],0,2.4,'kn',bev=2.4); m.poly([(-12,8),(-30,24),(-16,18)],0,3.2,'mg',bev=1.4); m.pop()
+    def kopf(m,w):
+        helm(m,'kn','kn3','gk'); m.push((3,8,0),vorn); mond(m,7,3.4,'mo','kn'); m.pop(); m.ell((11,-6,0),(5,3.6,5.4),'kn3'); m.ell((15.6,-4.6,0),(1.8,1.5,2),'hb'); [m.cap((12,-6,s*4),(17-k*2,-5-k*2.4,s*(14+k)),.5,.2,'kc') for s in(1,-1) for k in range(2)]
+        for s in(1,-1): m.push((-2,8,s*7),rx(s*.32)@rz(.16)); m.poly([(-7,-2),(7,-2),(3,13),(-2,25)],0,3,'kn',bev=2.6); m.poly([(-3.4,1),(4.4,1),(1.8,10),(-1.6,18)],s*1.8,1.9,'hb',bev=1.6); m.cap((-2,23,0),(-5,32,0),1.4,.3,'mg'); m.pop()
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),6.8,6.2,'dm'); m.poly([(-7,-6),(7,-6),(6,-20),(-6,-20)],0,7,'kn',bev=4)
+    def elle(m,s,w):
+        m.ell((0,0,0),(7.4,7.4,7.4),'dm'); m.cap((0,-4,0),(0,-28,0),8,9.6,'kn'); m.box((0,-26,0),(10,2.4,10),'mg',r=1.4); hand(m,'kn3'); m.poly([(-7,-5),(-18,8),(-9,-22)],0,2,'kn2',bev=2)
+        q=fenster(w,.4,.95); [m.poly([(6,-26),(10,-27),(14+4*q,-44-10*q),(9+2*q,-38-4*q)],z,1.1,'kc',bev=.9) for z in((-6,0,6) if s<0 else (-5,5))]
+    def achsel(m,s,w): m.ell((0,3,0),(12,10.6,10.6),'kn'); m.poly([(-13,2),(12,2),(9,11),(-4,15),(-17,12)],0,8,'kn2',bev=5); m.push((1,5,s*9.4),np.eye(3) if s>0 else ry(pi)); m.ell((0,0,0),(8.4,8.4,2.4),'mg'); m.push((0,0,1.4)); mond(m,6.6,2.6); m.pop(); m.pop()
+    def beiwerk(m,w,H): # Mondsense
+        q=fenster(w,.3,.88); A=lage(m,(-14,32,0),rz(2.5)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); k=.35+.65*q
+        m.cap((-40*k,0,0),(52*k,0,0),2.7,2.7,'kn2',pat=lines(0,9,2),mat2='mg'); m.ell((-42*k,0,0),(4,4,4),'mo'); m.ell((52*k,0,0),(7*k,7*k,4.6),'mg'); m.ell((52*k,0,0),(4*k,4*k,5.6),'mo')
+        a_=np.linspace(-.35*pi,.95*pi,12); aus=[(52*k+np.cos(t)*34*k+4*k,np.sin(t)*34*k) for t in a_]; inn=[(52*k+np.cos(t)*24*k+12*k*np.cos(.3*pi),np.sin(t)*24*k-6*k*np.sin(.3*pi)) for t in a_[::-1]][1:-1]
+        P=aus+inn
+        for i in range(11): # Sichel aus kurzen Stücken, zu den Spitzen hin schmal
+            f=lambda j:1.2+8.4*np.sin(pi*j/11)**.8; t0,t1=a_[i],a_[i+1]; p=lambda t,r:(52*k+np.cos(t)*r*k,np.sin(t)*r*k); m.poly([p(t0,33-f(i)),p(t0,34),p(t1,34),p(t1,33-f(i+1))],0,2.2,'kc',bev=.6); m.poly([p(t0,33-f(i)),p(t0,34.6-f(i)*.62),p(t1,34.6-f(i+1)*.62),p(t1,33-f(i+1))],0,2.9,'mo',bev=.5)
+        m.pop()
+TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax,katze=Lynxor)
