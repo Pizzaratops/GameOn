@@ -1,11 +1,12 @@
 """Region 4, das Amt: Falenor und seine Nachfolger als Mechs. Bauplan und Verwandlung wie in mechs.py."""
 from mechs3 import *
 import mechs
-MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1),'ho':('#7a4a30',.4),'nap':('#ffc4ee',.3),'tin':('#12142c',1.5)})
+MATS.update({'pz':('#fff0d8',.15),'pz2':('#e0b48c',.15),'ms':('#d8a448',1.2),'ms2':('#80562a',.9),'pp':('#efe4c8',.15),'pp2':('#c8b48c',.15),'wx':('#c0242e',1.2),'au':('#fff2b0',-1),'ho':('#7a4a30',.4),'s':('#eef2f8',.7),'s2':('#5a7a9a',.7),'s3':('#c4d2e2',.5),'gn':('#52ff9e',-1),'tn':('#34d886',.9),'nap':('#ffc4ee',.3),'tin':('#12142c',1.5)})
 mechs.TIER.update({'motte':dict(SEHNE,roll=-1.4,lean=0,lg=[(.3,.1,-.3),(.45,.1,-.2)],R=(1.2,.3,1.5,.1),L=(1.,.3,1.3,.1)),
  'laeufer':dict(SEHNE,roll=-1.5,lean=0,lg=[(-.04,-.16,.05),(.04,-.16,.05)],R=(1.4,.3,1.8,.1),L=(1.2,.3,1.6,.1)),
  'krake':dict(SEHNE,roll=-.5,lean=0,lg=[(1.55,.75,1.8),(-.55,.75,-.7)],R=(1.1,.7,1.5,.4),L=(1.3,.8,1.7,.5)),
- 'kroete':dict(SEHNE,roll=-1.35,lean=0,lg=[(1.3,.6,1.6),(1.6,.6,1.8)],R=(1.5,.6,1.8,.2),L=(1.3,.6,1.6,.2))})
+ 'kroete':dict(SEHNE,roll=-1.35,lean=0,lg=[(1.3,.6,1.6),(1.6,.6,1.8)],R=(1.5,.6,1.8,.2),L=(1.3,.6,1.6,.2)),
+ 'fuchs':dict(SEHNE,roll=-1.35,lean=0,lg=[(1.3,.6,1.6),(1.6,.6,1.8)],R=(1.5,.6,1.8,.2),L=(1.3,.6,1.6,.2))})
 def loch(cx=0,cy=0,z=1.): # Schlüsselloch als Muster
     return lambda q:(np.hypot(q[...,0]-cx,q[...,1]-cy-3*z)<5.2*z)|((np.abs(q[...,0]-cx)<2.2*z+(cy+3*z-q[...,1])*.22)&(q[...,1]<cy+3*z)&(q[...,1]>cy-11*z))
 def achse(y,x=(.8,-.3,0)): # Rahmen mit der Spitze in Richtung y
@@ -137,4 +138,31 @@ class Testugor:
     def achsel(m,s,w): m.ell((0,3,0),(15.6,13.6,13),'o'); m.push((0,10,s*4),rx(s*.3)); m.poly([(-16,-6),(-12,6),(0,9),(12,6),(16,-6)],0,10,'o2',bev=6); m.pop(); m.push((2,4,s*14),rx(-s*.2)@(ry(0) if s>0 else ry(pi))); lade(m,8.6,6,0,'ms2'); m.pop()
     def beiwerk(m,w,H): # Richterhammer
         q=fenster(w,.3,.88); A=lage(m,(-6,-34,0),rz(-pi/2-.2)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); m.cap((-26*q,0,0),(50,0,0),3.4,4,'ms2',pat=lines(0,9,2),mat2='dm'); m.ell((-28*q,0,0),(5,5,5),'ms'); X=56; k=.55+.45*q; m.push((X,0,0)); m.cap((0,-20*k,0),(0,20*k,0),17*k,17*k,'ho'); [m.cap((0,(y-2)*k,0),(0,(y+2)*k,0),18.6*k,18.6*k,'ms') for y in(-15,15)]; [m.cap((0,y*k,0),(0,(y+np.sign(y)*6)*k,0),16*k,14*k,'o2') for y in(-24,24)]; m.box((0,0,16*k),(7*k,7*k,3),'go',r=1.4); m.box((0,0,-16*k),(7*k,7*k,3),'go',r=1.4); m.pop(); m.pop()
-TEILE.update(motte=Falenor,laeufer=Skolendor,krake=Tintaron,kroete=Testugor)
+class Volparon:
+    """Fuchs: die neun Pinselschweife stehen als Fächer hinter den Schultern, der Fuchskopf wird zur Brustplatte, zwei Schweife verbinden sich zur Gleve"""
+    masse=(14,38,42); kopfhoehe=69; schulter=34
+    def ober(m,s,w): m.cap((0,0,0),(0,-36,0),7.6,7,'k'); m.box((1,-15,0),(9.4,14,9.6),'s',r=4); m.push((10.4,-15,0),vorn); m.poly([(-5,10),(5,10),(3,-8),(0,-13),(-3,-8)],0,2.4,'s2',bev=2.4); m.pop(); m.box((0,-30,0),(8.6,3,9),'ms',r=1.6)
+    def unter(m,s,w): knie(m,'s','gn'); m.cap((0,-4,0),(0,-38,0),6.8,6,'dm'); m.box((1,-23,0),(8.6,14,8.8),'s',r=4,pat=lambda q:q[...,1]<-4,mat2='s2'); m.push((-6,-14,0),rz(.3)); m.poly([(2,-6),(-3,-10),(-10,8),(-12,22),(-4,12),(3,6)],0,2.4,'s3',bev=2.4); m.pop()
+    def fuss(m,s,w): m.box((0,-3,0),(6.6,7,6.6),'s2',r=3); m.poly([(-13,0),(-3,6),(13,-2),(24,-12),(-13,-12)],0,7,'s',bev=5); [m.cap((14,-8,z),(29,-12,z*1.3),2.6,.4,'tin') for z in(-4.6,0,4.6)]
+    def huefte(m,w): schurz(m,'s','s2','gn',16)
+    def rumpf(m,w):
+        m.ell((0,33,0),(17,21,25),'s2'); m.push((10,38,0),vorn); m.poly([(-27,12),(-13,18),(0,13),(13,18),(27,12),(20,-8),(8,-18),(-8,-18),(-20,-8)],0,8,'s',bev=8); m.pop()
+        A=lage(m,(12,58,0),rz(.05)); B=lage(m,(15,40,0),rz(-.62)); auf(m,A,B,fenster(w,.3,.9)) # Fuchskopf auf der Brust
+        m.ell((2,3,0),(10.6,9.6,10),'s'); m.poly([(5,7),(16,3),(27,-3),(26,-7),(14,-8),(4,-5)],0,5.2,'s3',bev=4); m.poly([(-2,12),(12,8),(25,-1),(12,4),(2,6)],0,3.4,'s2',bev=2.4); m.ell((27,-3.4,0),(2.3,2.1,2.5),'tin'); [(m.push((11,5,s*7.4),rz(-.3)),m.box((0,0,0),(4.4,1.6,1.8),'gn',r=1),m.pop(),m.push((-2,9,s*6),rx(s*.4)@rz(.3)),m.poly([(-6,0),(6,0),(3,13),(-4,23)],0,2.5,'s',bev=2.6),m.poly([(-3,2),(3.4,2),(1.4,10),(-3,17)],s*1.6,1.7,'tn',bev=1.4),m.pop()) for s in(1,-1)]; m.pop()
+        q=fenster(w,.15,.9)
+        for n in range(9): # Fächer
+            u=(n-4)/4; P=v(-13,misch(20,42,q),u*5); d0=unit(v(-1,.5+u*.3,u*.25)); d1=unit(v(-.55,np.cos(u*1.45)*.95,np.sin(u*1.45)*1.12)); d=unit(d0*(1-q)+d1*q); L=7.4+(n%2)*.8
+            for i in range(7): e=P+d*L+v(-1.4+i*.5,0,0)*q; r=2.6+3.2*np.sin(min(1,(i+1)/6.4)*pi*.62); m.cap(tuple(P),tuple(e),r-.4,r,'s' if (n+i)%4 else 's3'); P0=P; P=e
+            z=unit(P-P0); m.cap(tuple(P-z*2),tuple(P+z*4),5.4,5.8,'ms'); m.cap(tuple(P+z*4),tuple(P+z*14),6,5,'s3'); m.cap(tuple(P+z*14),tuple(P+z*28),5,.5,'tn')
+        [m.nozzle((-17,24,s*9),5,'gn',(-.8,-.6,0)) for s in(1,-1)]
+    def kopf(m,w):
+        helm(m,'s','m','gn'); m.poly([(6,-1),(14,-3),(23,-8),(13,-10),(6,-8)],0,4.6,'s3',bev=3); m.push((3,7,0),vorn); m.poly([(-12,-3),(-9,6),(0,10),(9,6),(12,-3),(0,1)],4,4,'s2',bev=3.4); m.pop()
+        for s in(1,-1): m.push((-2,8,s*7),rx(s*.3)@rz(.2)); m.poly([(-6,0),(7,0),(3,17),(-4,29)],0,2.8,'s',bev=3); m.poly([(-3,2),(4,2),(1.6,13),(-3,22)],s*1.8,1.9,'tn',bev=1.6); m.pop()
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),7.4,7,'dm'); m.box((0,-13,0),(8.4,6,8.4),'s2',r=3.4)
+    def elle(m,s,w): m.ell((0,0,0),(8,8,8),'dm'); m.cap((0,-4,0),(0,-28,0),9,9.8,'s',pat=lambda q:q[...,0]>7,mat2='s3'); m.box((0,-26,0),(10.2,2.6,10.2),'ms',r=1.6); m.poly([(-6,-6),(-15,4),(-22,14),(-13,-8),(-7,-22)],0,2,'s2',bev=2); m.box((9.6,-14,0),(1.6,7,2.4),'gn',r=1); hand(m,'s')
+    def achsel(m,s,w): m.ell((0,3,0),(12.4,11.2,11),'s2'); m.push((0,8,s*4),rx(s*.3)); m.poly([(14,-7),(12,5),(0,11),(-12,9),(-20,14),(-15,-6)],0,7,'s',bev=6); m.poly([(8,-3),(7,3),(0,6),(-8,4),(-8,-3)],0,8.4,'ms',bev=2.4); m.pop()
+    def beiwerk(m,w,H): # Doppelgleve aus zwei Pinseln
+        q=fenster(w,.3,.88); A=lage(m,(-14,34,0),rz(2.4)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); k=.35+.65*q; m.cap((-34*k,0,0),(34*k,0,0),2.8,2.8,'ms2',pat=lines(0,8,2),mat2='dm')
+        for s in(1,-1): x=s*34*k; m.cap((x-s*3,0,0),(x+s*4,0,0),5.6,6,'ms'); m.cap((x+s*4,0,0),(x+s*16,0,0),6.2,5.4,'s3'); m.poly([(x+s*14,-7),(x+s*26,-9),(x+s*52,4),(x+s*32,7),(x+s*14,6)][::s],0,2.4,'tn',bev=2.4,pat=lambda p:np.abs(p[...,1]-p[...,0]*.02*s)<.8,mat2='gn')
+        m.pop()
+TEILE.update(motte=Falenor,laeufer=Skolendor,krake=Tintaron,kroete=Testugor,fuchs=Volparon)
