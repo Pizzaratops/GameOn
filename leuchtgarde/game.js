@@ -43,7 +43,7 @@ let V, LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR;
 function ebene(n) { V = LEVEL[n]; ({ LEN, BOSSX, SEG, PLAT, DEKO, DINGE, KAMPF, LOSE, TIPP, FEDER, GEFAHR = [] } = V); }
 // Jede Figur ruft die Maschine ihres Tieres: Kaya Hammrak, Ren Fangor, Mika Narvox, Bero Krabrok, Suri Mantaris, in der Wüste zuerst die Maschine aus Region 2
 const LAB = { an: false }; // Entwickler-Optionen, siehe labor.js
-const CODES = { 1: ['ewig', 'Unsterblichkeit'], 2: ['schweb', 'Schweben'] }, CODE = { ewig: false, schweb: false }; // Codes aus dem Pausenmenü, gelten bis zum Neuladen der Seite
+const CODES = { 1: ['ewig', 'Unsterblichkeit'], 2: ['schweb', 'Schweben'], 3: ['kraft', 'Unendliche Kraft'] }, CODE = { ewig: false, schweb: false, kraft: false }; // Codes aus dem Pausenmenü, gelten bis zum Neuladen der Seite
 const ewig = () => CODE.ewig || LAB.an && LAB.heil;
 const befreit = {}, istFrei = n => !!LEVEL[n] && (LAB.an || !!befreit[n] || +Ton.lies('lg-zeit' + n, 0) > 0);
 const region = n => Math.ceil(n / 5), kolox = n => HELD[TEAM[(n - 1) % 5]]; // jede Figur hat je Region eine Maschine
@@ -627,7 +627,7 @@ function tick() {
   G.t++; if (G.wackel > 0) G.wackel *= .86; if (G.wackel < .3) G.wackel = 0; if (G.blitz > 0) G.blitz--;
   for (const f of G.fx) { f.t++; if (f.vx !== undefined) { f.x += f.vx; f.y += f.vy; f.vy += f.g; } } G.fx = G.fx.filter(f => f.t < f.T);
   if (G.msgT > 0 && --G.msgT === 0) $('msg').textContent = '';
-  if (G.szene) return szeneTick(); if (LAB.an) labTick();
+  if (G.szene) return szeneTick(); if (LAB.an) labTick(); if (CODE.kraft) G.energie = 300;
   if (G.stopp > 0) { G.stopp--; return; }
   for (const e of EIN) for (const k in e.neu) if (e.neu[k] > 0) e.neu[k]--;
   if (G.duell) return duellTick(); if (G.mech) return mechTick();
@@ -808,7 +808,7 @@ function titel() { grau(0); if (G.szene) szeneZu(); G.an = false; G.boss = null;
 const TASTEN = () => G.koop ? 'Person 1: A und D laufen, W springt, F schlägt, G Kraft, R wechselt, T ruft den Kolox, E legt die Rüstung an, S lässt dich fallen.\nPerson 2: Pfeiltasten laufen und springen, K schlägt, L Kraft, O wechselt, I ruft den Kolox, U legt die Rüstung an. Auch der Ziffernblock geht: 1, 2, 3, 0 und 5.\nZweimal schnell zur Seite tippen weicht aus.' : touch ? 'Schlag dreimal für die Schlagfolge. Zweimal Sprung für den Doppelsprung. Zweimal schnell ◀ oder ▶ weicht aus. Mit drei vollen Balken erscheint die Taste Kolox, mit drei Light Crystals die Taste Rüstung. ▼ lässt dich von Plattformen fallen.' : '← → laufen, zweimal schnell tippen weicht aus. Leertaste springt, noch einmal für den Doppelsprung. X schlagen, C Kraft, V wechselt mit Team-Angriff, B ruft mit drei vollen Balken einen Kolox, N legt für drei Light Crystals die Rüstung an, ↓ von Plattformen fallen.';
 function pause() { if (!G.an) return; if (G.menu) { if (G.pausiert) weiter(); return; } G.pausiert = true; Ton.halt(true); if (LAB.an && LAB.art === 'uebung') return uebungTafel(); tafel(el('h2', { textContent: 'Pause' }), ...(G.mech ? MECHTASTEN() : TASTEN()).split('\n').map(t => el('p', { textContent: t })), ...besitz(), codeFeld(), el('div', { className: 'row' }, knopf('Weiter', weiter), knopf(RAUS(), () => { G.pausiert = false; Ton.halt(false); titel(); }, 1))); }
 function codeFeld() { // derselbe Code noch einmal schaltet wieder aus
-  const an = () => { const L = Object.values(CODES).filter(([k]) => CODE[k]).map(c => c[1]); return L.length ? 'Aktiv: ' + L.join(' und ') : ''; };
+  const an = () => { const L = Object.values(CODES).filter(([k]) => CODE[k]).map(c => c[1]); return L.length ? 'Aktiv: ' + L.join(', ') : ''; };
   const feld = el('input', { id: 'code', type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 4 }), text = el('span', { textContent: an() }); text.setAttribute('role', 'status');
   return el('form', { className: 'code', onsubmit: e => { e.preventDefault(); const c = CODES[feld.value.trim()]; if (!feld.value.trim()) return; feld.value = ''; if (!c) { text.textContent = 'Diesen Code gibt es nicht'; Ton.spiel('klirr'); return; } CODE[c[0]] = !CODE[c[0]]; text.textContent = an() || c[1] + ' ist aus'; Ton.spiel('gut'); } }, el('label', { htmlFor: 'code', textContent: 'Code' }), feld, el('button', { className: 'sm', textContent: 'OK' }), text);
 }
