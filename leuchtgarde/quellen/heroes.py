@@ -25,10 +25,11 @@ H['neun']=dict(c='#8a9ae6',c2='#3a3f9a',g='#e8f0ff',wep='gleve',helm='rochen',m=
 H['sach']=dict(c='#ece2c6',c2='#1c2440',g='#5a8aff',wep='speer',helm='krone',m='#c89a4a') # der Sachbearbeiter: Obsidian, bevor er schwarz wurde
 H['anwalt']=dict(c='#2a2c38',c2='#ece6da',g='#ffd24a',wep='gleve',helm='haube',m='#d8dce8') # der Verteidiger: schwarze Robe, weißer Kragen, niemand darin
 H['morgen']=dict(c='#3a4ad0',c2='#dfe6f6',g='#aab8ff',wep='gleve',helm='rochen',m='#8a96d8') # Suri von morgen: ganz aus Tinte
+H['ersatz']=dict(c='#ffc23a',c2='#e8541e',g='#ffffff',wep='axt',helm='krabbe',m='#f4f0e4') # Der Ersatzmann: Bero, neu, ohne einen Kratzer
 H['monster']=dict(c='#3c2a78',c2='#1c1440',g='#ffe45a',wep='taschenlampe',helm='viper',m='#7a6ac0') # Das Monster unterm Bett: hat Angst vor denen oben
 H['mieter']=dict(c='#6a4a36',c2='#3a2a3a',g='#ffcf7a',wep='schluessel',helm='kessel',m='#c89a4a') # Der Untermieter: Hausmantel und Schlüsselbund
 H['fleck']=dict(c='#3e3452',c2='#241c34',g='#9affc8',wep='mopp',helm='maske',m='#7a6a8a',böse=1) # Der Fleck: was beim Waschen übrig bleibt
-GROSS={'monster':1.12,'fleck':1.08,'mieter':1.08,'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+GROSS={'ersatz':1.13,'monster':1.12,'fleck':1.08,'mieter':1.08,'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
