@@ -25,6 +25,7 @@ canvas{display:block;image-rendering:pixelated}
 .hud{position:absolute;font:1.7cqw/1.3 "Press Start 2P",monospace;text-shadow:.22cqw .22cqw 0 #050b1e,-.1cqw 0 0 #050b1e;pointer-events:none}
 #msg{left:0;right:0;top:25%;text-align:center;font-size:3.2cqw;color:var(--gold)}
 #msg small{display:block;font:600 2.6cqw/1.3 "Pixelify Sans",sans-serif;color:var(--ink);margin-top:.8cqw}
+body.verwandelt #msg{top:auto;bottom:2.5%}body.verwandelt #tip,body.verwandelt #ruf{visibility:hidden}
 #wer{left:9.6cqw;top:1.1cqw}
 #ruf{margin-left:1.2cqw;left:23cqw;top:10.6cqw;color:var(--gold);font-size:1.6cqw;animation:puls 1s steps(2) infinite}
 @keyframes puls{50%{opacity:.35}}
@@ -174,6 +175,7 @@ body.touch.menu .pad{display:none}
 <script src="kueche.js"></script>
 <script src="riese5.js"></script>
 <script src="mech.js"></script>
+<script src="wandlung.js"></script>
 <script src="labor.js"></script>
 </body>
 </html>
