@@ -195,15 +195,30 @@ def panzerarm3(m,k,s,big):
     m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.2*big,'c',pat=lambda q:np.mod(q[...,1],3.4)<.8,mat2='g' if k in('ren','mika') else 'c2')
     if k=='bero': [m.cap((2.4,-9,z),(6.4,-14,z*1.3),1.2,.2,'m') for z in(-2.8,0,2.8)]
     else: zacke(m,(-3.4,-5,0),8 if k=='kaya' else 6,1.3,.6,0)
-def panzer5(m,k,big):
+def panzer5(m,k,big): (panzer5ren if k=='ren' else panzer5kaya)(m,k,big)
+def panzer5ren(m,k,big):
+    """Rüstung aus Prokyrax: Waschtrommel auf der Brust, Ringelschwanz über der Schulter, Trommeln als Schulterstücke"""
+    def tr(r,d): m.ell((0,0,0),(r,r,d),'m'); m.ell((0,0,d*.4),(r*.8,r*.8,d*.9),'w'); m.ell((0,0,d*.7),(r*.62,r*.62,d*.8),'c',pat=lambda q:q[...,1]>r*.1+np.sin(q[...,0]*1.4)*r*.07,mat2='w'); [m.ell((np.cos(a)*r*.34,np.sin(a)*r*.34-.3,d*1.4),(r*.17,r*.12,.5),'g' if j%2 else 'c2') for j,a in enumerate((.4,2.5,4.4))]
+    m.push((5.4*big,12.8,0),ry(pi/2)); tr(7,3); m.pop()
+    for n in range(7): a=(n-3)*.42; m.ell((.6+np.cos(a)*3.4,21.4-abs(n-3)*.3,np.sin(a)*7.6),(2.5,2.3,2.3),'w' if n%2 else 'c')
+    P=v(-5,6,-2); w=2.7
+    for i in range(10): e=P+v(np.cos(w),np.sin(w),-.2)*3.3; r=2.3+2.*np.sin(min(1,(i+1)/8)*pi*.8); m.cap(tuple(P),tuple(e),r,r,'c2' if i%2 else 'w'); P=e; w-=.2
+    for s in(1,-1): m.ell((0,19,s*10*big),(6.4,5.6,5.6),'c'); m.push((.6,19.4,s*13.6*big),np.eye(3) if s>0 else ry(pi)); tr(4.5,2); m.pop(); [m.cap((-3+i*3,23.4,s*10*big),(-4+i*3.6,27,s*11.6*big),1.3,.3,'w') for i in range(3)]
+def panzer5kaya(m,k,big):
     """Rüstung aus Kukkorax: Zifferblatt auf der Brust, Schindeldächer auf den Schultern, Flügel aus Schindeln"""
     m.push((5.4*big,12.6,0),ry(pi/2)); m.ell((0,0,0),(7,7,3),'m'); m.ell((0,0,1.2),(5.6,5.6,2.8),'w',pat=lambda q:(np.hypot(q[...,0],q[...,1])>3.6)&(np.hypot(q[...,0],q[...,1])<4.9)&(np.mod(np.arctan2(q[...,0],q[...,1])*13/2/pi+.1,1)<.25),mat2='u'); m.cap((0,0,4),(2.4,2.6,3.8),.7,.5,'g'); m.cap((0,0,4),(-2,.8,3.8),.8,.6,'g'); m.pop()
     m.push((4.4*big,19.4,0),ry(pi/2)); m.poly([(-8,-1),(8,-1),(0,4)],0,2.4,'c2',bev=1.4); m.pop()
     for s in(1,-1):
         m.ell((0,19,s*10*big),(6,5.2,5.4),'c2'); m.push((0,23,s*9.4*big),rx(s*.55)); [m.box((0,-j*1.3,s*(j*2.7-2)),(7.6-j*.5,1.1,2.2),'c' if j%2==0 else 'c2',r=.7) for j in range(4)]; m.pop(); m.cap((-7.4,23.8,s*8.4*big),(7.4,23.8,s*8.4*big),.9,.9,'m')
         for n in range(5): m.push((-5,15,s*(3+n*.3)),ry(-s*.65)@rz(.35+n*.36)); L=27-abs(n-1)*2.6; m.poly([(-2,0),(2,0),(3,L*.7),(0,L),(-3,L*.7)],0,.8,'c' if n%2==0 else 'c2',bev=1.2,pat=lambda q:np.mod(q[...,1],5)<.8,mat2='u'); m.poly([(-2.7,L*.76),(2.7,L*.76),(0,L+1)],0,1.2,'m',bev=.8); m.pop()
-def panzerhelm5(m,k): m.poly([(4.4,1),(8.6,0),(13,-3.4),(7,-3),(4,-2)],0,2.2,'m',bev=1.4); [m.push((-.6-i*1.2,4.6,0),rz(a)) and (m.poly([(-1.8,0),(1.8,0),(2,l*.6),(0,l),(-2,l*.6)],0,1.3,'m' if i%2 else 'c',bev=1.2),m.pop()) for i,(l,a) in enumerate(((9,.05),(11.4,.4),(9.6,.8),(7,1.2)))]
-def panzerarm5(m,k,s,big): m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.3*big,'c',pat=lambda q:np.mod(q[...,1],2.6)<.6,mat2='u'); m.push((1,-6,s*4.6)); m.ell((0,0,0),(3.2,3.2,1.4),'m'); m.ell((0,0,s*.8),(2.2,2.2,1.2),'w'); m.pop()
+def panzerhelm5(m,k):
+    if k=='ren':
+        for s in(1,-1): m.push((-1.6,5,s*4),rx(s*.45)); m.ell((0,2.2,0),(3.2,4.4,1.7),'c2'); m.ell((.9,2.2,s*.3),(2,2.9,1.5),'w'); m.pop(); [m.cap((5,-3,s*2),(9.4+j,-3.2-j,s*(4.6+j)),.4,.15,'w') for j in range(3)]
+        m.poly([(4.6,2),(8.8,.6),(8.2,-1.6),(4.6,-1)],0,3.4,'c2',bev=1); return
+    m.poly([(4.4,1),(8.6,0),(13,-3.4),(7,-3),(4,-2)],0,2.2,'m',bev=1.4); [m.push((-.6-i*1.2,4.6,0),rz(a)) and (m.poly([(-1.8,0),(1.8,0),(2,l*.6),(0,l),(-2,l*.6)],0,1.3,'m' if i%2 else 'c',bev=1.2),m.pop()) for i,(l,a) in enumerate(((9,.05),(11.4,.4),(9.6,.8),(7,1.2)))]
+def panzerarm5(m,k,s,big):
+    if k=='ren': m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.5*big,'c'); [m.cap((0,-4-i*2.8,0),(0,-4.9-i*2.8,0),4.5*big+i*.2,4.5*big+i*.2,'w' if i%2==0 else 'c2') for i in range(3)]; return
+    m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.3*big,'c',pat=lambda q:np.mod(q[...,1],2.6)<.6,mat2='u'); m.push((1,-6,s*4.6)); m.ell((0,0,0),(3.2,3.2,1.4),'m'); m.ell((0,0,s*.8),(2.2,2.2,1.2),'w'); m.pop()
 def panzer4(m,k,big):
     """Rüstung aus den Kolox des Amts: Messing, Pelz, Tinte und Panzerplatten"""
     m.push((5.6*big,12,0),ry(pi/2)); m.poly([(-6.4,4),(-3,7),(3,7),(6.4,4),(4.6,-5),(0,-8.6),(-4.6,-5)],0,3.4,'m',bev=3); m.ell((0,1.6,2.6),(2,2,1.6),'g'); m.poly([(-.8,1),(.8,1),(1.5,-4.6),(-1.5,-4.6)],2.6,1.5,'g',bev=1); m.pop() # Schlüsselloch auf der Brust
