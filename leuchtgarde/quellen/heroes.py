@@ -197,7 +197,7 @@ def panzerarm3(m,k,s,big):
     m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.2*big,'c',pat=lambda q:np.mod(q[...,1],3.4)<.8,mat2='g' if k in('ren','mika') else 'c2')
     if k=='bero': [m.cap((2.4,-9,z),(6.4,-14,z*1.3),1.2,.2,'m') for z in(-2.8,0,2.8)]
     else: zacke(m,(-3.4,-5,0),8 if k=='kaya' else 6,1.3,.6,0)
-def panzer5(m,k,big): (panzer5ren if k=='ren' else panzer5mika if k=='mika' else panzer5kaya)(m,k,big)
+def panzer5(m,k,big): (panzer5ren if k=='ren' else panzer5mika if k=='mika' else panzer5bero if k=='bero' else panzer5kaya)(m,k,big)
 def panzer5ren(m,k,big):
     """Rüstung aus Prokyrax: Waschtrommel auf der Brust, Ringelschwanz über der Schulter, Trommeln als Schulterstücke"""
     def tr(r,d): m.ell((0,0,0),(r,r,d),'m'); m.ell((0,0,d*.4),(r*.8,r*.8,d*.9),'w'); m.ell((0,0,d*.7),(r*.62,r*.62,d*.8),'c',pat=lambda q:q[...,1]>r*.1+np.sin(q[...,0]*1.4)*r*.07,mat2='w'); [m.ell((np.cos(a)*r*.34,np.sin(a)*r*.34-.3,d*1.4),(r*.17,r*.12,.5),'g' if j%2 else 'c2') for j,a in enumerate((.4,2.5,4.4))]
@@ -214,6 +214,14 @@ def panzer5mika(m,k,big):
     for i in range(12): e=P+v(np.cos(a),np.sin(a),-.12)*2.9; m.cap(tuple(P),tuple(e),1.9-.05*i,1.9-.05*i,'c2' if i%3==2 else 'c'); P=e; a+=-.19 if i<7 else .42
     m.ell(tuple(P),(3.2,3.2,2.8),'g')
     for s in(1,-1): m.ell((0,19,s*9.4*big),(5.4,4.8,5),'c'); m.push((.6,19.6,s*12.6*big),np.eye(3) if s>0 else ry(pi)); m.ell((0,0,0),(4,4,1.4),'m'); m.push((0,0,.8)); mo(3.2,1.4); m.pop(); m.pop(); m.push((-4,17,s*5),ry(-s*.5)@rz(.5)); m.poly([(0,-3),(-7,2),(-14,11),(-6,9),(1,4)],0,1.2,'c',bev=1.2); m.pop()
+def kufe_(m,r,a0,a1,n,d,mats): A=np.linspace(a0,a1,n+1); P=[(np.cos(t)*r,np.sin(t)*r,0) for t in A]; [m.cap(P[i],P[i+1],d,d,mats[i%2]) for i in range(n)]; return P[0],P[-1]
+def panzer5bero(m,k,big):
+    """Rüstung aus Kaballor: Sattel mit Stern auf der Brust, Kufen als Bögen auf dem Rücken, Sterne auf den Schultern"""
+    st=lambda r:[(np.cos(np.pi/2+j*np.pi/5)*r*(1 if j%2==0 else .46),np.sin(np.pi/2+j*np.pi/5)*r*(1 if j%2==0 else .46)) for j in range(10)]
+    m.push((5.2*big,12.6,0),ry(pi/2)); m.poly([(-8,6),(8,6),(6.4,-3),(0,-8),(-6.4,-3)],0,3,'c2',bev=2.4); m.push((0,.6,3)); m.poly(st(5.2),0,1.4,'g',bev=.9); m.pop(); m.pop(); m.cap((.4,20.4,0),(.2,22,0),6.8,6.2,'c2')
+    for s in(1,-1):
+        m.push((-7,14,s*6),ry(-s*.45)); [m.ell(p,(2.6,2.6,2.6),'g') for p in kufe_(m,16,pi*.4,pi*1.36,8,1.9,('m','c2'))]; m.pop()
+        m.ell((0,19,s*10*big),(6.8,5.8,6),'c'); m.push((-.2,21,s*10.6*big),rx(s*.36)); m.poly([(-7,-2),(7,-2),(5.4,3),(0,5),(-5.4,3)],0,3.6,'c2',bev=2.4); m.pop(); m.push((.6,18.8,s*14.6*big),np.eye(3) if s>0 else ry(pi)); m.poly(st(4.2),0,1.3,'g',bev=.8); m.pop()
 def panzer5kaya(m,k,big):
     """Rüstung aus Kukkorax: Zifferblatt auf der Brust, Schindeldächer auf den Schultern, Flügel aus Schindeln"""
     m.push((5.4*big,12.6,0),ry(pi/2)); m.ell((0,0,0),(7,7,3),'m'); m.ell((0,0,1.2),(5.6,5.6,2.8),'w',pat=lambda q:(np.hypot(q[...,0],q[...,1])>3.6)&(np.hypot(q[...,0],q[...,1])<4.9)&(np.mod(np.arctan2(q[...,0],q[...,1])*13/2/pi+.1,1)<.25),mat2='u'); m.cap((0,0,4),(2.4,2.6,3.8),.7,.5,'g'); m.cap((0,0,4),(-2,.8,3.8),.8,.6,'g'); m.pop()
@@ -222,6 +230,7 @@ def panzer5kaya(m,k,big):
         m.ell((0,19,s*10*big),(6,5.2,5.4),'c2'); m.push((0,23,s*9.4*big),rx(s*.55)); [m.box((0,-j*1.3,s*(j*2.7-2)),(7.6-j*.5,1.1,2.2),'c' if j%2==0 else 'c2',r=.7) for j in range(4)]; m.pop(); m.cap((-7.4,23.8,s*8.4*big),(7.4,23.8,s*8.4*big),.9,.9,'m')
         for n in range(5): m.push((-5,15,s*(3+n*.3)),ry(-s*.65)@rz(.35+n*.36)); L=27-abs(n-1)*2.6; m.poly([(-2,0),(2,0),(3,L*.7),(0,L),(-3,L*.7)],0,.8,'c' if n%2==0 else 'c2',bev=1.2,pat=lambda q:np.mod(q[...,1],5)<.8,mat2='u'); m.poly([(-2.7,L*.76),(2.7,L*.76),(0,L+1)],0,1.2,'m',bev=.8); m.pop()
 def panzerhelm5(m,k):
+    if k=='bero': [m.cap((3.4-i*1.6,5.4-i*.9,0),(.4-i*2,11.4-i*2.6,0),2.4,.8,'c2' if i%2 else 'm') for i in range(5)]; m.poly([(4.6,1.6),(8.4,.4),(7.8,-1.4),(4.6,-1)],0,3.6,'m',bev=1); return
     if k=='mika':
         for s in(1,-1): m.push((-1.4,4.4,s*3.6),rx(s*.34)@rz(.2)); m.poly([(-3,-1),(3,-1),(1.2,6),(-1,11)],0,1.4,'c',bev=1.2); m.poly([(-1.4,0),(1.8,0),(.8,4.6),(-.8,8)],s*.8,.9,'w',bev=.8); m.pop(); [m.cap((5,-3,s*2),(9-j,-2.6-j*1.2,s*(6.4+j)),.35,.15,'w') for j in range(2)]
         return
@@ -230,6 +239,7 @@ def panzerhelm5(m,k):
         m.poly([(4.6,2),(8.8,.6),(8.2,-1.6),(4.6,-1)],0,3.4,'c2',bev=1); return
     m.poly([(4.4,1),(8.6,0),(13,-3.4),(7,-3),(4,-2)],0,2.2,'m',bev=1.4); [m.push((-.6-i*1.2,4.6,0),rz(a)) and (m.poly([(-1.8,0),(1.8,0),(2,l*.6),(0,l),(-2,l*.6)],0,1.3,'m' if i%2 else 'c',bev=1.2),m.pop()) for i,(l,a) in enumerate(((9,.05),(11.4,.4),(9.6,.8),(7,1.2)))]
 def panzerarm5(m,k,s,big):
+    if k=='bero': m.cap((0,-2.4,0),(0,-9.8,0),4*big,4.6*big,'c'); m.box((0,-9,0),(5.2*big,1.2,5.2*big),'c2',r=.8); m.push((.6,-6,s*4.9*big)); kufe_(m,2.8,-.25*pi,1.25*pi,7,.8,('m','m')); m.pop(); return
     if k=='mika': m.cap((0,-2.4,0),(0,-9.8,0),3.7*big,4.2*big,'c'); m.box((0,-9,0),(4.8*big,1,4.8*big),'m',r=.6); [m.poly([(2.6,-9),(4.4,-9.4),(6.4,-17),(4,-14.6)],z,.55,'w',bev=.5) for z in(-2.6,0,2.6)]; return
     if k=='ren': m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.5*big,'c'); [m.cap((0,-4-i*2.8,0),(0,-4.9-i*2.8,0),4.5*big+i*.2,4.5*big+i*.2,'w' if i%2==0 else 'c2') for i in range(3)]; return
     m.cap((0,-2.4,0),(0,-9.8,0),3.9*big,4.3*big,'c',pat=lambda q:np.mod(q[...,1],2.6)<.6,mat2='u'); m.push((1,-6,s*4.6)); m.ell((0,0,0),(3.2,3.2,1.4),'m'); m.ell((0,0,s*.8),(2.2,2.2,1.2),'w'); m.pop()

@@ -104,4 +104,41 @@ class Lynxor:
         for i in range(11): # Sichel aus kurzen Stücken, zu den Spitzen hin schmal
             f=lambda j:1.2+8.4*np.sin(pi*j/11)**.8; t0,t1=a_[i],a_[i+1]; p=lambda t,r:(52*k+np.cos(t)*r*k,np.sin(t)*r*k); m.poly([p(t0,33-f(i)),p(t0,34),p(t1,34),p(t1,33-f(i+1))],0,2.2,'kc',bev=.6); m.poly([p(t0,33-f(i)),p(t0,34.6-f(i)*.62),p(t1,34.6-f(i+1)*.62),p(t1,33-f(i+1))],0,2.9,'mo',bev=.5)
         m.pop()
-TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax,katze=Lynxor)
+MATS.update({'pf':('#f0a83a',.45),'pf2':('#a8562a',.4),'pf3':('#fff0d0',.35),'pm':('#7a2e1c',.35),'pr':('#d8303a',.7),'pr2':('#8a1a2c',.6),'pg':('#ffd36a',1.5),'pk':('#3a9a78',.7),'pk2':('#1e5c50',.6),'pl':('#8affd0',-1),'pe':('#cfd8e4',1.7),'pe2':('#7a889c',1.4)})
+mechs.TIER['pferd']=dict(mechs.TIER['waschbaer'])
+def stern_(r,i=.46): return [(np.cos(pi/2+j*pi/5)*r*(1 if j%2==0 else i),np.sin(pi/2+j*pi/5)*r*(1 if j%2==0 else i)) for j in range(10)]
+def bogen_(m,r,a0,a1,n,dick,z,mats,y=0.): # gebogene Kufe um den Mittelpunkt
+    A=np.linspace(a0,a1,n+1); [m.cap((np.cos(A[i])*r,np.sin(A[i])*r+y,z),(np.cos(A[i+1])*r,np.sin(A[i+1])*r+y,z),dick,dick,mats[i%2]) for i in range(n)]; return [(np.cos(t)*r,np.sin(t)*r+y,z) for t in(a0,a1)]
+class Kaballor:
+    """Schaukelpferd: Mähne über dem Helm, Sattel als Brustpanzer, die Kufen stehen als Bögen auf dem Rücken und bilden die Klingen der Axt"""
+    masse=(17,37,42); kopfhoehe=70; schulter=38
+    def ober(m,s,w): m.cap((0,0,0),(0,-36,0),9.4,8.6,'k'); m.box((1,-15,0),(12,14,11.6),'pf',r=6); m.push((0,-13,s*11.4),np.eye(3) if s>0 else ry(pi)); m.poly(stern_(7.4),0,2.4,'pg',bev=1.4); m.pop()
+    def unter(m,s,w): knie(m,'pf','pl'); m.cap((0,-4,0),(0,-38,0),7.6,6.8,'dm'); m.poly([(-8,-6),(10,-8),(11,-22),(6,-36),(-7,-36),(-11,-20)],0,8.8,'pf',bev=5); m.box((0,-31,0),(10,3,10),'pr',r=2); [m.cap((-6+i*5,-34,z),(-8+i*7,-42,z*1.3),3.4,1,'pm') for i in range(3) for z in(-6,6)]
+    def fuss(m,s,w): m.box((0,-3,0),(8,7,8),'pf2',r=3); m.poly([(-13,0),(-4,6),(10,2),(19,-7),(20,-12),(-14,-12)],0,9.2,'dm',bev=4); m.poly([(-14,-8),(20,-8),(21,-12.6),(-15,-12.6)],0,10.4,'pe',bev=1.6)
+    def huefte(m,w): schurz(m,'pf','pf2','pg',18); m.box((0,5,0),(15,3,17),'pr',r=2); m.push((15,4,0),vorn); m.poly(stern_(5.4),0,2.4,'pg',bev=1.2); m.pop()
+    def rumpf(m,w):
+        m.ell((0,33,0),(18,22,25),'pf2'); m.push((10,38,0),vorn); m.poly([(-30,12),(-14,20),(14,20),(30,12),(22,-9),(9,-21),(-9,-21),(-22,-9)],0,9,'pf',bev=8); m.poly([(-19,17),(19,17),(15,-5),(0,-17),(-15,-5)],6,4.4,'pr',bev=4); m.poly([(-14,13),(14,13),(11,-3),(0,-11),(-11,-3)],9,3.4,'pr2',bev=2.4); m.push((0,3,12)); m.poly(stern_(9.4),0,2.6,'pg',bev=1.6); m.ell((0,0,2.4),(3.2,3.2,2),'pl'); m.pop(); [m.ell((x,y,8),(2.2,2.2,2),'pg') for x,y in((-24,9),(24,9),(-17,-6),(17,-6))]; m.pop()
+        m.push((2,57,0),rz(-.1)); m.cap((-1,-4,0),(-1,0,0),14,12,'pr'); m.pop()
+        q=fenster(w,.15,.9)
+        for s in(1,-1): # Kufen auf dem Rücken
+            m.push((-20,34,s*15),ry(-s*.38)); r=misch(22,40,q); e=bogen_(m,r,pi*.42,pi*1.36,9,4.4,0,('pk','pk2')); [m.ell(p,(6,6,6),'pg') for p in e]; m.pop(); m.nozzle((-17,24,s*9),5.4,'pl',(-.8,-.6,0))
+        P=v(-15,14,0); a=2.7 # Schweif
+        for i in range(8): e=P+v(np.cos(a),np.sin(a),0)*misch(4.6,6.4,q); k=4+4*np.sin(min(1,(i+1)/6)*pi*.7); m.cap(tuple(P),tuple(e),k,k*.95,'pm' if i%3 else 'pf2'); P=e; a+=.3
+    def kopf(m,w):
+        helm(m,'pf','pf3','pl'); m.cap((10,-6,0),(17,-8,0),5.4,4,'pf3'); [m.ell((20.4,-7,s*2),(1.2,1.4,1.1),'dm') for s in(1,-1)]; m.box((13,-3,0),(1.6,2,8.4),'pr',r=1); [m.ell((12.4,-3,s*7.6),(2.8,2.8,1.8),'pg') for s in(1,-1)]
+        [m.cap((8-i*3.4,10-i*2.2+(1.6 if i<2 else 0),0),(1-i*4.6,22-i*6.4,0),5.4,1.8,'pm' if i%2 else 'pr2') for i in range(6)]; m.push((9.6,8,0),vorn); m.poly(stern_(4.8),0,2.6,'pg',bev=1.2); m.pop()
+        for s in(1,-1): m.push((-1,9,s*7),rx(s*.3)@rz(.12)); m.poly([(-5,-2),(5,-2),(2.4,11),(-1.6,19)],0,3,'pf',bev=2.4); m.poly([(-2.6,1),(2.8,1),(1.2,8),(-1.2,13)],s*1.8,1.8,'pf3',bev=1.4); m.pop()
+    def arm(m,s,w): m.cap((0,0,0),(0,-24,0),9,8.2,'dm'); m.box((0,-13,0),(10,6.8,10),'pf2',r=4)
+    def elle(m,s,w):
+        m.ell((0,0,0),(9.2,9.2,9.2),'dm'); m.cap((0,-4,0),(0,-28,0),10.4,12.4,'pf'); m.box((0,-26,0),(12.6,2.8,12.6),'pr',r=2); m.box((0,-9,0),(11.6,1.8,11.6),'pg',r=1.4); hand(m,'pf3')
+        m.push((1,-17,s*13),np.eye(3) if s>0 else ry(pi)); bogen_(m,7.2,-.25*pi,1.25*pi,8,2,0,('pe','pe')); m.pop() # Hufeisen
+    def achsel(m,s,w): m.ell((0,4,0),(16,13.4,14),'pf'); m.push((0,6,s*4),rx(s*.36)); m.poly([(-16,-3),(16,-3),(13,7),(0,12),(-13,7)],0,9,'pr',bev=6); m.pop(); m.push((1,3,s*13.4),np.eye(3) if s>0 else ry(pi)); m.ell((0,0,0),(9.4,9.4,2.4),'pf2'); m.poly(stern_(8.4),1.8,2.4,'pg',bev=1.4); m.pop()
+    def beiwerk(m,w,H): # Kufenaxt
+        q=fenster(w,.3,.88); A=lage(m,(-14,32,0),rz(2.6)); B=(H[0][0],H[0][1]@rz(-.5)); auf(m,A,B,q); k=.35+.65*q
+        m.cap((-34*k,0,0),(62*k,0,0),3,3,'pf2',pat=lines(0,9,2.4),mat2='pr'); m.ell((-36*k,0,0),(4.8,4.8,4.8),'pg'); m.box((52*k,0,0),(9*k,7*k,6),'pf',r=2.4); m.push((52*k,0,6)); m.poly(stern_(7*k),0,1.8,'pg',bev=1); m.pop(); m.poly([(60*k,-4*k),(80*k,0),(60*k,4*k)],0,2.6,'pe',bev=1.6)
+        for s,r in((1,34*k),(-1,24*k)): # zwei Klingen, geschwungen wie Kufen
+            m.push((52*k,0,0),np.eye(3) if s>0 else rx(pi)); ang=np.linspace(.1*pi,.9*pi,9); p=lambda t,l:(np.cos(t)*l,np.sin(t)*l); f=lambda j:.42+.4*np.sin(pi*j/8)
+            for i in range(8): t0,t1=ang[i],ang[i+1]; m.poly([p(t0-.09,r*(1-f(i)*.6)),p(t0-.09,r),p(t1+.09,r),p(t1+.09,r*(1-f(i+1)*.6))],0,2.4,'pe',bev=.15); m.cap((*p(t0,r*.62),0),(*p(t1,r*.62),0),3.6*k,3.6*k,'pk' if i%2 else 'pk2')
+            m.cap((0,4*k,0),(0,r*.72,0),4*k,3*k,'pf2'); m.pop()
+        m.pop()
+TEILE.update(kuckuck=Kukkorax,waschbaer=Prokyrax,katze=Lynxor,pferd=Kaballor)
