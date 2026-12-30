@@ -2,7 +2,7 @@
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor as Pool
 from px3 import *
-import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4
+import heroes, posen, kolox, kulisse, wueste, prisma, amt, mechs, mechs2, mechs3, mechs4, riesen4
 Z={'brecher':1.62,'fahl':1.25,'stecher':1.25,'schleuder':1.28,'wirbler':1.25}; REF={'fahl':'ren','stecher':'mika','brecher':'bero','schleuder':'kaya','wirbler':'suri'}
 RANGER={'rost':'bero','gift':'ren','blut':'kaya','obsidian':'mika','grau':'bero','neun':'suri','sach':'mika','anwalt':'suri','morgen':'suri'}; Z.update(morgen=1.5,anwalt=1.5,sach=1.5,neun=1.4,grau=1.5,rost=1.5,gift=1.42,blut=1.5,obsidian=1.55) # böse Light Ranger
 PRISMA=('hirsch','libelle','chamaeleon','baer','eule','spinne','falter','golem','linse','wolf') # Zeichner aus prisma.py
@@ -130,7 +130,7 @@ def riesen(dreh='salto'):
 LUFT=('jump','luft','salto','stampf') # diese Bilder hängen an der Hüfte, nicht am Fuß
 DREH=dict(fang='schraube',narwal='schraube',kobra='schraube',chamaeleon='schraube',rochen='schwinge',geier='schwinge',libelle='schwinge',eule='schwinge',motte='schwinge',laeufer='schraube',krake='salto')
 def riese(a):
-    n,k,kw=a; z={'abyssar':.86,'solkaron':.84,'luminar':.84,'umbragor':.88}.get(k,.9); im=getattr(prisma if k in('luminar','umbragor') else wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
+    n,k,kw=a; z={'abyssar':.86,'solkaron':.84,'luminar':.84,'umbragor':.88,'paragon':.84,'dasamt':.84}.get(k,.9); im=getattr(riesen4 if k in('paragon','dasamt') else prisma if k in('luminar','umbragor') else wueste if k in('solkaron','duerr') else kolox,k)(**kw).render(yaw=.55,pitch=.05,zoom=z); ox,oy=im.info['o']; b=im.getbbox(); y=b[3]-1
     if n in LUFT: y=oy+96*.86*HD
     if n=='ko': y=b[3]-3*HD
     return trim(im,ox,y)
@@ -158,7 +158,7 @@ if __name__=='__main__':
     will=lambda n:not nur or n in nur
     def sichern(): open(js,'w').write('/* Von quellen/bauen.py erzeugt. Je Bild: x, y, Breite, Höhe, Fußpunkt x, Fußpunkt y, in Spielpunkten */\nconst BILDER='+json.dumps(T,separators=(',',':'))+';\n')
     with Pool() as ex:
-        for k in ('abyssar','grimm','solkaron','duerr','luminar','umbragor'):
+        for k in ('abyssar','grimm','solkaron','duerr','luminar','umbragor','paragon','dasamt'):
             if not will(k): continue
             J=riesen(); T[k]={}
             for j,p in zip(J,sheet(k,list(ex.map(riese,[(n,k,kw) for n,kw in J])))): T[k].setdefault(j[0],[]).append(p)
