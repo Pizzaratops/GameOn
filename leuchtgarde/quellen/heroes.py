@@ -25,9 +25,10 @@ H['neun']=dict(c='#8a9ae6',c2='#3a3f9a',g='#e8f0ff',wep='gleve',helm='rochen',m=
 H['sach']=dict(c='#ece2c6',c2='#1c2440',g='#5a8aff',wep='speer',helm='krone',m='#c89a4a') # der Sachbearbeiter: Obsidian, bevor er schwarz wurde
 H['anwalt']=dict(c='#2a2c38',c2='#ece6da',g='#ffd24a',wep='gleve',helm='haube',m='#d8dce8') # der Verteidiger: schwarze Robe, weißer Kragen, niemand darin
 H['morgen']=dict(c='#3a4ad0',c2='#dfe6f6',g='#aab8ff',wep='gleve',helm='rochen',m='#8a96d8') # Suri von morgen: ganz aus Tinte
+H['monster']=dict(c='#3c2a78',c2='#1c1440',g='#ffe45a',wep='taschenlampe',helm='viper',m='#7a6ac0') # Das Monster unterm Bett: hat Angst vor denen oben
 H['mieter']=dict(c='#6a4a36',c2='#3a2a3a',g='#ffcf7a',wep='schluessel',helm='kessel',m='#c89a4a') # Der Untermieter: Hausmantel und Schlüsselbund
 H['fleck']=dict(c='#3e3452',c2='#241c34',g='#9affc8',wep='mopp',helm='maske',m='#7a6a8a',böse=1) # Der Fleck: was beim Waschen übrig bleibt
-GROSS={'fleck':1.08,'mieter':1.08,'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+GROSS={'monster':1.12,'fleck':1.08,'mieter':1.08,'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
@@ -355,6 +356,8 @@ def weapon(m,t,p,hd):
     elif t=='klingen':
         for i in(0,1):
             at(hd[i],*w[i]); m.cap((0,-4.5,0),(0,3,0),1,1,'grip'); m.ell((0,-5.4,0),(1.4,1.4,1.4),'g'); m.poly([(-3,2.6),(4,3.6),(3.4,5),(-3.6,4.6)],0,1.7,'m',bev=1); m.poly([(-1.8,4.6),(1.6,4.6),(2.8,14),(5.6,23),(10,31),(2.6,26.5),(-.8,17)],0,1.1,'w',bev=1.5); m.poly([(.9,6),(1.7,6),(3.2,15),(5.8,23),(8,27.6),(3.8,22),(1.8,14)],0,1.25,'g',bev=.5); m.pop()
+    elif t=='taschenlampe': # eine Taschenlampe, so lang wie eine Lanze
+        at(hd[0],*w); m.cap((0,-20,0),(0,22,0),2.2,2.2,'m',pat=lambda q:np.mod(q[...,1],8)<2,mat2='c2'); m.box((1.8,2,0),(1.4,3,1.4),'g',r=.5); m.cap((0,22,0),(0,28,0),2.6,6,'c'); m.cap((0,28,0),(0,31,0),6.6,6.6,'m'); m.ell((0,33.6,0),(5.4,4,5.4),'g'); m.ell((0,-21,0),(3,2.4,3),'c2'); m.pop()
     elif t=='mopp': # Wäschestange mit nassem Mopp
         at(hd[0],*w); m.cap((0,-26,0),(0,36,0),1.3,1.3,'m',pat=lambda q:np.mod(q[...,1],12)<1.4,mat2='c'); m.box((0,37,0),(3.4,2,3.4),'c2',r=1)
         for i in range(9): a=i*2*pi/9; m.cap((0,38,0),(np.cos(a)*6,45+(i%3)*2,np.sin(a)*6),1.8,1.7,'w' if i%2 else 'g'); m.cap((np.cos(a)*6,45+(i%3)*2,np.sin(a)*6),(np.cos(a)*8.4,38-(i%3)*2,np.sin(a)*8.4),1.7,1.,'g' if i%2 else 'w')
