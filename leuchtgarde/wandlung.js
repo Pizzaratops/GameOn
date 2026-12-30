@@ -6,7 +6,7 @@ const weich = k => { k = klemm(k, 0, 1); return k * k * (3 - 2 * k); }, streu = 
 const grossName = k => HELD[k].name[0] + HELD[k].name.slice(1).toLowerCase();
 function dunkelheit(a, x = G.camx, y = G.camy) { if (a <= 0) return; C.globalAlpha = Math.min(1, a); C.fillStyle = '#04081a'; C.fillRect(x - 30, y - 30, W + 60, H + 60); C.globalAlpha = 1; }
 function heran(x, y, z) { // Kamera fährt heran: das fertige Bild vergrößern, alles Weitere im selben Maßstab zeichnen
-  if (RUHIG || z <= 1.01) return; const w = W / z, h = H / z, cx = R(G.camx), cy = R(G.camy), x0 = klemm(x - cx - w / 2, 0, W - w), y0 = klemm(y - cy - h * .56, 0, H - h), q = K * z;
+  if (RUHIG || !(z > 1.01)) return; const w = W / z, h = H / z, cx = R(G.camx), cy = R(G.camy), x0 = klemm(x - cx - w / 2, 0, W - w), y0 = klemm(y - cy - h * .56, 0, H - h), q = K * z;
   C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(cv, x0 * K, y0 * K, w * K, h * K, 0, 0, W * K, H * K); C.setTransform(q, 0, 0, q, -(x0 + cx) * q, -(y0 + cy) * q);
 }
 function lichtkeile(x, y, c, t, a, n = 14, L = 420) { // drehende Lichtkeile hinter der Figur
@@ -116,7 +116,7 @@ function rufEinschlag(x, t, g) { // Lichtsäulen laufen vom Einschlag nach auße
 /* ---------- Mechs: vom Kolox zum Mech und zurück ---------- */
 const STURMVOR = 44; // so lange lädt sich der Mech auf, bevor er wieder zum Tier wird
 function mechGlanz() { // Licht hinter dem Mech, solange er sich verwandelt
-  const { A } = M, g = HELD[MECH[A.k].held].g, an = M.ph === 'ankunft', t = an ? M.t - 56 : M.sturm, T = an ? 124 : STURMVOR + 28; if (t <= 0 || t > T) return; const a = weich(t / 14) * weich((T - t) / 14), y = A.y - 64;
+  const { A } = M, g = HELD[MECH[A.k].held].g, an = M.ph === 'ankunft', t = an ? M.t - 56 : M.sturm || 0, T = an ? 124 : STURMVOR + 28; if (t <= 0 || t > T) return; const a = weich(t / 14) * weich((T - t) / 14), y = A.y - 64;
   heran(A.x, y, 1 + .3 * a); if (an) dunkelheit(.66 * a); lichtkeile(A.x, y, g, t * 1.3, .8 * a, 16); bannkreis(A.x, GY + 2, 92 * weich(t / 16), g, t, a); if (t < T - 26) sammeln(A.x, y, g, t, 46, 220); lichtsaeule(A.x, GY + 2, (an ? 26 : 20) * a * (.86 + .14 * sin(t * .7)), g);
 }
 function mechVorn() { // in Bildschirmmaßen
