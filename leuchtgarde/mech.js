@@ -14,7 +14,7 @@ const KRIST = { // je Level: x, y. Hoch oben, hinter Kulissen oder über Abgrün
 const MECHREG = 5, SATZ = ['', '_r', '_w', '_q', '_f', '_h']; // so viele Regionen haben Mechs und Rüstungen; Blattnamen der Rüstungen je Region
 const PREIS = 3, PANZERZEIT = 1200, BEUTEL = 12; // Kosten, Dauer in Schritten (20 Sekunden), so viele passen in die Tasche
 let kristalle = klemm(Math.floor(+Ton.lies('lg-kristalle', 0)) || 0, 0, BEUTEL);
-const vorrat = () => LAB.an ? BEUTEL : kristalle, panzerSatz = k => { const i = TEAM.indexOf(k) + 1; if (i) for (let r = Math.min(MECHREG, region(V.n)); r > 0; r--) if (istFrei(i + r * 5 - 5) && BILDER[k + SATZ[r]]) return r; return 0; }, panzerFrei = k => panzerSatz(k) > 0; // in jeder Region die neueste Rüstung, die schon befreit ist
+const vorrat = () => LAB.an ? BEUTEL : kristalle, panzerSatz = k => { const i = TEAM.indexOf(k) + 1; if (i) for (let r = Math.min(MECHREG, region(V.n)); r > 0; r--) if ((CODE.ruest || istFrei(i + r * 5 - 5)) && BILDER[k + SATZ[r]]) return r; return 0; }, panzerFrei = k => panzerSatz(k) > 0; // in jeder Region die neueste Rüstung, die schon befreit ist
 const gepanzert = (k = G.held) => !!G.panzer && G.panzer.k === k && G.panzer.t > 0, panzerBlatt = () => G.held + SATZ[G.panzer.r], blattHeld = () => gepanzert() && IMG[panzerBlatt()] ? panzerBlatt() : G.held;
 function kristallStart(neu_) { G.panzer = null; if (neu_ || !G.kristWeg) G.kristWeg = new Set(); G.krist = (KRIST[V.n] || []).map(([x, y], i) => ({ x, y, i })).filter(q => !G.kristWeg.has(q.i)); }
 function kristallTick() {
@@ -23,14 +23,17 @@ function kristallTick() {
     const n = G.kristWeg.size; sag('Light Crystal', n >= 5 ? 'Alle fünf in diesem Level gefunden!' : panzerFrei(p.held) && kristalle >= PREIS ? (touch ? 'Die Taste Rüstung ist bereit' : 'Genug für die Rüstung') : `${n} von 5 in diesem Level`);
   }
   if (F) G.krist = F.filter(q => !q.weg);
-  if (G.panzer && --G.panzer.t <= 0) panzerAus(); else if (G.panzer && G.panzer.t === 180) sag('Die Rüstung lässt nach');
+  if (CODE.ruest && G.panzer) G.panzer.t = PANZERZEIT; else if (G.panzer && --G.panzer.t <= 0) panzerAus(); else if (G.panzer && G.panzer.t === 180) sag('Die Rüstung lässt nach');
 }
 function panzerAus() { const k = G.panzer?.k; G.panzer = null; const p = TRUPP.find(p => p.held === k); if (!p) return; p.weiss = 6; Ton.spiel('klirrtopf'); for (let i = 0; i < 12; i++) G.fx.push({ k: 'p', x: p.x + rnd(-20, 20), y: p.y - rnd(20, 90), vx: rnd(-3, 3), vy: rnd(-4, -1), c: i % 2 ? HELD[k].c : HELD[k].g, t: 0, T: 34, g: .2, s: 4 }); }
 function panzerAn() {
-  if (G.cut || G.duell || G.panzer) return; const k = G.held; if (!panzerFrei(k)) { Ton.spiel('klirr'); return sag('Noch keine Rüstung', TEAM.includes(k) ? `Befreie zuerst ${BOSSE[LEVEL[TEAM.indexOf(k) + 1].boss].kurz}` : 'Nur Kaya, Ren, Mika, Bero und Suri tragen ihren Kolox'); }
-  if (vorrat() < PREIS) { Ton.spiel('klirr'); return sag(`Dafür brauchst du ${PREIS} Light Crystals`, `Du hast ${vorrat()}. In jedem Level sind fünf versteckt.`); }
-  if (P.st === 'ko' || P.st === 'weh' || P.st === 'dash') return; if (!LAB.an) { kristalle -= PREIS; Ton.merke('lg-kristalle', kristalle); }
-  const satz = panzerSatz(k); G.cut = { k: 'panzer', t: 0, held: k, r: satz, b: LEVEL[TEAM.indexOf(k) + satz * 5 - 4].boss }; P.vx = 0; Ton.spiel('wandel'); sag(BOSSE[G.cut.b].name, 'wird zur Rüstung');
+  if (G.cut || G.duell || G.panzer && !CODE.ruest) return; if (G.panzer && gepanzert()) return panzerAus(); const k = G.held; // mit Code 4 legt dieselbe Taste sie wieder ab
+  if (!panzerFrei(k)) { Ton.spiel('klirr'); return sag('Noch keine Rüstung', TEAM.includes(k) ? `Befreie zuerst ${BOSSE[LEVEL[TEAM.indexOf(k) + 1].boss].kurz}` : 'Nur Kaya, Ren, Mika, Bero und Suri tragen ihren Kolox'); }
+  if (!CODE.ruest && vorrat() < PREIS) { Ton.spiel('klirr'); return sag(`Dafür brauchst du ${PREIS} Light Crystals`, `Du hast ${vorrat()}. In jedem Level sind fünf versteckt.`); }
+  if (P.st === 'ko' || P.st === 'weh' || P.st === 'dash') return; const satz = panzerSatz(k), b = LEVEL[TEAM.indexOf(k) + satz * 5 - 4].boss;
+  if (!IMG[b] || !IMG[k + SATZ[satz]]) { const p = P; Promise.all([b, k + SATZ[satz]].map(lade)).then(() => { if (G.an && !G.menu && !G.mech && TRUPP.includes(p) && p.held === k) { dran(p); panzerAn(); } }).catch(() => 0); return; } // mit Code 4 noch nicht geladen
+  G.panzer = null; if (!LAB.an && !CODE.ruest) { kristalle -= PREIS; Ton.merke('lg-kristalle', kristalle); }
+  G.cut = { k: 'panzer', t: 0, held: k, r: satz, b }; P.vx = 0; Ton.spiel('wandel'); sag(BOSSE[G.cut.b].name, 'wird zur Rüstung');
 }
 function panzerSchnitt(c) {
   if (c.t === 44) { G.panzer = { k: c.held, t: PANZERZEIT, r: c.r }; G.hp[c.held] = Math.max(G.hp[c.held], 60); G.blitz = 14; wackel(7); Ton.spiel('kraft'); G.fx.push({ k: 'ring', x: P.x, y: P.y - 50, c: HELD[c.held].g, R: 110, t: 0, T: 20 }); for (const e of G.foes) if (e.st !== 'tot' && !ART[e.k].ranger && !ART[e.k].fest && !e.flug && abs(e.x - P.x) < 110) { e.st = 'fliegt'; e.t = 0; e.T = 20; e.vx = (sign(e.x - P.x) || 1) * 4; e.vy = -4; e.boden = false; } }
@@ -48,7 +51,7 @@ function kristalleBild() { for (const q of G.krist || []) if (abs(q.x - G.camx -
 function kristallAnzeige() { // Vorrat neben den Kraftbalken, darunter die Laufzeit der Rüstung
   const f = panzerFrei(G.held), n = vorrat(); if (KRIST[V.n] || n || G.panzer) { const x = G.waffe ? 232 : 172, voll = f && n >= PREIS && !G.panzer; C.drawImage(kristallSprite(voll && G.t % 40 < 20 ? '#ffffff' : HELD[TEAM[(V.n - 1) % 5]].g, 5, 8), x, 15, 12, 18); C.font = '10px "Pixelify Sans", monospace'; C.textBaseline = 'middle'; C.fillStyle = '#050b1e'; C.fillText(n, x + 15, 26); C.fillStyle = voll ? '#ffc24a' : '#e8f2ff'; C.fillText(n, x + 14, 25); }
   if (G.panzer) { const h = HELD[G.panzer.k]; if (G.panzer.t > 180 || G.t % 16 < 10) balken(47, 41, 112, 3, G.panzer.t / PANZERZEIT, h.g, '#ffffff'); }
-  const an = f && !G.panzer && !G.cut && n >= PREIS; document.body.classList.toggle('panzerbar', !!an);
+  const an = f && !G.cut && (CODE.ruest || !G.panzer && n >= PREIS); document.body.classList.toggle('panzerbar', !!an);
 }
 
 /* ---------- Die Mechs ---------- */
