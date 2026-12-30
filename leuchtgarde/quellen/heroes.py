@@ -24,7 +24,8 @@ H['grau']=dict(c='#8f9490',c2='#4a4e50',g='#fff2cc',wep='stempel',helm='formular
 H['neun']=dict(c='#8a9ae6',c2='#3a3f9a',g='#e8f0ff',wep='gleve',helm='rochen',m='#b8c4f4') # Nummer Neun: blau wie ein Durchschlag
 H['sach']=dict(c='#ece2c6',c2='#1c2440',g='#5a8aff',wep='speer',helm='krone',m='#c89a4a') # der Sachbearbeiter: Obsidian, bevor er schwarz wurde
 H['anwalt']=dict(c='#2a2c38',c2='#ece6da',g='#ffd24a',wep='gleve',helm='haube',m='#d8dce8') # der Verteidiger: schwarze Robe, weißer Kragen, niemand darin
-GROSS={'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
+H['morgen']=dict(c='#3a4ad0',c2='#dfe6f6',g='#aab8ff',wep='gleve',helm='rochen',m='#8a96d8') # Suri von morgen: ganz aus Tinte
+GROSS={'morgen':1.,'anwalt':1.14,'sach':1.06,'neun':.96,'grau':1.12,'brecher':1.32,'bero':1.13,'kaya':.96,'suri':.96,'rost':1.3,'gift':.95,'blut':1.08,'obsidian':1.1}
 def dunkel(c): return '#%02x%02x%02x'%tuple(int(x*.62) for x in rgb(c))
 def falte(q,L,R):
     """zwei Falten längs durch die Tuchbahn, dazu ein Saum am Ende"""
@@ -231,7 +232,7 @@ def panzerarm4(m,k,s,big):
     elif k=='mika': [m.ell((1.6,-3.4-n*2.4,s*3.6),(1.1,1.1,.8),'g') for n in range(3)]
     elif k=='bero': m.box((0,-6,s*4.6),(3.2,3.4,1),'c2',r=.6); m.box((0,-5.4,s*5.6),(1.2,.6,.5),'g',r=.2)
     else: m.poly([(-2.6,2),(-3,-8),(-7.6,-2),(-9,5),(-5,4)],0,1.3,'w',bev=1.4)
-LANG={'grau':(1.6,1.6),'anwalt':(1.7,1.9),'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
+LANG={'grau':(1.6,1.6),'morgen':(1.5,1.3),'anwalt':(1.7,1.9),'blut':(1.35,1.9),'obsidian':(1.5,1.7),'rost':(.6,1.)} # Mantel: Länge, Breite
 def beiwerk(m,k,big):
     if k=='rost': # Auspuffrohre am Rücken, Kristalle zum Verkauf am Gurt
         for z,l in((3.4,11),(-3.4,8)): m.cap((-6,12,z),(-9.4,12+l,z),2.1,1.8,'m',pat=lambda q:np.mod(q[...,1],4)<.9,mat2='c2'); m.ell((-9.6,12.6+l,z),(2.3,1,2.3),'g')
