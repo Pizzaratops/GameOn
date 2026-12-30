@@ -19,7 +19,7 @@ function amtRegel(A, B) {
   const tat = tutGerade(A); if (Q.k && tat && Q.ruhe <= 0 && (Q.k === 'alles' || Q.k === tat)) { Q.ruhe = Q.k === 'alles' ? 96 : 60; stempelAuf(A.x + A.vx * 8, 40, Q.k === 'alles' ? 50 : 60); }
 }
 function stempelTick(s, A) { // fällt nach der Warnung, trifft einmal beim Aufschlag
-  if (s.t < s.fall) s.y = GY - 250 + 250 * Math.max(0, (s.t - s.fall + 9) / 9); if (s.t === s.fall) { s.y = GY; wackel(9); Ton.spiel('wumms'); staub(s.x, GY, 16); G.fx.push({ k: 'ring', x: s.x, y: GY - 3, c: '#ff5a4a', R: 74, t: 0, T: 14, flach: 1 }); if (abs(s.x - A.x) < 52 && A.y > GY - 150) trifftA(s.dmg, s.x + (A.x < s.x ? 1 : -1), false); }
+  if (s.t < s.fall) s.y = GY - 250 + 250 * Math.max(0, (s.t - s.fall + 9) / 9); if (s.t === s.fall) { s.y = GY; wackel(9); Ton.spiel('wumms'); staub(s.x, GY, 16); if (D.r === 5) weisseln(s.x, GY - 40, 90, .8); G.fx.push({ k: 'ring', x: s.x, y: GY - 3, c: '#ff5a4a', R: 74, t: 0, T: 14, flach: 1 }); if (abs(s.x - A.x) < 52 && A.y > GY - 150) trifftA(s.dmg, s.x + (A.x < s.x ? 1 : -1), false); }
 }
 function stempelBild(s) {
   const an = s.t < s.fall, x = Math.round(s.x); if (an) { const k = s.t / s.fall; C.fillStyle = s.t % 8 < 4 ? '#ff4a3a66' : '#ff4a3a33'; C.fillRect(x - 46, GY - 2, 92, 9); C.strokeStyle = '#ff6a5a'; C.lineWidth = 2; C.beginPath(); C.ellipse(x, GY + 3, 46 * (1.5 - k * .5), 8, 0, 0, 7); C.stroke(); if (s.t < s.fall - 9) return; }
